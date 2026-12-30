@@ -1,13 +1,4 @@
-import { z } from "zod";
-import { applyGuardrails, type AiRecommendation, type BatchInput, type PricingDecision } from "./pricing";
-
-const aiResponseSchema = z.array(
-  z.object({
-    batchId: z.string().min(1),
-    discountPct: z.number().min(5).max(70),
-    reason: z.string().min(4).max(180),
-  })
-);
+import { applyGuardrails, evaluateBatch, type AiRecommendation, type BatchInput, type PricingDecision } from "./pricing";
 
 function buildPrompt(inputs: BatchInput[]): string {
   const compact = inputs.map((item) => ({
@@ -22,10 +13,29 @@ function buildPrompt(inputs: BatchInput[]): string {
 
   return [
     "Anda adalah Stokita AI, analis harga toko ritel dan minimarket serba ada Indonesia.",
-    "Berikan rekomendasi diskon (5-70%) untuk setiap batch produk near-expiry agar meminimalkan write-off namun tetap menjaga margin bila memungkinkan.",
+    "Berikan rekomendasi diskon (5-70%) untuk setiap batch produk near-expiry berikut agar meminimalkan write-off namun tetap menjaga margin bila memungkinkan.",
     "Tulis reason singkat dalam bahasa Indonesia (maks 120 karakter) tanpa menyebutkan nama model AI.",
     `Data: ${JSON.stringify(compact)}`,
   ].join("\n");
+}
+
+function normalizeRecommendations(parsed: unknown): AiRecommendation[] | null {
+  if (!Array.isArray(parsed)) return null;
+  const items: AiRecommendation[] = [];
+  for (const entry of parsed) {
+    if (!entry || typeof entry !== "object") continue;
+    const record = entry as Record<string, unknown>;
+    const batchId = typeof record.batchId === "string" ? record.batchId.trim() : "";
+    const rawDiscount = Number(record.discountPct);
+    const rawReason = typeof record.reason === "string" ? record.reason.trim() : "";
+    if (!batchId || !Number.isFinite(rawDiscount) || rawReason.length < 4) continue;
+    items.push({
+      batchId,
+      discountPct: Math.max(5, Math.min(70, Math.round(rawDiscount))),
+      reason: rawReason.slice(0, 180),
+    });
+  }
+  return items.length > 0 ? items : null;
 }
 
 async function fetchGeminiRecommendations(inputs: BatchInput[]): Promise<AiRecommendation[] | null> {
@@ -39,7 +49,7 @@ async function fetchGeminiRecommendations(inputs: BatchInput[]): Promise<AiRecom
     const response = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      signal: AbortSignal.timeout(12000),
+      signal: AbortSignal.timeout(15000),
       body: JSON.stringify({
         contents: [{ parts: [{ text: buildPrompt(inputs) }] }],
         generationConfig: {
@@ -61,18 +71,26 @@ async function fetchGeminiRecommendations(inputs: BatchInput[]): Promise<AiRecom
       }),
     });
 
-    if (!response.ok) return null;
+    if (!response.ok) {
+      console.error("gemini http error", response.status);
+      return null;
+    }
 
     const payload = (await response.json()) as {
       candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
     };
     const rawText = payload.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!rawText) return null;
+    if (!rawText) {
+      console.error("gemini empty text");
+      return null;
+    }
 
     const parsed = JSON.parse(rawText);
-    const validated = aiResponseSchema.safeParse(parsed);
-    return validated.success ? validated.data : null;
-  } catch {
+    const normalized = normalizeRecommendations(parsed);
+    if (!normalized) console.error("gemini invalid payload shape");
+    return normalized;
+  } catch (err) {
+    console.error("gemini request failed", err instanceof Error ? err.message : "unknown");
     return null;
   }
 }
@@ -80,9 +98,10 @@ async function fetchGeminiRecommendations(inputs: BatchInput[]): Promise<AiRecom
 export async function generatePricingPlan(
   inputs: BatchInput[]
 ): Promise<{ decisions: PricingDecision[]; source: "gemini" | "rule-engine" }> {
-  const proposals = await fetchGeminiRecommendations(inputs);
+  const eligibleInputs = inputs.filter((item) => evaluateBatch(item).eligible);
+  const proposals = await fetchGeminiRecommendations(eligibleInputs);
   return {
-    decisions: applyGuardrails(inputs, proposals),
+    decisions: applyGuardrails(eligibleInputs, proposals),
     source: proposals ? "gemini" : "rule-engine",
   };
 }
