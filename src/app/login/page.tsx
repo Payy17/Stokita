@@ -86,11 +86,13 @@ export default async function LoginPage() {
           <LoginForm defaultEmail={defaultEmail} />
 
           <div className="mt-6 p-3.5 rounded-xl bg-[#e3f1ef] text-xs text-[#0b6b66] space-y-1">
-            <p className="font-bold">Akun Demo Operasional</p>
+            <p className="font-bold">Mode Uji Coba Juri (Tanpa Hambatan)</p>
             <p>
-              Email: <span className="font-mono font-semibold">{defaultEmail}</span>
+              Karyawan: klik tombol <strong>Masuk sebagai Akun Demo (1-Klik)</strong> di atas ({defaultEmail}).
             </p>
-            <p>Review bos diakses lewat tautan token dari Approvals atau Logs.</p>
+            <p>
+              Boss: buka menu <strong>Logs → Preview Email</strong> lalu klik <strong>Buka Review Bos</strong> (tidak perlu akses Gmail asli).
+            </p>
           </div>
 
           <p className="mt-5 text-center text-xs text-[#566260]">

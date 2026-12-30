@@ -37,6 +37,25 @@ export function LoginForm({ defaultEmail }: { defaultEmail: string }) {
     }
   }
 
+  async function handleDemoLogin() {
+    setError(null);
+    setLoading(true);
+    try {
+      const response = await fetch("/api/auth/demo-login", { method: "POST" });
+      const payload = (await response.json().catch(() => ({}))) as { error?: string };
+      if (!response.ok) {
+        setError(payload.error || "Login demo gagal.");
+        return;
+      }
+      router.push("/dashboard");
+      router.refresh();
+    } catch {
+      setError("Koneksi ke server gagal.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
@@ -96,6 +115,15 @@ export function LoginForm({ defaultEmail }: { defaultEmail: string }) {
       >
         {loading && <Loader2 className="w-4 h-4 animate-spin" />}
         Masuk
+      </button>
+
+      <button
+        type="button"
+        disabled={loading}
+        onClick={handleDemoLogin}
+        className="pos-btn-outline w-full flex items-center justify-center gap-2 text-xs sm:text-sm border-[#0b6b66] text-[#0b6b66] hover:bg-[#e3f1ef] cursor-pointer disabled:opacity-60"
+      >
+        Masuk sebagai Akun Demo (1-Klik)
       </button>
     </form>
   );
