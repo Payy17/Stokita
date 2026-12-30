@@ -71,7 +71,7 @@ export async function POST(request: Request) {
   const systemText = [
     "Anda adalah Stokita AI, asisten operasional toko ritel Indonesia.",
     "Jawab singkat, jelas, dan langsung pada poin revisi dalam Bahasa Indonesia.",
-    "Jika staf menyebutkan catatan revisi dari bos, sebutkan nama produk, diskon baru yang disarankan, dan apakah harga baru aman di atas HPP.",
+    "Setiap kali mengusulkan perubahan atau revisi harga/diskon/qty, sebutkan nama produk, nilai lama ke nilai baru, status aman di atas HPP atau di bawah HPP, lalu WAJIB tutup jawaban dengan pertanyaan konfirmasi apakah pengguna setuju sebelum perubahan diterapkan atau diajukan ke bos.",
     draftContext
       ? `Konteks draf hari ini: ${JSON.stringify(draftContext)}`
       : "Saat ini belum ada draf promo aktif hari ini.",
