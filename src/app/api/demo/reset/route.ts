@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { TZDate } from "@date-fns/tz";
 import { getStaffSession } from "@/auth";
@@ -8,16 +8,43 @@ import { daysToExpiry, wibDateKey } from "@/lib/wib";
 
 const WIB = "Asia/Jakarta";
 
-export async function POST() {
+function isResetAllowed(request: Request): boolean {
+  const flag = process.env.ENABLE_DEMO_RESET?.trim().toLowerCase();
+  if (flag === "false") return false;
+  if (process.env.VERCEL_ENV === "production" && flag !== "true") return false;
+
+  const secret = process.env.ADMIN_RESET_SECRET?.trim();
+  if (!secret) return true;
+  const supplied = request.headers.get("x-reset-secret") || "";
+  const a = Buffer.from(secret);
+  const b = Buffer.from(supplied);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+function resolveBaseUrl(request: Request): string {
+  const envUrl = process.env.APP_URL?.trim();
+  if (envUrl) return envUrl.replace(/\/$/, "");
+  const vercelUrl = process.env.VERCEL_URL?.trim();
+  if (vercelUrl) return `https://${vercelUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")}`;
+  const host = request.headers.get("x-forwarded-host") || request.headers.get("host");
+  const proto = request.headers.get("x-forwarded-proto") || "https";
+  return host ? `${proto}://${host}` : new URL(request.url).origin;
+}
+
+export async function POST(request: Request) {
   const session = await getStaffSession();
   if (!session) return NextResponse.json({ error: "Autentikasi diperlukan." }, { status: 401 });
+
+  if (!isResetAllowed(request)) {
+    return NextResponse.json({ error: "Fitur reset demo dinonaktifkan." }, { status: 403 });
+  }
 
   const now = new Date();
   const promoDate = wibDateKey(now);
   const [y, m, d] = promoDate.split("-").map(Number);
   const releaseAt = new Date(new TZDate(y, m - 1, d, 0, 0, 0, WIB).getTime());
   const endsAt = new Date(new TZDate(y, m - 1, d, 23, 59, 0, WIB).getTime());
-  const appUrl = (process.env.APP_URL || "https://stokita-ten.vercel.app").replace(/\/$/, "");
+  const appUrl = resolveBaseUrl(request);
 
   await prisma.$transaction([
     prisma.orderItem.deleteMany(),

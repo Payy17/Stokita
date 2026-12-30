@@ -16,7 +16,9 @@ interface BroadcastPayload {
 }
 
 export function buildPromoShareText(payload: BroadcastPayload): string {
-  const baseUrl = (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, "");
+  const vercelUrl = process.env.VERCEL_URL?.trim();
+  const fallbackUrl = vercelUrl ? `https://${vercelUrl.replace(/^https?:\/\//, "")}` : "http://localhost:3000";
+  const baseUrl = (process.env.APP_URL?.trim() || fallbackUrl).replace(/\/$/, "");
   const lines = payload.items.slice(0, 8).map(
     (item) =>
       `- ${item.productName}: -${item.discountPct}% (${formatRupiah(item.finalPrice)}, sisa ${item.stockLeft})`

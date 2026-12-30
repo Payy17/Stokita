@@ -75,7 +75,9 @@ const FEATURED_PROMO_CODES: Array<{ code: string; discountPct: number; reason: s
 async function main() {
   const staffEmail = (process.env.STAFF_EMAIL || "staf@stokita.demo").toLowerCase();
   const staffPassword = process.env.STAFF_PASSWORD || "StokitaDemo2026!";
-  const appUrl = (process.env.APP_URL || "https://stokita-ten.vercel.app").replace(/\/$/, "");
+  const vercelUrl = process.env.VERCEL_URL?.trim();
+  const fallbackUrl = vercelUrl ? `https://${vercelUrl.replace(/^https?:\/\//, "")}` : "http://localhost:3000";
+  const appUrl = (process.env.APP_URL?.trim() || fallbackUrl).replace(/\/$/, "");
 
   await prisma.staffUser.upsert({
     where: { email: staffEmail },

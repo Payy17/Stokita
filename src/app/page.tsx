@@ -70,17 +70,11 @@ export default async function HomePage() {
             <div className="flex flex-col sm:flex-row gap-3 pt-2">
               <Link
                 href="/store"
-                className="pos-btn-primary px-7 inline-flex items-center justify-center gap-2 text-sm transition-transform hover:-translate-y-0.5 active:scale-[0.98]"
+                className="pos-btn-primary px-8 inline-flex items-center justify-center gap-2 text-sm transition-transform hover:-translate-y-0.5 active:scale-[0.98]"
               >
                 <ShoppingBag className="w-4 h-4" />
                 Lihat Promo
                 <ArrowRight className="w-4 h-4" />
-              </Link>
-              <Link
-                href="/login"
-                className="px-7 min-h-[44px] rounded-lg bg-white/15 backdrop-blur border border-white/30 text-white font-bold text-sm inline-flex items-center justify-center gap-2 hover:bg-white/25 transition-colors"
-              >
-                Masuk Operasional
               </Link>
             </div>
             <p className="text-xs font-semibold text-white/75 pt-1">
@@ -109,9 +103,9 @@ export default async function HomePage() {
             <div className="w-14 h-14 rounded-xl bg-[#e3f1ef] flex items-center justify-center mb-4">
               <StockBox3D className="w-10 h-10" />
             </div>
-            <h3 className="font-extrabold text-[#17201f] text-base">Pindai Batch Cerdas</h3>
+            <h3 className="font-extrabold text-[#17201f] text-base">Diskon Tepat Waktu</h3>
             <p className="text-xs sm:text-sm text-[#566260] mt-1.5 leading-relaxed">
-              Evaluasi sisa hari WIB dan laju jual harian secara otomatis dengan lock idempotency.
+              Potongan harga otomatis menyesuaikan sisa hari simpan sehingga produk tetap layak dan terjangkau.
             </p>
           </div>
 
@@ -119,9 +113,9 @@ export default async function HomePage() {
             <div className="w-14 h-14 rounded-xl bg-[#fff4d6] flex items-center justify-center mb-4">
               <MiniCoin3D className="w-10 h-10" />
             </div>
-            <h3 className="font-extrabold text-[#17201f] text-base">Guardrail HPP &amp; Bos</h3>
+            <h3 className="font-extrabold text-[#17201f] text-base">Harga Terverifikasi</h3>
             <p className="text-xs sm:text-sm text-[#566260] mt-1.5 leading-relaxed">
-              Batas aman di atas HPP, butuh persetujuan bos lewat tautan bertoken SHA-256 sekali pakai.
+              Setiap daftar promo ditinjau staf dan disetujui pemilik toko sebelum ditayangkan ke etalase.
             </p>
           </div>
 
@@ -129,9 +123,9 @@ export default async function HomePage() {
             <div className="w-14 h-14 rounded-xl bg-[#fce8e6] flex items-center justify-center mb-4">
               <MiniFlame3D className="w-10 h-10" />
             </div>
-            <h3 className="font-extrabold text-[#17201f] text-base">Anti-Oversell Atomik</h3>
+            <h3 className="font-extrabold text-[#17201f] text-base">Stok Aman &amp; Ambil Cepat</h3>
             <p className="text-xs sm:text-sm text-[#566260] mt-1.5 leading-relaxed">
-              Transaksi bersyarat saat sesi 16:00 WIB dengan kode klaim unik untuk ambil cepat di kasir.
+              Jumlah stok selalu diperbarui saat kamu memesan, lalu cukup tunjukkan kode klaim di meja kasir.
             </p>
           </div>
         </div>
