@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ExternalLink, Mail, Radio, ShieldCheck, Sparkles } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ExternalLink, Mail, Radio, RotateCcw, ShieldCheck, Sparkles } from "lucide-react";
 import { formatWibDateTime } from "@/lib/wib";
 
 export interface LogsPayload {
@@ -19,10 +20,30 @@ function extractReviewPath(html: string): string | null {
 }
 
 export function LogsClient({ data }: { data: LogsPayload }) {
+  const router = useRouter();
   const [tab, setTab] = useState<LogTab>("emails");
   const [selectedEmailId, setSelectedEmailId] = useState(data.emails[0]?.id || "");
+  const [resetting, setResetting] = useState(false);
+  const [resetMsg, setResetMsg] = useState<string | null>(null);
   const activeEmail = data.emails.find((email) => email.id === selectedEmailId) || data.emails[0];
   const activeReviewPath = activeEmail ? extractReviewPath(activeEmail.html) : null;
+
+  async function handleDemoReset() {
+    if (!window.confirm("Kosongkan semua draf promo, etalase /store, pesanan pembeli, dan log email/broadcast untuk demo ulang?")) return;
+    setResetting(true);
+    setResetMsg(null);
+    try {
+      const response = await fetch("/api/demo/reset", { method: "POST" });
+      if (response.ok) {
+        setResetMsg("Etalase dan pesanan pembeli berhasil dikosongkan.");
+        router.refresh();
+      } else {
+        setResetMsg("Gagal mereset etalase.");
+      }
+    } finally {
+      setResetting(false);
+    }
+  }
 
   const tabs: Array<{ id: LogTab; label: string; icon: React.ComponentType<{ className?: string }> }> = [
     { id: "scans", label: "Riwayat Pindai", icon: Sparkles },
@@ -33,12 +54,27 @@ export function LogsClient({ data }: { data: LogsPayload }) {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-extrabold text-[#17201f]">Logs &amp; Preview</h1>
-        <p className="text-sm text-[#566260] mt-0.5">
-          Riwayat pindai harian, keputusan bos, status Telegram, dan tautan review.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-extrabold text-[#17201f]">Logs &amp; Preview</h1>
+          <p className="text-sm text-[#566260] mt-0.5">
+            Riwayat pindai harian, keputusan bos, status Telegram, dan tautan review.
+          </p>
+        </div>
+        <button
+          type="button"
+          disabled={resetting}
+          onClick={handleDemoReset}
+          className="px-4 min-h-[44px] rounded-lg border border-[#f5c2c0] bg-[#fce8e6] text-[#b3261e] font-bold text-xs inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+        >
+          <RotateCcw className="w-3.5 h-3.5" />
+          {resetting ? "Mereset..." : "Reset Etalase Demo"}
+        </button>
       </div>
+
+      {resetMsg && (
+        <div className="p-3.5 rounded-xl bg-[#e3f1ef] text-sm font-bold text-[#0b6b66]">{resetMsg}</div>
+      )}
 
       <div className="flex gap-2 overflow-x-auto pb-1">
         {tabs.map((entry) => {

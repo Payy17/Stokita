@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Search, X } from "lucide-react";
+import { Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import { CATEGORY_LABELS, formatRupiah } from "@/lib/format";
 import type { Category } from "@prisma/client";
 
@@ -35,6 +35,7 @@ function expiryBadge(daysLeft: number): { label: string; className: string } {
 export function InventoryClient({ initialProducts }: { initialProducts: InventoryProduct[] }) {
   const router = useRouter();
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const editDialogRef = useRef<HTMLDialogElement>(null);
   const [products, setProducts] = useState(initialProducts);
   const [query, setQuery] = useState("");
   const [mode, setMode] = useState<"new" | "existing">("new");
@@ -49,6 +50,15 @@ export function InventoryClient({ initialProducts }: { initialProducts: Inventor
   const [expiresAt, setExpiresAt] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+
+  const [editing, setEditing] = useState<InventoryProduct | null>(null);
+  const [editName, setEditName] = useState("");
+  const [editCategory, setEditCategory] = useState<Category>("ROTI_PASTRY");
+  const [editUnit, setEditUnit] = useState("pcs");
+  const [editHpp, setEditHpp] = useState(0);
+  const [editBasePrice, setEditBasePrice] = useState(0);
+  const [editError, setEditError] = useState<string | null>(null);
+  const [editSaving, setEditSaving] = useState(false);
 
   const filteredProducts = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -65,6 +75,17 @@ export function InventoryClient({ initialProducts }: { initialProducts: Inventor
     setProducts(payload.products);
     if (!productId && payload.products[0]) setProductId(payload.products[0].id);
     router.refresh();
+  }
+
+  function openEditModal(product: InventoryProduct) {
+    setEditing(product);
+    setEditName(product.name);
+    setEditCategory(product.category);
+    setEditUnit(product.unit);
+    setEditHpp(product.hpp);
+    setEditBasePrice(product.basePrice);
+    setEditError(null);
+    editDialogRef.current?.showModal();
   }
 
   async function handleSubmit(event: React.FormEvent) {
@@ -108,6 +129,52 @@ export function InventoryClient({ initialProducts }: { initialProducts: Inventor
     }
   }
 
+  async function handleSaveProduct(event: React.FormEvent) {
+    event.preventDefault();
+    if (!editing) return;
+    setEditError(null);
+    setEditSaving(true);
+    try {
+      const response = await fetch(`/api/inventory/products/${editing.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: editName,
+          category: editCategory,
+          unit: editUnit,
+          hpp: Number(editHpp),
+          basePrice: Number(editBasePrice),
+        }),
+      });
+      const payload = (await response.json().catch(() => ({}))) as { error?: string };
+      if (!response.ok) {
+        setEditError(payload.error || "Gagal memperbarui produk.");
+        return;
+      }
+      editDialogRef.current?.close();
+      await refreshList();
+    } finally {
+      setEditSaving(false);
+    }
+  }
+
+  async function handleDeleteProduct() {
+    if (!editing) return;
+    if (!window.confirm(`Hapus produk "${editing.name}" beserta seluruh batch-nya?`)) return;
+    setEditSaving(true);
+    try {
+      const response = await fetch(`/api/inventory/products/${editing.id}`, { method: "DELETE" });
+      if (!response.ok) {
+        setEditError("Gagal menghapus produk.");
+        return;
+      }
+      editDialogRef.current?.close();
+      await refreshList();
+    } finally {
+      setEditSaving(false);
+    }
+  }
+
   async function handleQtyChange(batchId: string, nextQty: number) {
     if (nextQty < 0) return;
     const response = await fetch(`/api/inventory/${batchId}`, {
@@ -118,13 +185,19 @@ export function InventoryClient({ initialProducts }: { initialProducts: Inventor
     if (response.ok) await refreshList();
   }
 
+  async function handleDeleteBatch(batchId: string, code: string) {
+    if (!window.confirm(`Hapus batch ${code}?`)) return;
+    const response = await fetch(`/api/inventory/${batchId}`, { method: "DELETE" });
+    if (response.ok) await refreshList();
+  }
+
   return (
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold text-[#17201f]">Produk &amp; Batch Stok</h1>
           <p className="text-sm text-[#566260] mt-0.5">
-            {products.length} produk aktif beserta sisa hari kedaluwarsa (WIB).
+            {products.length} produk aktif. Klik nama produk untuk edit atau hapus.
           </p>
         </div>
         <button
@@ -155,13 +228,20 @@ export function InventoryClient({ initialProducts }: { initialProducts: Inventor
       <div className="grid gap-4">
         {filteredProducts.map((product) => (
           <div key={product.id} className="pos-card overflow-hidden">
-            <div className="px-4 py-3.5 border-b border-[#dcdcd6] flex flex-wrap items-center justify-between gap-3 bg-[#fafaf8]">
+            <button
+              type="button"
+              onClick={() => openEditModal(product)}
+              className="w-full text-left px-4 py-3.5 border-b border-[#dcdcd6] flex flex-wrap items-center justify-between gap-3 bg-[#fafaf8] hover:bg-[#e3f1ef]/50 transition-colors cursor-pointer"
+            >
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-lg bg-[#0b6b66] text-white font-mono text-xs font-extrabold flex items-center justify-center shrink-0">
                   {product.sku.slice(0, 2)}
                 </div>
                 <div>
-                  <p className="font-bold text-[#17201f]">{product.name}</p>
+                  <p className="font-bold text-[#17201f] inline-flex items-center gap-1.5">
+                    {product.name}
+                    <Pencil className="w-3.5 h-3.5 text-[#566260]" />
+                  </p>
                   <p className="text-xs text-[#566260]">
                     {product.sku} · {CATEGORY_LABELS[product.category]} · Terjual 7h: {product.unitsSold7d} {product.unit}
                   </p>
@@ -171,48 +251,60 @@ export function InventoryClient({ initialProducts }: { initialProducts: Inventor
                 <p className="text-[#566260]">HPP: <strong className="text-[#17201f]">{formatRupiah(product.hpp)}</strong></p>
                 <p className="text-[#0b6b66]">Harga Normal: <strong>{formatRupiah(product.basePrice)}</strong></p>
               </div>
-            </div>
+            </button>
 
             <div className="divide-y divide-[#ecece8]">
-              {product.batches.map((batch) => {
-                const badge = expiryBadge(batch.daysToExpiry);
-                return (
-                  <div
-                    key={batch.id}
-                    className="px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-sm hover:bg-[#f7f7f4]"
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="font-mono text-xs font-bold bg-[#f1f1ed] px-2.5 py-1 rounded border border-[#dcdcd6]">
-                        {batch.batchCode}
-                      </span>
-                      <span className={`px-2.5 py-1 rounded text-xs font-bold ${badge.className}`}>
-                        {badge.label}
-                      </span>
+              {product.batches.length === 0 ? (
+                <p className="px-4 py-3 text-xs text-[#566260]">Belum ada batch stok.</p>
+              ) : (
+                product.batches.map((batch) => {
+                  const badge = expiryBadge(batch.daysToExpiry);
+                  return (
+                    <div
+                      key={batch.id}
+                      className="px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-sm hover:bg-[#f7f7f4]"
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="font-mono text-xs font-bold bg-[#f1f1ed] px-2.5 py-1 rounded border border-[#dcdcd6]">
+                          {batch.batchCode}
+                        </span>
+                        <span className={`px-2.5 py-1 rounded text-xs font-bold ${badge.className}`}>
+                          {badge.label}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleQtyChange(batch.id, batch.qty - 1)}
+                          className="w-9 h-9 rounded-lg border border-[#dcdcd6] font-bold hover:border-[#0b6b66] cursor-pointer"
+                          aria-label="Kurangi stok"
+                        >
+                          -
+                        </button>
+                        <span className="w-20 text-center tabular-nums font-bold text-[#17201f]">
+                          {batch.qty} {product.unit}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleQtyChange(batch.id, batch.qty + 1)}
+                          className="w-9 h-9 rounded-lg border border-[#dcdcd6] font-bold hover:border-[#0b6b66] cursor-pointer"
+                          aria-label="Tambah stok"
+                        >
+                          +
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteBatch(batch.id, batch.batchCode)}
+                          className="w-9 h-9 rounded-lg border border-[#f5c2c0] bg-[#fce8e6] text-[#b3261e] flex items-center justify-center hover:bg-[#f9d7d4] cursor-pointer"
+                          aria-label="Hapus batch"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => handleQtyChange(batch.id, batch.qty - 1)}
-                        className="w-10 h-10 rounded-lg border border-[#dcdcd6] font-bold hover:border-[#0b6b66] cursor-pointer"
-                        aria-label="Kurangi stok"
-                      >
-                        -
-                      </button>
-                      <span className="w-20 text-center tabular-nums font-bold text-[#17201f]">
-                        {batch.qty} {product.unit}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => handleQtyChange(batch.id, batch.qty + 1)}
-                        className="w-10 h-10 rounded-lg border border-[#dcdcd6] font-bold hover:border-[#0b6b66] cursor-pointer"
-                        aria-label="Tambah stok"
-                      >
-                        +
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
+                  );
+                })
+              )}
             </div>
           </div>
         ))}
@@ -379,6 +471,99 @@ export function InventoryClient({ initialProducts }: { initialProducts: Inventor
           >
             {saving ? "Menyimpan..." : mode === "new" ? "Simpan Produk & Batch" : "Simpan Batch"}
           </button>
+        </form>
+      </dialog>
+
+      <dialog ref={editDialogRef} className="m-auto w-full max-w-md p-0 pos-card">
+        <div className="px-5 py-4 border-b border-[#dcdcd6] flex items-center justify-between">
+          <h2 className="font-extrabold text-[#17201f]">Edit Produk</h2>
+          <button
+            type="button"
+            onClick={() => editDialogRef.current?.close()}
+            className="min-w-[44px] min-h-[44px] -mr-2 flex items-center justify-center rounded-lg hover:bg-[#f1f1ed] cursor-pointer"
+            aria-label="Tutup"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+        <form onSubmit={handleSaveProduct} className="p-5 space-y-4">
+          <div>
+            <label className="block text-xs font-bold text-[#566260] mb-1">Nama Produk</label>
+            <input
+              required
+              value={editName}
+              onChange={(event) => setEditName(event.target.value)}
+              className="pos-input w-full px-3 text-sm"
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-bold text-[#566260] mb-1">Kategori</label>
+              <select
+                value={editCategory}
+                onChange={(event) => setEditCategory(event.target.value as Category)}
+                className="pos-input w-full px-3 text-sm"
+              >
+                {Object.entries(CATEGORY_LABELS).map(([val, label]) => (
+                  <option key={val} value={val}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-[#566260] mb-1">Satuan</label>
+              <input
+                required
+                value={editUnit}
+                onChange={(event) => setEditUnit(event.target.value)}
+                className="pos-input w-full px-3 text-sm"
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-bold text-[#566260] mb-1">HPP (Modal)</label>
+              <input
+                type="number"
+                min={100}
+                required
+                value={editHpp}
+                onChange={(event) => setEditHpp(Number(event.target.value))}
+                className="pos-input w-full px-3 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-[#566260] mb-1">Harga Normal</label>
+              <input
+                type="number"
+                min={500}
+                required
+                value={editBasePrice}
+                onChange={(event) => setEditBasePrice(Number(event.target.value))}
+                className="pos-input w-full px-3 text-sm"
+              />
+            </div>
+          </div>
+          {editError && <p className="text-xs font-semibold text-[#b3261e] bg-[#fce8e6] p-2.5 rounded-lg">{editError}</p>}
+          <div className="flex gap-2.5 pt-1">
+            <button
+              type="button"
+              disabled={editSaving}
+              onClick={handleDeleteProduct}
+              className="px-4 min-h-[44px] rounded-lg border border-[#f5c2c0] bg-[#fce8e6] text-[#b3261e] font-bold text-sm inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+            >
+              <Trash2 className="w-4 h-4" />
+              Hapus
+            </button>
+            <button
+              type="submit"
+              disabled={editSaving}
+              className="pos-btn-primary flex-1 text-sm cursor-pointer disabled:opacity-60"
+            >
+              {editSaving ? "Menyimpan..." : "Simpan Perubahan"}
+            </button>
+          </div>
         </form>
       </dialog>
     </div>

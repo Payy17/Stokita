@@ -39,3 +39,19 @@ export async function PATCH(
     return NextResponse.json({ error: "Batch tidak ditemukan." }, { status: 404 });
   }
 }
+
+export async function DELETE(
+  _request: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  const session = await getStaffSession();
+  if (!session) return NextResponse.json({ error: "Autentikasi diperlukan." }, { status: 401 });
+
+  const { id } = await context.params;
+  try {
+    await prisma.batch.delete({ where: { id } });
+    return NextResponse.json({ ok: true });
+  } catch {
+    return NextResponse.json({ error: "Batch tidak ditemukan." }, { status: 404 });
+  }
+}
