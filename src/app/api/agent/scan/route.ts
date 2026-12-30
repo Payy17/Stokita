@@ -100,7 +100,12 @@ export async function POST() {
   });
 
   if (existing?.draft) {
-    return NextResponse.json(serializeDraft(existing.draft, lockKey, existing.batchCount, true));
+    const scanAudit = await prisma.auditLog.findFirst({
+      where: { entityId: existing.draft.id, action: "DAILY_SCAN_COMPLETED" },
+      orderBy: { createdAt: "desc" },
+    });
+    const source: "gemini" | "rule-engine" = scanAudit?.note?.includes("Gemini") ? "gemini" : "rule-engine";
+    return NextResponse.json(serializeDraft(existing.draft, lockKey, existing.batchCount, true, source));
   }
 
   let scanRun = existing;

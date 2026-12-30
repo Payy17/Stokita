@@ -21,11 +21,17 @@ export default async function AgentPage() {
 
   let initial: AgentInitialData | null = null;
   if (existing?.draft) {
+    const scanAudit = await prisma.auditLog.findFirst({
+      where: { entityId: existing.draft.id, action: "DAILY_SCAN_COMPLETED" },
+      orderBy: { createdAt: "desc" },
+    });
+    const source: "gemini" | "rule-engine" = scanAudit?.note?.includes("Gemini") ? "gemini" : "rule-engine";
     initial = {
       draftId: existing.draft.id,
       promoDate: existing.draft.promoDate,
       status: existing.draft.status,
       lockKey: existing.lockKey,
+      source,
       batchCount: existing.batchCount,
       summary: computeSummary(existing.draft.items),
       items: existing.draft.items.map((item) => ({

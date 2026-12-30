@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, ExternalLink, Loader2, Send, Sparkles } from "lucide-react";
+import { ArrowRight, CheckCircle2, ExternalLink, Loader2, RotateCcw, Send, Sparkles } from "lucide-react";
 import { CATEGORY_LABELS, formatRupiah } from "@/lib/format";
 import type { Category } from "@prisma/client";
 
@@ -56,6 +56,7 @@ export function AgentClient({ initial }: { initial: AgentInitialData | null }) {
   const [error, setError] = useState<string | null>(null);
   const [savingId, setSavingId] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [resetting, setResetting] = useState(false);
   const [reviewUrl, setReviewUrl] = useState<string | null>(null);
 
   async function handleRunScan() {
@@ -155,6 +156,24 @@ export function AgentClient({ initial }: { initial: AgentInitialData | null }) {
     }
   }
 
+  async function handleResetDraft() {
+    if (!window.confirm("Reset draf hari ini agar bisa dipindai ulang dengan Stokita AI?")) return;
+    setError(null);
+    setResetting(true);
+    try {
+      const response = await fetch("/api/agent/draft", { method: "DELETE" });
+      if (!response.ok) {
+        setError("Gagal mereset draf hari ini.");
+        return;
+      }
+      setData(null);
+      setReviewUrl(null);
+      setActiveStep(-1);
+    } finally {
+      setResetting(false);
+    }
+  }
+
   const editable = data && (data.status === "DRAFT" || data.status === "REVISION_REQUESTED");
 
   return (
@@ -169,7 +188,7 @@ export function AgentClient({ initial }: { initial: AgentInitialData | null }) {
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            disabled={scanning}
+            disabled={scanning || resetting}
             onClick={handleRunScan}
             className="pos-btn-primary px-5 inline-flex items-center justify-center gap-2 text-sm cursor-pointer disabled:opacity-70"
           >
@@ -177,13 +196,24 @@ export function AgentClient({ initial }: { initial: AgentInitialData | null }) {
             Jalankan Pindai Harian
           </button>
           {data && (
-            <Link
-              href="/approvals"
-              className="pos-btn-outline px-4 inline-flex items-center justify-center gap-2 text-sm"
-            >
-              Ke Approvals
-              <ArrowRight className="w-4 h-4" />
-            </Link>
+            <>
+              <button
+                type="button"
+                disabled={resetting}
+                onClick={handleResetDraft}
+                className="px-4 min-h-[44px] rounded-lg border border-[#f5c2c0] bg-[#fce8e6] text-[#b3261e] text-sm font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
+              >
+                {resetting ? <Loader2 className="w-4 h-4 animate-spin" /> : <RotateCcw className="w-4 h-4" />}
+                Reset Draf
+              </button>
+              <Link
+                href="/approvals"
+                className="pos-btn-outline px-4 inline-flex items-center justify-center gap-2 text-sm"
+              >
+                Ke Approvals
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </>
           )}
         </div>
       </div>

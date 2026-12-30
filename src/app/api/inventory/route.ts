@@ -92,6 +92,14 @@ export async function POST(request: Request) {
             expiresAt: expiresDate,
           },
         });
+        await tx.auditLog.create({
+          data: {
+            actor: session.user.email,
+            action: "STOCK_IN",
+            entityId: batch.id,
+            note: `${product.name} +${batch.qty} ${product.unit} (${batch.batchCode})`,
+          },
+        });
         return { product, batch };
       });
       return NextResponse.json(result, { status: 201 });
@@ -122,6 +130,14 @@ export async function POST(request: Request) {
         batchCode: parsed.data.batchCode.trim().toUpperCase(),
         qty: parsed.data.qty,
         expiresAt: expiresDate,
+      },
+    });
+    await prisma.auditLog.create({
+      data: {
+        actor: session.user.email,
+        action: "STOCK_IN",
+        entityId: batch.id,
+        note: `${product.name} +${batch.qty} ${product.unit} (${batch.batchCode})`,
       },
     });
     return NextResponse.json({ batch }, { status: 201 });

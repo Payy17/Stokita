@@ -33,7 +33,23 @@ export async function PATCH(
   }
 
   try {
+    const existing = await prisma.batch.findUnique({
+      where: { id },
+      include: { product: { select: { name: true, unit: true } } },
+    });
+    if (!existing) return NextResponse.json({ error: "Batch tidak ditemukan." }, { status: 404 });
     const batch = await prisma.batch.update({ where: { id }, data: updateData });
+    if (typeof updateData.qty === "number" && updateData.qty !== existing.qty) {
+      const diff = updateData.qty - existing.qty;
+      await prisma.auditLog.create({
+        data: {
+          actor: session.user.email,
+          action: diff > 0 ? "STOCK_IN" : "STOCK_OUT",
+          entityId: batch.id,
+          note: `${existing.product.name} ${diff > 0 ? "+" : ""}${diff} ${existing.product.unit} (${existing.batchCode})`,
+        },
+      });
+    }
     return NextResponse.json({ batch });
   } catch {
     return NextResponse.json({ error: "Batch tidak ditemukan." }, { status: 404 });
@@ -49,7 +65,20 @@ export async function DELETE(
 
   const { id } = await context.params;
   try {
+    const existing = await prisma.batch.findUnique({
+      where: { id },
+      include: { product: { select: { name: true } } },
+    });
+    if (!existing) return NextResponse.json({ error: "Batch tidak ditemukan." }, { status: 404 });
     await prisma.batch.delete({ where: { id } });
+    await prisma.auditLog.create({
+      data: {
+        actor: session.user.email,
+        action: "STOCK_OUT",
+        entityId: id,
+        note: `Batch dihapus: ${existing.product.name} (${existing.batchCode})`,
+      },
+    });
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: "Batch tidak ditemukan." }, { status: 404 });

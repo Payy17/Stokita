@@ -15,6 +15,7 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
+import { NotificationBell } from "@/components/NotificationBell";
 import { StokitaLogo } from "@/components/StokitaLogo";
 
 const NAV_ITEMS = [
@@ -138,12 +139,15 @@ export function GudangShell({
           <Menu className="w-5 h-5" />
         </button>
         <StokitaLogo size="sm" />
-        <Link
-          href="/store"
-          className="px-3 min-h-[36px] flex items-center rounded-lg border border-[#0b6b66] text-[#0b6b66] text-xs font-bold"
-        >
-          Katalog
-        </Link>
+        <div className="flex items-center gap-2">
+          <NotificationBell />
+          <Link
+            href="/store"
+            className="px-3 min-h-[36px] flex items-center rounded-lg border border-[#0b6b66] text-[#0b6b66] text-xs font-bold"
+          >
+            Katalog
+          </Link>
+        </div>
       </header>
 
       {drawerOpen && (
@@ -216,6 +220,7 @@ export function GudangShell({
           <span className="text-xs font-semibold text-[#566260] tabular-nums">
             {wibClock || "Asia/Jakarta (WIB)"}
           </span>
+          <NotificationBell />
         </div>
         <main className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto">{children}</main>
       </div>
