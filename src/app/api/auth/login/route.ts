@@ -26,11 +26,15 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Akun ini tidak memiliki akses operasional." }, { status: 403 });
   }
 
-  const user = await prisma.staffUser.findUnique({ where: { email: normalizedEmail } });
-  if (!user || !verifyPassword(parsed.data.password, user.passwordHash)) {
-    return NextResponse.json({ error: "Email atau kata sandi salah." }, { status: 401 });
-  }
+  try {
+    const user = await prisma.staffUser.findUnique({ where: { email: normalizedEmail } });
+    if (!user || !verifyPassword(parsed.data.password, user.passwordHash)) {
+      return NextResponse.json({ error: "Email atau kata sandi salah." }, { status: 401 });
+    }
 
-  await createStaffSession(user.id);
-  return NextResponse.json({ user: { id: user.id, email: user.email, name: user.name } });
+    await createStaffSession(user.id);
+    return NextResponse.json({ user: { id: user.id, email: user.email, name: user.name } });
+  } catch {
+    return NextResponse.json({ error: "Database belum siap atau gagal terhubung." }, { status: 500 });
+  }
 }
