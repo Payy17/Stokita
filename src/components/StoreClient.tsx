@@ -6,11 +6,15 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
   CheckCircle2,
+  Clock,
   Cookie,
+  ExternalLink,
   Home,
   LayoutGrid,
+  MapPin,
   Milk,
   Minus,
+  Navigation,
   Plus,
   ReceiptText,
   Search,
@@ -49,14 +53,25 @@ interface StoreSession {
   state: "UPCOMING" | "LIVE" | "CLOSED";
 }
 
-interface ReceiptData {
+interface OrderRecord {
   claimCode: string;
   buyerName: string;
+  status?: "CLAIMED" | "PICKED_UP" | "EXPIRED";
   total: number;
   totalSaved: number;
   pickupDeadline: string;
+  createdAt?: string;
+  pickedUpAt?: string | null;
   items: Array<{ name: string; qty: number; unitPrice: number }>;
 }
+
+const HISTORY_KEY = "stokita_order_codes_v1";
+const STORE_LAT = -7.1566;
+const STORE_LNG = 112.6555;
+const STORE_ADDRESS = "Toko Utama Stokita Retail · Gresik, Jawa Timur";
+const STORE_HOURS = "Pengambilan Flash Sale: 16:00 – 21:00 WIB";
+const GOOGLE_MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${STORE_LAT},${STORE_LNG}`;
+const OSM_EMBED_URL = `https://www.openstreetmap.org/export/embed.html?bbox=${STORE_LNG - 0.012},${STORE_LAT - 0.008},${STORE_LNG + 0.012},${STORE_LAT + 0.008}&layer=mapnik&marker=${STORE_LAT},${STORE_LNG}`;
 
 const DEAL_IMAGE =
   "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=800&q=80";
@@ -96,9 +111,9 @@ const CATEGORY_MEDIA: Record<
   },
 };
 
-const ORDER_STEPS = ["Dipesan", "Diproses", "Siap Diambil", "Selesai"];
+const ORDER_STEPS = ["Dipesan", "Disiapkan", "Siap Diambil", "Selesai"];
 
-type StoreView = "promo" | "orders";
+type StoreView = "promo" | "orders" | "maps";
 
 function formatCountdown(targetIso: string, nowMs: number): string {
   const diff = Math.max(0, new Date(targetIso).getTime() - nowMs);
@@ -107,6 +122,25 @@ function formatCountdown(targetIso: string, nowMs: number): string {
   const minutes = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, "0");
   const seconds = String(totalSeconds % 60).padStart(2, "0");
   return `${hours}:${minutes}:${seconds}`;
+}
+
+function readSavedCodes(): string[] {
+  try {
+    const raw = localStorage.getItem(HISTORY_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((x) => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveCodeList(codes: string[]) {
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(Array.from(new Set(codes)).slice(0, 20)));
+  } catch {
+    return;
+  }
 }
 
 export function StoreClient({
@@ -128,7 +162,11 @@ export function StoreClient({
   const [cartOpen, setCartOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [checkingOut, setCheckingOut] = useState(false);
-  const [receipt, setReceipt] = useState<ReceiptData | null>(null);
+  const [receipt, setReceipt] = useState<OrderRecord | null>(null);
+  const [history, setHistory] = useState<OrderRecord[]>([]);
+  const [lookupCode, setLookupCode] = useState("");
+  const [lookupError, setLookupError] = useState<string | null>(null);
+  const [lookupLoading, setLookupLoading] = useState(false);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
 
   const fetchLatest = useCallback(async () => {
@@ -145,6 +183,33 @@ export function StoreClient({
       return;
     }
   }, []);
+
+  const syncHistory = useCallback(async (extraCode?: string) => {
+    const saved = readSavedCodes();
+    const merged = extraCode ? [extraCode, ...saved] : saved;
+    if (extraCode) saveCodeList(merged);
+    const unique = Array.from(new Set(merged)).slice(0, 20);
+    if (unique.length === 0) return;
+
+    try {
+      const response = await fetch(`/api/store/orders?codes=${encodeURIComponent(unique.join(","))}`, {
+        cache: "no-store",
+      });
+      if (!response.ok) return;
+      const payload = (await response.json()) as { orders: OrderRecord[] };
+      setHistory(payload.orders);
+      if (extraCode) {
+        const found = payload.orders.find((o) => o.claimCode === extraCode);
+        if (found) setReceipt(found);
+      }
+    } catch {
+      return;
+    }
+  }, []);
+
+  useEffect(() => {
+    syncHistory();
+  }, [syncHistory]);
 
   useEffect(() => {
     const tick = setInterval(() => setNowMs(Date.now()), 1000);
@@ -194,6 +259,30 @@ export function StoreClient({
     setDetailQty(Math.max(1, cart[item.id] || 1));
   }
 
+  async function handleLookup(event: React.FormEvent) {
+    event.preventDefault();
+    const cleaned = lookupCode.trim().toUpperCase().replace(/\s+/g, "");
+    if (!cleaned) return;
+    setLookupError(null);
+    setLookupLoading(true);
+    try {
+      const response = await fetch(`/api/store/orders?codes=${encodeURIComponent(cleaned)}`, {
+        cache: "no-store",
+      });
+      const payload = (await response.json().catch(() => ({}))) as { orders?: OrderRecord[] };
+      const found = payload.orders?.[0];
+      if (!found) {
+        setLookupError(`Kode "${cleaned}" tidak ditemukan.`);
+        return;
+      }
+      setReceipt(found);
+      setLookupCode("");
+      await syncHistory(found.claimCode);
+    } finally {
+      setLookupLoading(false);
+    }
+  }
+
   async function handleCheckout(event: React.FormEvent) {
     event.preventDefault();
     setError(null);
@@ -208,7 +297,7 @@ export function StoreClient({
           items: cartLines.map((line) => ({ promoItemId: line.product.id, qty: line.qty })),
         }),
       });
-      const payload = (await response.json().catch(() => ({}))) as { error?: string; order?: ReceiptData };
+      const payload = (await response.json().catch(() => ({}))) as { error?: string; order?: OrderRecord };
       if (!response.ok || !payload.order) {
         setError(payload.error || "Checkout gagal. Periksa kembali sisa stok.");
         await fetchLatest();
@@ -220,6 +309,7 @@ export function StoreClient({
       setCartOpen(false);
       setActiveView("orders");
       setBuyerName("");
+      await syncHistory(payload.order.claimCode);
       await fetchLatest();
     } finally {
       setCheckingOut(false);
@@ -235,7 +325,7 @@ export function StoreClient({
         <div className="py-10 px-4 text-center rounded-2xl bg-[#f6f9f6] border border-dashed border-[#d7e7da] space-y-2">
           <ShoppingBag className="w-7 h-7 text-[#1b6a2e]/50 mx-auto" />
           <p className="text-xs font-bold text-[#141e16]">Keranjang masih kosong</p>
-          <p className="text-[11px] text-[#64746a]">Tekan tombol + di produk untuk menambahkan.</p>
+          <p className="text-[11px] text-[#64746a]">Tekan tombol ADD di produk untuk menambahkan.</p>
         </div>
       );
     }
@@ -321,28 +411,60 @@ export function StoreClient({
   }
 
   return (
-    <div className="min-h-screen bg-[#f6f9f6] pb-24 lg:pb-12">
+    <div className="min-h-screen bg-[#f6f9f6] pb-28 lg:pb-12">
       <header className="sticky top-0 z-30 bg-white border-b border-[#e6ece7]">
         <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
           <Link href="/" className="flex items-center gap-2.5 min-w-0">
             <StokitaLogo size="sm" />
-            <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-[#526056] border-l border-[#e6ece7] pl-2.5">
-              <Store className="w-3.5 h-3.5 text-[#1b6a2e]" />
-              Sesi 16:00 WIB
-            </span>
+            <button
+              type="button"
+              onClick={(event) => {
+                event.preventDefault();
+                setActiveView("maps");
+              }}
+              className="hidden sm:inline-flex items-center gap-1 text-xs font-semibold text-[#526056] border-l border-[#e6ece7] pl-2.5 hover:text-[#1b6a2e] cursor-pointer"
+            >
+              <MapPin className="w-3.5 h-3.5 text-[#1b6a2e]" />
+              Gresik · Lokasi Toko
+            </button>
           </Link>
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => setActiveView(activeView === "orders" ? "promo" : "orders")}
-              className="hidden sm:inline-flex px-4 py-2 rounded-full bg-[#ecf5ee] text-[#1b6a2e] text-xs font-bold cursor-pointer hover:bg-[#dcece0]"
+              onClick={() => setActiveView("maps")}
+              className={`hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold cursor-pointer ${
+                activeView === "maps" ? "bg-[#1b6a2e] text-white" : "bg-[#ecf5ee] text-[#1b6a2e] hover:bg-[#dcece0]"
+              }`}
             >
-              {activeView === "orders" ? "Katalog" : "Pesanan Saya"}
+              <MapPin className="w-3.5 h-3.5" />
+              Maps
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveView("orders");
+                syncHistory();
+              }}
+              className={`hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold cursor-pointer ${
+                activeView === "orders" ? "bg-[#1b6a2e] text-white" : "bg-[#ecf5ee] text-[#1b6a2e] hover:bg-[#dcece0]"
+              }`}
+            >
+              <ReceiptText className="w-3.5 h-3.5" />
+              Riwayat ({history.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveView("promo")}
+              className={`hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold cursor-pointer ${
+                activeView === "promo" ? "bg-[#1b6a2e] text-white" : "bg-[#ecf5ee] text-[#1b6a2e] hover:bg-[#dcece0]"
+              }`}
+            >
+              Katalog
             </button>
             <button
               type="button"
               onClick={() => setCartOpen(true)}
-              className="lg:hidden inline-flex items-center gap-1.5 px-4 py-2 rounded-full clay-btn-primary text-xs font-bold cursor-pointer"
+              className="lg:hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full clay-btn-primary text-xs font-bold cursor-pointer"
             >
               <ShoppingCart className="w-4 h-4" />
               <span>{totalCount}</span>
@@ -352,22 +474,101 @@ export function StoreClient({
       </header>
 
       <main className="max-w-7xl mx-auto px-4 py-5">
-        {activeView === "orders" ? (
-          <section className="max-w-2xl mx-auto space-y-5">
-            <div className="flex items-center justify-between">
-              <h1 className="text-2xl font-extrabold text-[#141e16]">Pesanan Saya</h1>
+        {activeView === "maps" ? (
+          <section className="max-w-4xl mx-auto space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h1 className="text-2xl font-extrabold text-[#141e16]">Lokasi Pengambilan Toko</h1>
+                <p className="text-xs sm:text-sm text-[#526056] mt-0.5">{STORE_ADDRESS}</p>
+              </div>
+              <a
+                href={GOOGLE_MAPS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="clay-btn-primary px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold inline-flex items-center gap-2"
+              >
+                <Navigation className="w-4 h-4" />
+                Buka di Google Maps
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </div>
+
+            <div className="kupa-card rounded-3xl overflow-hidden">
+              <div className="w-full h-[380px] sm:h-[440px] bg-[#ecf5ee]">
+                <iframe
+                  title="Peta Lokasi Stokita Retail"
+                  src={OSM_EMBED_URL}
+                  className="w-full h-full border-0"
+                  loading="lazy"
+                />
+              </div>
+              <div className="p-5 grid sm:grid-cols-3 gap-4 border-t border-[#e6ece7] bg-white">
+                <div className="flex items-start gap-3">
+                  <span className="w-10 h-10 rounded-full bg-[#ecf5ee] text-[#1b6a2e] flex items-center justify-center shrink-0">
+                    <MapPin className="w-5 h-5" />
+                  </span>
+                  <div>
+                    <p className="text-xs font-bold text-[#141e16]">Alamat Toko</p>
+                    <p className="text-xs text-[#526056] mt-0.5">Jl. Veteran No. 12, Gresik, Jawa Timur</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <span className="w-10 h-10 rounded-full bg-[#fef3c7] text-[#854d0e] flex items-center justify-center shrink-0">
+                    <Clock className="w-5 h-5" />
+                  </span>
+                  <div>
+                    <p className="text-xs font-bold text-[#141e16]">Jam Pengambilan</p>
+                    <p className="text-xs text-[#526056] mt-0.5">{STORE_HOURS}</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <span className="w-10 h-10 rounded-full bg-[#ecf5ee] text-[#1b6a2e] flex items-center justify-center shrink-0">
+                    <ReceiptText className="w-5 h-5" />
+                  </span>
+                  <div>
+                    <p className="text-xs font-bold text-[#141e16]">Cara Ambil</p>
+                    <p className="text-xs text-[#526056] mt-0.5">Tunjukkan kode klaim (STK-...) di meja kasir.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        ) : activeView === "orders" ? (
+          <section className="max-w-3xl mx-auto space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h1 className="text-2xl font-extrabold text-[#141e16]">Riwayat Pembelian</h1>
               <button
                 type="button"
-                onClick={() => setActiveView("promo")}
+                onClick={() => syncHistory()}
                 className="text-xs font-bold text-[#1b6a2e] hover:underline cursor-pointer"
               >
-                Kembali ke Katalog
+                Segarkan Status
               </button>
             </div>
 
-            {receipt ? (
+            <form onSubmit={handleLookup} className="kupa-card rounded-2xl p-4 flex flex-col sm:flex-row gap-2.5">
+              <input
+                value={lookupCode}
+                onChange={(event) => setLookupCode(event.target.value)}
+                placeholder="Cari kode klaim, contoh: STK-AB12CD"
+                className="clay-input flex-1 px-4 py-2.5 rounded-xl text-sm font-mono uppercase focus:outline-none"
+              />
+              <button
+                type="submit"
+                disabled={lookupLoading}
+                className="clay-btn-primary px-6 py-2.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer disabled:opacity-60"
+              >
+                {lookupLoading ? "Mencari..." : "Lacak Pesanan"}
+              </button>
+            </form>
+
+            {lookupError && (
+              <p className="text-xs font-semibold text-[#9a3412] bg-[#ffedd5] p-3 rounded-xl">{lookupError}</p>
+            )}
+
+            {receipt && (
               <motion.div
-                initial={{ opacity: 0, y: 12 }}
+                initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 className="kupa-card rounded-3xl overflow-hidden"
               >
@@ -384,17 +585,18 @@ export function StoreClient({
                   </div>
                 </div>
 
-                <div className="p-6 space-y-6">
+                <div className="p-6 space-y-5">
                   <div className="grid grid-cols-4 gap-2">
                     {ORDER_STEPS.map((step, idx) => {
-                      const active = idx <= 2;
+                      const doneIdx = receipt.status === "PICKED_UP" ? 3 : 2;
+                      const active = idx <= doneIdx;
                       return (
                         <div key={step} className="text-center space-y-1.5">
                           <div className="relative flex items-center justify-center">
                             {idx > 0 && (
                               <span
                                 className={`absolute right-1/2 left-[-50%] h-0.5 top-1/2 -translate-y-1/2 ${
-                                  idx <= 2 ? "bg-[#1b6a2e]" : "bg-[#e2eae3]"
+                                  idx <= doneIdx ? "bg-[#1b6a2e]" : "bg-[#e2eae3]"
                                 }`}
                               />
                             )}
@@ -403,7 +605,7 @@ export function StoreClient({
                                 active ? "bg-[#1b6a2e] text-white" : "bg-[#edf1ed] text-[#64746a]"
                               }`}
                             >
-                              {idx < 2 ? <CheckCircle2 className="w-4 h-4" /> : idx + 1}
+                              {active ? <CheckCircle2 className="w-4 h-4" /> : idx + 1}
                             </span>
                           </div>
                           <p className={`text-[11px] font-bold ${active ? "text-[#141e16]" : "text-[#64746a]"}`}>
@@ -425,7 +627,7 @@ export function StoreClient({
                     ))}
                   </div>
 
-                  <div className="pt-3 border-t border-[#edf1ed] flex flex-wrap justify-between gap-2 text-sm">
+                  <div className="pt-3 border-t border-[#edf1ed] flex flex-wrap items-center justify-between gap-2 text-sm">
                     <span className="px-3 py-1 rounded-full bg-[#fef3c7] text-[#854d0e] font-bold text-xs">
                       Hemat {formatRupiah(receipt.totalSaved)}
                     </span>
@@ -433,26 +635,72 @@ export function StoreClient({
                       Total Bayar: {formatRupiah(receipt.total)}
                     </span>
                   </div>
-                  <p className="text-xs text-[#64746a]">
-                    Batas ambil: {formatWibDateTime(new Date(receipt.pickupDeadline))}.
-                  </p>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <p className="text-xs text-[#64746a]">
+                      Batas ambil: {formatWibDateTime(new Date(receipt.pickupDeadline))}.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setActiveView("maps")}
+                      className="px-4 py-2 rounded-full bg-[#ecf5ee] text-[#1b6a2e] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer hover:bg-[#dcece0]"
+                    >
+                      <MapPin className="w-3.5 h-3.5" />
+                      Lihat Lokasi Ambil
+                    </button>
+                  </div>
                 </div>
               </motion.div>
-            ) : (
-              <div className="kupa-card rounded-3xl p-10 text-center space-y-3">
-                <p className="font-extrabold text-[#141e16]">Belum ada pesanan di sesi ini</p>
-                <p className="text-xs text-[#526056]">
-                  Pilih produk promo di katalog untuk mendapatkan kode klaim kasir.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setActiveView("promo")}
-                  className="clay-btn-primary px-6 py-2.5 rounded-full text-xs font-bold cursor-pointer"
-                >
-                  Jelajahi Katalog
-                </button>
-              </div>
             )}
+
+            <div className="space-y-3">
+              <h2 className="text-sm font-extrabold text-[#141e16]">
+                Semua Pesanan di Perangkat Ini ({history.length})
+              </h2>
+              {history.length === 0 ? (
+                <div className="kupa-card rounded-3xl p-10 text-center space-y-3">
+                  <p className="font-extrabold text-[#141e16]">Belum ada riwayat pembelian</p>
+                  <p className="text-xs text-[#526056]">
+                    Pesanan yang kamu buat akan otomatis muncul di sini, atau lacak dengan kode klaim di atas.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setActiveView("promo")}
+                    className="clay-btn-primary px-6 py-2.5 rounded-full text-xs font-bold cursor-pointer"
+                  >
+                    Belanja Sekarang
+                  </button>
+                </div>
+              ) : (
+                history.map((order) => {
+                  const isPicked = order.status === "PICKED_UP";
+                  return (
+                    <button
+                      key={order.claimCode}
+                      type="button"
+                      onClick={() => setReceipt(order)}
+                      className={`w-full text-left kupa-card rounded-2xl p-4 flex items-center justify-between gap-3 cursor-pointer hover:border-[#1b6a2e] transition ${
+                        receipt?.claimCode === order.claimCode ? "border-[#1b6a2e] bg-[#ecf5ee]/40" : ""
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <p className="font-mono text-sm font-extrabold text-[#1b6a2e]">{order.claimCode}</p>
+                        <p className="text-xs font-semibold text-[#141e16] truncate">
+                          {order.buyerName} · {order.items.length} item · {formatRupiah(order.total)}
+                        </p>
+                      </div>
+                      <span
+                        className={`shrink-0 px-3 py-1 rounded-full text-[11px] font-bold ${
+                          isPicked ? "bg-[#ecf5ee] text-[#1b6a2e]" : "bg-[#fef3c7] text-[#854d0e]"
+                        }`}
+                      >
+                        {isPicked ? "Selesai" : "Siap Diambil"}
+                      </span>
+                    </button>
+                  );
+                })
+              )}
+            </div>
           </section>
         ) : (
           <div className="flex flex-col lg:flex-row gap-6 items-start">
@@ -463,7 +711,7 @@ export function StoreClient({
                   type="search"
                   value={searchQuery}
                   onChange={(event) => setSearchQuery(event.target.value)}
-                  placeholder="Cari susu, snack, sembako, atau produk harian..."
+                  placeholder='Cari "susu", "snack", "sembako"...'
                   className="w-full pl-11 pr-4 py-3 rounded-2xl bg-white border border-[#e6ece7] text-sm text-[#141e16] shadow-xs focus:outline-none focus:border-[#1b6a2e]"
                 />
               </div>
@@ -536,11 +784,11 @@ export function StoreClient({
                   />
                   <button
                     type="button"
-                    onClick={fetchLatest}
-                    aria-label="Segarkan promo"
+                    onClick={() => setActiveView("maps")}
+                    aria-label="Lihat lokasi toko"
                     className="w-11 h-11 rounded-full bg-[#f5d042] text-[#141e16] flex items-center justify-center shadow-md cursor-pointer hover:brightness-95 transition"
                   >
-                    <ArrowRight className="w-5 h-5" />
+                    <MapPin className="w-5 h-5" />
                   </button>
                 </div>
               </section>
@@ -621,23 +869,23 @@ export function StoreClient({
                             {inCart > 0 ? (
                               <div
                                 onClick={(event) => event.stopPropagation()}
-                                className="flex items-center gap-1 rounded-full bg-[#ecf5ee] p-0.5"
+                                className="flex items-center gap-1 rounded-full bg-[#1b6a2e] text-white p-0.5"
                               >
                                 <button
                                   type="button"
                                   onClick={() => setCartQty(item, inCart - 1)}
-                                  className="w-7 h-7 rounded-full bg-white text-[#1b6a2e] flex items-center justify-center cursor-pointer"
+                                  className="w-6 h-6 rounded-full flex items-center justify-center cursor-pointer"
                                   aria-label="Kurangi"
                                 >
                                   <Minus className="w-3.5 h-3.5" />
                                 </button>
-                                <span className="w-4 text-center text-xs font-extrabold text-[#1b6a2e] tabular-nums">
+                                <span className="w-4 text-center text-xs font-extrabold tabular-nums">
                                   {inCart}
                                 </span>
                                 <button
                                   type="button"
                                   onClick={() => setCartQty(item, inCart + 1)}
-                                  className="w-7 h-7 rounded-full bg-[#1b6a2e] text-white flex items-center justify-center cursor-pointer"
+                                  className="w-6 h-6 rounded-full flex items-center justify-center cursor-pointer"
                                   aria-label="Tambah"
                                 >
                                   <Plus className="w-3.5 h-3.5" />
@@ -651,10 +899,9 @@ export function StoreClient({
                                   event.stopPropagation();
                                   setCartQty(item, 1);
                                 }}
-                                aria-label={`Tambah ${item.productName}`}
-                                className="w-9 h-9 rounded-full bg-[#1b6a2e] text-white flex items-center justify-center shadow-sm cursor-pointer disabled:opacity-35 hover:bg-[#145323] active:scale-95"
+                                className="px-3.5 py-1.5 rounded-full border border-[#1b6a2e] bg-white text-[#1b6a2e] text-[11px] font-extrabold cursor-pointer disabled:opacity-35 hover:bg-[#ecf5ee]"
                               >
-                                <Plus className="w-4 h-4" />
+                                ADD
                               </button>
                             )}
                           </div>
@@ -679,6 +926,25 @@ export function StoreClient({
         )}
       </main>
 
+      {totalCount > 0 && activeView === "promo" && (
+        <div className="lg:hidden fixed bottom-[72px] inset-x-4 z-30">
+          <button
+            type="button"
+            onClick={() => setCartOpen(true)}
+            className="w-full clay-btn-primary rounded-2xl px-4 py-3 flex items-center justify-between shadow-xl cursor-pointer"
+          >
+            <div className="text-left">
+              <p className="text-xs font-extrabold">{totalCount} item · {formatRupiah(totalPay)}</p>
+              <p className="text-[10px] text-white/85">Hemat {formatRupiah(totalSaved)}</p>
+            </div>
+            <span className="text-xs font-extrabold inline-flex items-center gap-1">
+              Lihat Keranjang
+              <ArrowRight className="w-4 h-4" />
+            </span>
+          </button>
+        </div>
+      )}
+
       <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-[#e6ece7] grid grid-cols-5 h-16 px-1">
         <Link href="/" className="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-[#64746a]">
           <Home className="w-4 h-4" />
@@ -696,27 +962,26 @@ export function StoreClient({
         </button>
         <button
           type="button"
-          onClick={() => setCartOpen(true)}
-          className="relative flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-[#1b6a2e] cursor-pointer"
+          onClick={() => setActiveView("maps")}
+          className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold cursor-pointer ${
+            activeView === "maps" ? "text-[#1b6a2e]" : "text-[#64746a]"
+          }`}
         >
-          <span className="-mt-6 w-12 h-12 rounded-full bg-[#1b6a2e] text-white shadow-lg border-4 border-white flex items-center justify-center">
-            <ShoppingCart className="w-5 h-5" />
-          </span>
-          {totalCount > 0 && (
-            <span className="absolute -top-2 right-3 min-w-[18px] h-[18px] px-1 rounded-full bg-[#f5d042] text-[#141e16] text-[10px] font-extrabold flex items-center justify-center">
-              {totalCount}
-            </span>
-          )}
+          <MapPin className="w-4 h-4" />
+          Maps
         </button>
         <button
           type="button"
-          onClick={() => setActiveView("orders")}
+          onClick={() => {
+            setActiveView("orders");
+            syncHistory();
+          }}
           className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold cursor-pointer ${
             activeView === "orders" ? "text-[#1b6a2e]" : "text-[#64746a]"
           }`}
         >
           <ReceiptText className="w-4 h-4" />
-          Struk
+          Riwayat
         </button>
         <Link href="/login" className="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-[#64746a]">
           <Store className="w-4 h-4" />
