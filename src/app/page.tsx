@@ -1,12 +1,35 @@
 import Link from "next/link";
 import { ArrowRight, Mail, ShoppingBag } from "lucide-react";
-import { MiniCoin3D, MiniFlame3D, RescueBag3D, StockBox3D } from "@/components/RetailArt";
+import { HeroSessionCard } from "@/components/HeroSessionCard";
+import { MiniCoin3D, MiniFlame3D, StockBox3D } from "@/components/RetailArt";
 import { StokitaLogo } from "@/components/StokitaLogo";
+import { prisma } from "@/lib/db";
+
+export const dynamic = "force-dynamic";
 
 const HERO_IMAGE =
   "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1600&q=85";
 
-export default function HomePage() {
+async function loadHeroMetrics(): Promise<{ activeSkuCount: number; totalUnits: number }> {
+  try {
+    const activeDraft = await prisma.promoDraft.findFirst({
+      where: { status: "APPROVED" },
+      orderBy: { createdAt: "desc" },
+      include: { items: { where: { selected: true, stockLeft: { gt: 0 } } } },
+    });
+    if (!activeDraft) return { activeSkuCount: 0, totalUnits: 0 };
+    return {
+      activeSkuCount: activeDraft.items.length,
+      totalUnits: activeDraft.items.reduce((sum, item) => sum + item.stockLeft, 0),
+    };
+  } catch {
+    return { activeSkuCount: 0, totalUnits: 0 };
+  }
+}
+
+export default async function HomePage() {
+  const { activeSkuCount, totalUnits } = await loadHeroMetrics();
+
   return (
     <main className="min-h-screen bg-[#f1f1ed] text-[#17201f] overflow-x-hidden">
       <section className="relative min-h-[82vh] flex flex-col justify-between overflow-hidden bg-[#08514d]">
@@ -17,7 +40,7 @@ export default function HomePage() {
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#062f2c] via-[#0b6b66]/70 to-[#062f2c]/50"
+          className="absolute inset-0 bg-gradient-to-t from-[#062f2c] via-[#0b6b66]/75 to-[#062f2c]/55"
         />
 
         <header className="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-8 h-20 flex items-center justify-between">
@@ -33,7 +56,7 @@ export default function HomePage() {
           </Link>
         </header>
 
-        <div className="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-8 pb-14 pt-12 grid lg:grid-cols-12 gap-8 items-end">
+        <div className="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-8 pb-14 pt-12 grid lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 space-y-5">
             <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#ffc94a]">
               Sesi Flash Sale 16:00 WIB
@@ -42,7 +65,7 @@ export default function HomePage() {
               Selamatkan stok ritel sebelum kedaluwarsa.
             </h1>
             <p className="text-sm sm:text-base text-white/85 max-w-xl leading-relaxed">
-              Temukan produk segar, minuman, dan kebutuhan harian berkualitas dengan harga hemat langsung dari rak toko kami. Pesan tanpa login, ambil cepat di kasir.
+              Temukan kebutuhan harian, makanan kemasan, minuman, dan produk rumah berkualitas dengan harga hemat langsung dari rak toko kami. Pesan tanpa login, ambil cepat di kasir.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 pt-2">
               <Link
@@ -65,8 +88,8 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="hidden lg:flex lg:col-span-5 justify-end">
-            <RescueBag3D className="w-64 h-64 drop-shadow-2xl" />
+          <div className="lg:col-span-5">
+            <HeroSessionCard activeSkuCount={activeSkuCount} totalUnits={totalUnits} />
           </div>
         </div>
       </section>

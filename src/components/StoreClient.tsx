@@ -211,7 +211,8 @@ export function StoreClient({
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 py-6 space-y-5">
+      <main className="max-w-7xl mx-auto px-4 py-6 flex flex-col lg:flex-row gap-6 items-start">
+        <div className="flex-1 min-w-0 w-full space-y-5">
         <section className="pos-card-teal p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <p className="text-xs font-semibold text-white/85 flex items-center gap-1.5">
@@ -384,6 +385,16 @@ export function StoreClient({
                       <p className="text-xs text-[#566260]">
                         Sisa stok: <strong className="text-[#17201f]">{item.stockLeft} {item.unit}</strong>
                       </p>
+                      <div className="mt-2 h-1.5 w-full rounded-full bg-[#e8e8e3] overflow-hidden">
+                        <div
+                          className={`h-full rounded-full ${
+                            item.stockLeft <= 3 ? "bg-[#b3261e]" : item.stockLeft <= 8 ? "bg-[#ffc94a]" : "bg-[#0b6b66]"
+                          }`}
+                          style={{
+                            width: `${Math.min(100, Math.round((item.stockLeft / Math.max(1, item.initialQty)) * 100))}%`,
+                          }}
+                        />
+                      </div>
                     </div>
 
                     <div className="pt-3 border-t border-[#ecece8] space-y-2.5">
@@ -435,6 +446,88 @@ export function StoreClient({
             })}
           </div>
         )}
+        </div>
+
+        <aside className="hidden lg:block w-[340px] shrink-0 sticky top-20 pos-card p-5 space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-[#dcdcd6]">
+            <h2 className="text-base font-extrabold text-[#17201f]">Keranjang Belanja</h2>
+            <span className="px-2.5 py-0.5 rounded-full bg-[#e3f1ef] text-[#0b6b66] text-xs font-bold">
+              {totalCount} item
+            </span>
+          </div>
+
+          {cartLines.length === 0 ? (
+            <p className="text-xs text-[#566260] text-center py-8 bg-[#f1f1ed] rounded-lg border border-dashed border-[#dcdcd6]">
+              Keranjang masih kosong. Pilih produk promo di samping.
+            </p>
+          ) : (
+            <form onSubmit={handleCheckout} className="space-y-3">
+              <div className="max-h-64 overflow-y-auto space-y-2.5 pr-1">
+                {cartLines.map(({ product, qty }) => (
+                  <div key={product.id} className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#ecece8]">
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-[#17201f] truncate">{product.productName}</p>
+                      <p className="text-[11px] text-[#0b6b66] font-semibold">
+                        {formatRupiah(product.finalPrice)} x {qty}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setCartQty(product, qty - 1)}
+                        className="w-7 h-7 rounded border border-[#dcdcd6] flex items-center justify-center cursor-pointer"
+                      >
+                        <Minus className="w-3 h-3" />
+                      </button>
+                      <span className="w-5 text-center text-xs font-bold">{qty}</span>
+                      <button
+                        type="button"
+                        onClick={() => setCartQty(product, qty + 1)}
+                        className="w-7 h-7 rounded bg-[#0b6b66] text-white flex items-center justify-center cursor-pointer"
+                      >
+                        <Plus className="w-3 h-3" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="flex justify-between text-xs font-bold text-[#0b6b66]">
+                <span>Total Hemat</span>
+                <span>{formatRupiah(totalSaved)}</span>
+              </div>
+              <div className="flex justify-between text-sm font-extrabold text-[#17201f]">
+                <span>Bayar di Kasir</span>
+                <span>{formatRupiah(totalPay)}</span>
+              </div>
+              <div>
+                <label htmlFor="buyerNameSide" className="block text-xs font-bold text-[#566260] mb-1">
+                  Nama Pembeli
+                </label>
+                <input
+                  id="buyerNameSide"
+                  required
+                  minLength={2}
+                  value={buyerName}
+                  onChange={(event) => setBuyerName(event.target.value)}
+                  placeholder="Contoh: Budi Santoso"
+                  className="pos-input w-full px-3 text-sm"
+                />
+              </div>
+              {error && (
+                <p className="text-xs font-semibold text-[#b3261e] bg-[#fce8e6] rounded-lg p-2.5">
+                  {error}
+                </p>
+              )}
+              <button
+                type="submit"
+                disabled={checkingOut}
+                className="pos-btn-primary w-full text-sm cursor-pointer disabled:opacity-60"
+              >
+                {checkingOut ? "Memproses..." : "Checkout & Buat Struk"}
+              </button>
+            </form>
+          )}
+        </aside>
       </main>
 
       {cartOpen && (
