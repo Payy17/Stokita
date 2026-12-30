@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
 import { Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react";
 
 export function LoginForm({ defaultEmail }: { defaultEmail: string }) {
@@ -41,11 +40,11 @@ export function LoginForm({ defaultEmail }: { defaultEmail: string }) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <label htmlFor="email" className="block text-xs font-bold text-[#374151] mb-1.5">
+        <label htmlFor="email" className="block text-xs font-bold text-[#566260] mb-1.5">
           Email Karyawan
         </label>
         <div className="relative">
-          <Mail className="w-4 h-4 text-[#059669] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Mail className="w-4 h-4 text-[#566260] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             id="email"
             type="email"
@@ -53,17 +52,17 @@ export function LoginForm({ defaultEmail }: { defaultEmail: string }) {
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             placeholder="staf@stokita.demo"
-            className="clay-input w-full pl-10 pr-3.5 py-3 rounded-2xl text-[#064e3b] text-sm font-medium focus:outline-none"
+            className="pos-input w-full pl-9 pr-3 text-sm"
           />
         </div>
       </div>
 
       <div>
-        <label htmlFor="password" className="block text-xs font-bold text-[#374151] mb-1.5">
+        <label htmlFor="password" className="block text-xs font-bold text-[#566260] mb-1.5">
           Kata Sandi
         </label>
         <div className="relative">
-          <Lock className="w-4 h-4 text-[#059669] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Lock className="w-4 h-4 text-[#566260] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             id="password"
             type={showPassword ? "text" : "password"}
@@ -71,13 +70,13 @@ export function LoginForm({ defaultEmail }: { defaultEmail: string }) {
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             placeholder="Masukkan kata sandi"
-            className="clay-input w-full pl-10 pr-10 py-3 rounded-2xl text-[#064e3b] text-sm font-medium focus:outline-none"
+            className="pos-input w-full pl-9 pr-11 text-sm"
           />
           <button
             type="button"
             onClick={() => setShowPassword((prev) => !prev)}
             aria-label="Tampilkan kata sandi"
-            className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#6b7280] hover:text-[#064e3b] cursor-pointer"
+            className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[40px] min-h-[40px] flex items-center justify-center text-[#566260] hover:text-[#17201f] cursor-pointer"
           >
             {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
@@ -85,20 +84,19 @@ export function LoginForm({ defaultEmail }: { defaultEmail: string }) {
       </div>
 
       {error && (
-        <div className="p-3 rounded-2xl bg-[#ffedd5] text-xs font-semibold text-[#9a3412]">
+        <div className="p-3 rounded-lg bg-[#fce8e6] text-xs font-semibold text-[#b3261e]">
           {error}
         </div>
       )}
 
-      <motion.button
-        whileTap={{ scale: 0.97 }}
+      <button
         type="submit"
         disabled={loading}
-        className="w-full flex items-center justify-center gap-2 px-4 py-3.5 rounded-full clay-btn-primary font-bold text-sm disabled:opacity-60 cursor-pointer"
+        className="pos-btn-primary w-full flex items-center justify-center gap-2 text-sm cursor-pointer disabled:opacity-60"
       >
         {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-        Masuk Stokita Gudang
-      </motion.button>
+        Masuk
+      </button>
     </form>
   );
 }

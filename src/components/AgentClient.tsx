@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { ArrowRight, CheckCircle2, Loader2, Sparkles } from "lucide-react";
 import { CATEGORY_LABELS, formatRupiah } from "@/lib/format";
 import type { Category } from "@prisma/client";
@@ -132,33 +131,30 @@ export function AgentClient({ initial }: { initial: AgentInitialData | null }) {
   const editable = data && (data.status === "DRAFT" || data.status === "REVISION_REQUESTED");
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div className="space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#064e3b]">Ruang Agen AI</h1>
-          <p className="text-sm text-[#374151] mt-0.5">
-            Pindai stok near-expiry dan dead stock harian untuk menyusun draf flash sale.
+          <h1 className="text-2xl font-extrabold text-[#17201f]">Aturan Diskon &amp; Pindai Harian</h1>
+          <p className="text-sm text-[#566260] mt-0.5">
+            Pindai stok near-expiry harian untuk menyusun rekomendasi harga promo.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2.5">
-          <motion.button
-            whileTap={{ scale: 0.96 }}
+        <div className="flex flex-wrap gap-2">
+          <button
             type="button"
             disabled={scanning}
             onClick={handleRunScan}
-            className={`inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full clay-btn-primary text-sm font-bold disabled:opacity-75 cursor-pointer ${
-              scanning ? "animate-pulse" : ""
-            }`}
+            className="pos-btn-primary px-5 inline-flex items-center justify-center gap-2 text-sm cursor-pointer disabled:opacity-70"
           >
             {scanning ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
             Jalankan Pindai Harian
-          </motion.button>
+          </button>
           {data && (
             <Link
               href="/approvals"
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full clay-pill-butter text-sm font-bold transition-transform hover:-translate-y-0.5"
+              className="pos-btn-outline px-4 inline-flex items-center justify-center gap-2 text-sm"
             >
-              Lanjut ke Approvals
+              Ke Approvals
               <ArrowRight className="w-4 h-4" />
             </Link>
           )}
@@ -166,67 +162,61 @@ export function AgentClient({ initial }: { initial: AgentInitialData | null }) {
       </div>
 
       {error && (
-        <div className="p-3.5 rounded-2xl bg-[#ffedd5] text-sm font-semibold text-[#9a3412]">
+        <div className="p-3.5 rounded-lg bg-[#fce8e6] text-sm font-semibold text-[#b3261e]">
           {error}
         </div>
       )}
 
-      <section className="clay-card rounded-3xl p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
-          <h2 className="font-extrabold text-[#064e3b]">1. Log Proses Pindai Bertahap</h2>
+      <section className="pos-card p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h2 className="font-bold text-[#17201f]">1. Log Proses Pindai Bertahap</h2>
           {data && (
-            <span className="font-mono text-xs clay-pill-mint px-3 py-1 rounded-full font-bold">
+            <span className="font-mono text-xs bg-[#f1f1ed] border border-[#dcdcd6] px-2.5 py-1 rounded">
               {data.lockKey}
             </span>
           )}
         </div>
-        <div className="relative">
+        <div className="space-y-3">
           {SCAN_STEPS.map((label, index) => {
             const done = activeStep > index || activeStep === SCAN_STEPS.length;
             const current = scanning && activeStep === index;
-            const isLast = index === SCAN_STEPS.length - 1;
             return (
-              <div key={label} className="relative flex items-start gap-3.5 pb-4 last:pb-0">
-                {!isLast && (
-                  <span
-                    className={`absolute left-[11px] top-6 bottom-0 w-0.5 rounded-full ${
-                      done ? "bg-[#10b981]" : "bg-emerald-100"
-                    }`}
-                  />
-                )}
-                <div className="relative z-10 w-6 h-6 flex items-center justify-center shrink-0 rounded-full bg-white">
+              <div key={label} className="flex items-center gap-3 text-sm">
+                <div className="w-6 h-6 flex items-center justify-center shrink-0">
                   {done ? (
-                    <CheckCircle2 className="w-5 h-5 text-[#10b981]" />
+                    <CheckCircle2 className="w-5 h-5 text-[#0b6b66]" />
                   ) : current ? (
-                    <Loader2 className="w-5 h-5 text-[#059669] animate-spin" />
+                    <Loader2 className="w-5 h-5 text-[#0b6b66] animate-spin" />
                   ) : (
-                    <span className="w-4 h-4 rounded-full border-2 border-emerald-200 bg-white" />
+                    <span className="w-5 h-5 rounded-full border border-[#dcdcd6] text-[11px] font-bold text-[#566260] flex items-center justify-center">
+                      {index + 1}
+                    </span>
                   )}
                 </div>
-                <p className={`text-sm pt-0.5 ${done || current ? "text-[#064e3b] font-bold" : "text-[#6b7280]"}`}>
+                <span className={done || current ? "text-[#17201f] font-semibold" : "text-[#566260]"}>
                   {label}
-                </p>
+                </span>
               </div>
             );
           })}
         </div>
         {data && (
-          <div className="mt-5 pt-4 border-t border-emerald-100 grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
+          <div className="mt-4 pt-4 border-t border-[#dcdcd6] grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
             <div>
-              <p className="text-xs text-[#374151]">Batch Dipindai</p>
-              <p className="font-extrabold text-[#064e3b]">{data.batchCount}</p>
+              <p className="text-xs text-[#566260]">Batch Dipindai</p>
+              <p className="font-extrabold text-[#17201f]">{data.batchCount}</p>
             </div>
             <div>
-              <p className="text-xs text-[#374151]">Rekomendasi</p>
-              <p className="font-extrabold text-[#064e3b]">{data.items.length} SKU</p>
+              <p className="text-xs text-[#566260]">Rekomendasi</p>
+              <p className="font-extrabold text-[#17201f]">{data.items.length} SKU</p>
             </div>
             <div>
-              <p className="text-xs text-[#374151]">Proyeksi Diselamatkan</p>
-              <p className="font-extrabold text-[#059669]">{formatRupiah(data.summary.writeOffAvoided)}</p>
+              <p className="text-xs text-[#566260]">Proyeksi Diselamatkan</p>
+              <p className="font-extrabold text-[#0b6b66]">{formatRupiah(data.summary.writeOffAvoided)}</p>
             </div>
             <div>
-              <p className="text-xs text-[#374151]">Save Rate</p>
-              <p className="font-extrabold text-[#064e3b]">{data.summary.saveRate}%</p>
+              <p className="text-xs text-[#566260]">Save Rate</p>
+              <p className="font-extrabold text-[#17201f]">{data.summary.saveRate}%</p>
             </div>
           </div>
         )}
@@ -235,24 +225,18 @@ export function AgentClient({ initial }: { initial: AgentInitialData | null }) {
       {data && (
         <>
           <section className="space-y-3">
-            <h2 className="font-extrabold text-[#064e3b]">2. Kartu Rekomendasi Interaktif</h2>
+            <h2 className="font-bold text-[#17201f]">2. Kartu Rekomendasi Interaktif</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-              {data.items.map((item, idx) => (
-                <motion.div
+              {data.items.map((item) => (
+                <div
                   key={item.id}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, delay: Math.min(idx * 0.03, 0.25) }}
-                  whileHover={{ y: -3 }}
-                  className={`clay-card rounded-3xl p-5 transition-opacity ${
-                    item.selected ? "ring-2 ring-[#10b981]/60" : "opacity-65"
-                  }`}
+                  className={`pos-card p-4 ${item.selected ? "border-[#0b6b66]" : "opacity-65"}`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="font-extrabold text-[#064e3b] text-sm">{item.productName}</p>
-                      <p className="text-xs text-[#374151] mt-0.5">
-                        {CATEGORY_LABELS[item.category]} · {item.batchCode} · H-{item.daysToExpiry}
+                      <p className="font-bold text-[#17201f] text-sm">{item.productName}</p>
+                      <p className="text-xs text-[#566260]">
+                        {CATEGORY_LABELS[item.category]} · {item.batchCode} · Sisa {item.daysToExpiry} hari
                       </p>
                     </div>
                     <input
@@ -260,31 +244,31 @@ export function AgentClient({ initial }: { initial: AgentInitialData | null }) {
                       checked={item.selected}
                       disabled={!editable || savingId === item.id}
                       onChange={() => handleToggleSelect(item)}
-                      className="w-5 h-5 accent-[#059669] mt-0.5 cursor-pointer"
+                      className="w-5 h-5 accent-[#0b6b66] cursor-pointer"
                       aria-label={`Pilih ${item.productName}`}
                     />
                   </div>
-                  <p className="text-xs text-[#374151] mt-3 leading-relaxed">{item.reason}</p>
-                  <div className="mt-4 pt-3 border-t border-emerald-100/70 flex items-center justify-between gap-2 text-xs">
-                    <span className="clay-pill-peach px-2.5 py-1 rounded-full font-extrabold">
+                  <p className="text-xs text-[#566260] mt-2.5 leading-relaxed">{item.reason}</p>
+                  <div className="mt-3 pt-3 border-t border-[#ecece8] flex items-center justify-between text-xs">
+                    <span className="font-bold text-[#0b6b66]">
                       -{item.discountPct}% → {formatRupiah(item.finalPrice)}
                     </span>
-                    <span className="font-bold text-[#059669]">
+                    <span className="font-semibold text-[#17201f]">
                       Hemat {formatRupiah(item.writeOffAvoided)}
                     </span>
                   </div>
-                </motion.div>
+                </div>
               ))}
             </div>
           </section>
 
-          <section className="clay-card rounded-3xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-emerald-100">
-              <h2 className="font-extrabold text-[#064e3b]">3. Tabel Perbandingan Harga</h2>
+          <section className="pos-card overflow-hidden">
+            <div className="px-4 py-3.5 border-b border-[#dcdcd6]">
+              <h2 className="font-bold text-[#17201f]">3. Tabel Perbandingan Harga</h2>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left">
-                <thead className="bg-[#ecfdf5] text-[#064e3b] text-xs font-bold">
+                <thead className="bg-[#f7f7f4] text-[#566260] text-xs font-bold border-b border-[#dcdcd6]">
                   <tr>
                     <th className="px-4 py-3">Nama Produk</th>
                     <th className="px-4 py-3 text-right">Stok</th>
@@ -296,32 +280,32 @@ export function AgentClient({ initial }: { initial: AgentInitialData | null }) {
                     <th className="px-4 py-3">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-emerald-50">
+                <tbody className="divide-y divide-[#ecece8]">
                   {data.items.map((item) => (
-                    <tr key={item.id} className="hover:bg-[#fef9c3]/25 transition-colors">
-                      <td className="px-4 py-3 font-bold text-[#064e3b]">{item.productName}</td>
+                    <tr key={item.id} className="hover:bg-[#f7f7f4]">
+                      <td className="px-4 py-3 font-bold text-[#17201f]">{item.productName}</td>
                       <td className="px-4 py-3 text-right tabular-nums">{item.qty}</td>
-                      <td className="px-4 py-3 text-right tabular-nums">{item.daysToExpiry}h</td>
-                      <td className="px-4 py-3 text-right tabular-nums text-[#374151]">
+                      <td className="px-4 py-3 text-right tabular-nums">{item.daysToExpiry} hari</td>
+                      <td className="px-4 py-3 text-right tabular-nums text-[#566260]">
                         {formatRupiah(item.hppUnit)}
                       </td>
-                      <td className="px-4 py-3 text-right tabular-nums text-[#6b7280] line-through">
+                      <td className="px-4 py-3 text-right tabular-nums text-[#566260] line-through">
                         {formatRupiah(item.originalPrice)}
                       </td>
-                      <td className="px-4 py-3 text-right tabular-nums font-extrabold text-[#064e3b]">
+                      <td className="px-4 py-3 text-right tabular-nums font-extrabold text-[#0b6b66]">
                         {formatRupiah(item.finalPrice)} (-{item.discountPct}%)
                       </td>
-                      <td className="px-4 py-3 text-right tabular-nums font-bold text-[#059669]">
+                      <td className="px-4 py-3 text-right tabular-nums font-bold text-[#17201f]">
                         {formatRupiah(item.writeOffAvoided)}
                       </td>
                       <td className="px-4 py-3">
                         <span
-                          className={`inline-block px-2.5 py-1 rounded-full text-xs font-bold ${
+                          className={`inline-block px-2 py-0.5 rounded text-xs font-bold ${
                             item.belowHpp
-                              ? "clay-pill-peach"
+                              ? "bg-[#fce8e6] text-[#b3261e]"
                               : item.selected
-                                ? "clay-pill-mint"
-                                : "bg-gray-100 text-[#6b7280]"
+                                ? "bg-[#e3f1ef] text-[#0b6b66]"
+                                : "bg-[#f1f1ed] text-[#566260]"
                           }`}
                         >
                           {item.belowHpp ? "Di bawah HPP" : item.selected ? "Siap Ajukan" : "Dikecualikan"}

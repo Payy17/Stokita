@@ -1,233 +1,252 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { CheckSquare, ChevronRight, Package, Plus, QrCode, Sparkles } from "lucide-react";
+import { AlertTriangle, Clock, Plus, Search } from "lucide-react";
 import { formatRupiah } from "@/lib/format";
-import { MiniCoin3D, MiniFlame3D, StockBox3D } from "@/components/BakeryArt";
-import { CountUpValue } from "@/components/MotionPrimitives";
+
+export interface DashboardBatchRow {
+  id: string;
+  productName: string;
+  category: string;
+  batchCode: string;
+  qty: number;
+  unit: string;
+  daysLeft: number;
+  basePrice: number;
+  promoPrice: number;
+  discountPct: number;
+  statusLabel: string;
+}
 
 export interface DashboardData {
   statusLabel: string | null;
   sessionText: string;
   writeOffAvoided: number;
-  saveRate: number;
-  nearExpiryCount: number;
-  restockHoldCount: number;
-  urgentBatches: Array<{
-    id: string;
-    productName: string;
-    category: string;
-    batchCode: string;
-    qty: number;
-    daysLeft: number;
-    hppValue: number;
-  }>;
+  discountCount: number;
+  expiringSoonCount: number;
+  lowStockCount: number;
+  rows: DashboardBatchRow[];
 }
 
 export function DashboardClient({ data }: { data: DashboardData }) {
+  const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("ALL");
+
+  const filteredRows = useMemo(() => {
+    return data.rows.filter((row) => {
+      if (statusFilter !== "ALL" && row.statusLabel !== statusFilter) return false;
+      if (query.trim()) {
+        const needle = query.trim().toLowerCase();
+        return (
+          row.productName.toLowerCase().includes(needle) ||
+          row.batchCode.toLowerCase().includes(needle) ||
+          row.category.toLowerCase().includes(needle)
+        );
+      }
+      return true;
+    });
+  }, [data.rows, query, statusFilter]);
+
+  const urgentList = useMemo(
+    () => data.rows.filter((row) => row.daysLeft <= 3).slice(0, 5),
+    [data.rows]
+  );
+
+  const lowStockList = useMemo(
+    () => [...data.rows].sort((a, b) => a.qty - b.qty).slice(0, 5),
+    [data.rows]
+  );
+
   return (
-    <div className="space-y-6">
-      <div className="flex items-end justify-between gap-3">
+    <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+      <div className="xl:col-span-8 space-y-5 min-w-0">
         <div>
-          <p className="text-xs font-semibold text-[#059669]">Halo, Operasional</p>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#064e3b] tracking-tight">
-            Ringkasan Hari Ini
-          </h1>
-        </div>
-        {data.statusLabel && (
-          <span className="clay-pill-mint px-3.5 py-1.5 rounded-full text-xs font-bold">
-            {data.statusLabel}
-          </span>
-        )}
-      </div>
-
-      <div className="grid lg:grid-cols-12 gap-5">
-        <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-          className="lg:col-span-7 clay-hero text-white rounded-3xl p-6 sm:p-7 flex flex-col justify-between gap-6"
-        >
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <p className="text-xs font-semibold text-emerald-100">Potensi Kerugian Diselamatkan</p>
-              <p className="text-3xl sm:text-4xl font-extrabold tracking-tight mt-1.5 tabular-nums">
-                <CountUpValue value={data.writeOffAvoided} mode="rupiah" />
-              </p>
-              <p className="text-xs text-emerald-100/90 mt-1.5">{data.sessionText}</p>
-            </div>
-            <motion.div whileHover={{ scale: 1.06 }} whileTap={{ scale: 0.94 }}>
-              <Link
-                href="/agent"
-                aria-label="Jalankan Pindai Harian"
-                className="w-12 h-12 rounded-2xl bg-white text-[#064e3b] flex items-center justify-center shrink-0 shadow-md"
-              >
-                <Plus className="w-5 h-5" />
-              </Link>
-            </motion.div>
-          </div>
-
-          <div className="grid grid-cols-3 gap-2 pt-4 border-t border-white/15">
-            <Link href="/agent" className="flex flex-col items-center gap-1.5 py-2.5 rounded-2xl hover:bg-white/10 transition-colors">
-              <Sparkles className="w-4 h-4 text-[#fde68a]" />
-              <span className="text-[11px] font-bold">Pindai AI</span>
-            </Link>
-            <Link href="/approvals" className="flex flex-col items-center gap-1.5 py-2.5 rounded-2xl hover:bg-white/10 transition-colors">
-              <CheckSquare className="w-4 h-4 text-emerald-100" />
-              <span className="text-[11px] font-bold">Approvals</span>
-            </Link>
-            <Link href="/pos-verify" className="flex flex-col items-center gap-1.5 py-2.5 rounded-2xl hover:bg-white/10 transition-colors">
-              <QrCode className="w-4 h-4 text-emerald-100" />
-              <span className="text-[11px] font-bold">POS Verify</span>
-            </Link>
-          </div>
-        </motion.div>
-
-        <div className="lg:col-span-5 grid grid-cols-2 gap-4">
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.08 }}
-            whileHover={{ y: -4 }}
-            className="clay-card rounded-3xl p-4 flex flex-col justify-between"
-          >
-            <div className="w-12 h-12 rounded-2xl bg-[#fef3c7] flex items-center justify-center">
-              <MiniCoin3D className="w-9 h-9" />
-            </div>
-            <div className="mt-3">
-              <p className="text-[11px] font-bold text-[#374151]">Save Rate</p>
-              <p className="text-2xl font-extrabold text-[#064e3b] tabular-nums">
-                <CountUpValue value={data.saveRate} mode="percent" />
-              </p>
-              <div className="mt-2 h-2 rounded-full bg-[#ecfdf5] overflow-hidden">
-                <div className="h-full rounded-full bg-[#10b981]" style={{ width: `${Math.min(100, data.saveRate)}%` }} />
-              </div>
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.14 }}
-            whileHover={{ y: -4 }}
-            className="clay-card rounded-3xl p-4 flex flex-col justify-between"
-          >
-            <div className="w-12 h-12 rounded-2xl bg-[#ecfdf5] flex items-center justify-center">
-              <StockBox3D className="w-9 h-9" />
-            </div>
-            <div className="mt-3">
-              <p className="text-[11px] font-bold text-[#374151]">Near-Expiry</p>
-              <p className="text-2xl font-extrabold text-[#064e3b] tabular-nums">
-                <CountUpValue value={data.nearExpiryCount} />
-              </p>
-              <p className="text-[11px] text-[#6b7280] mt-0.5">Batch &le; 7 hari</p>
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.2 }}
-            whileHover={{ y: -4 }}
-            className="clay-card rounded-3xl p-4 col-span-2 flex items-center justify-between gap-3"
-          >
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-[#ffedd5] flex items-center justify-center shrink-0">
-                <MiniFlame3D className="w-9 h-9" />
-              </div>
-              <div>
-                <p className="text-xs font-extrabold text-[#064e3b]">Restock Hold (H-21)</p>
-                <p className="text-[11px] text-[#374151]">Tunda pembelian ulang SKU berlebih</p>
-              </div>
-            </div>
-            <span className="text-2xl font-extrabold text-[#9a3412] tabular-nums">
-              <CountUpValue value={data.restockHoldCount} />
-            </span>
-          </motion.div>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-4">
-        <Link
-          href="/agent"
-          className="clay-card rounded-3xl p-4 flex items-center justify-between gap-3 transition-transform hover:-translate-y-1 active:scale-[0.98]"
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl clay-pill-mint flex items-center justify-center shrink-0">
-              <Sparkles className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="font-extrabold text-sm text-[#064e3b]">Pindai Harian</p>
-              <p className="text-[11px] text-[#374151] hidden sm:block">Susun rekomendasi diskon</p>
-            </div>
-          </div>
-          <ChevronRight className="w-4 h-4 text-[#059669] shrink-0" />
-        </Link>
-
-        <Link
-          href="/pos-verify"
-          className="clay-card rounded-3xl p-4 flex items-center justify-between gap-3 transition-transform hover:-translate-y-1 active:scale-[0.98]"
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl clay-pill-butter flex items-center justify-center shrink-0">
-              <QrCode className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="font-extrabold text-sm text-[#064e3b]">Verifikasi Kasir</p>
-              <p className="text-[11px] text-[#374151] hidden sm:block">Cek claimCode pembeli</p>
-            </div>
-          </div>
-          <ChevronRight className="w-4 h-4 text-[#92400e] shrink-0" />
-        </Link>
-      </div>
-
-      <section className="clay-card rounded-3xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-emerald-100 flex items-center justify-between">
-          <h2 className="font-extrabold text-[#064e3b] text-sm sm:text-base">Prioritas Batch Near-Expiry</h2>
-          <Link href="/inventory" className="text-xs font-bold text-[#059669] hover:underline">
-            Lihat Semua
-          </Link>
+          <h1 className="text-2xl font-extrabold text-[#17201f]">Ringkasan Stok &amp; Diskon</h1>
+          <p className="text-sm text-[#566260] mt-0.5">{data.sessionText}</p>
         </div>
 
-        <div className="divide-y divide-emerald-50">
-          {data.urgentBatches.slice(0, 8).map((batch, idx) => (
-            <motion.div
-              key={batch.id}
-              initial={{ opacity: 0, x: -8 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.3, delay: Math.min(idx * 0.04, 0.28) }}
-              className="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-[#fffdf8] transition-colors"
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="pos-card-teal p-5">
+            <p className="text-xs font-semibold text-white/85">Sedang Diskon</p>
+            <p className="text-3xl font-extrabold mt-1 tabular-nums">{data.discountCount}</p>
+            <p className="text-xs text-white/80 mt-2">
+              Potensi selamat: {formatRupiah(data.writeOffAvoided)}
+            </p>
+          </div>
+
+          <div className="pos-card p-5">
+            <p className="text-xs font-semibold text-[#566260]">Berakhir 3 Hari Lagi</p>
+            <p className="text-3xl font-extrabold text-[#17201f] mt-1 tabular-nums">
+              {data.expiringSoonCount}
+            </p>
+            <p className="text-xs text-[#b3261e] font-semibold mt-2">Prioritas jual cepat</p>
+          </div>
+
+          <div className="pos-card p-5">
+            <p className="text-xs font-semibold text-[#566260]">Stok Menipis</p>
+            <p className="text-3xl font-extrabold text-[#17201f] mt-1 tabular-nums">
+              {data.lowStockCount}
+            </p>
+            <p className="text-xs text-[#566260] mt-2">Batch &le; 14 unit</p>
+          </div>
+        </div>
+
+        <section className="pos-card overflow-hidden">
+          <div className="p-4 border-b border-[#dcdcd6] flex flex-col sm:flex-row gap-3">
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 text-[#566260] absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Cari nama produk atau kode batch..."
+                className="pos-input w-full pl-9 pr-3 text-sm"
+              />
+            </div>
+            <select
+              value={statusFilter}
+              onChange={(event) => setStatusFilter(event.target.value)}
+              aria-label="Filter status"
+              className="pos-input px-3 text-sm font-medium sm:w-48"
             >
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-2xl bg-[#ecfdf5] flex items-center justify-center shrink-0">
-                  <Package className="w-4 h-4 text-[#059669]" />
+              <option value="ALL">Semua status</option>
+              <option value="Hari terakhir">Hari terakhir</option>
+              <option value="Mendesak">Mendesak</option>
+              <option value="Segera habiskan">Segera habiskan</option>
+              <option value="Mulai promo">Mulai promo</option>
+              <option value="Normal">Normal</option>
+            </select>
+          </div>
+
+          {filteredRows.length === 0 ? (
+            <div className="p-8 text-center text-sm text-[#566260]">
+              Tidak ada produk yang cocok dengan pencarian atau filter.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm text-left">
+                <thead className="bg-[#f7f7f4] text-[#566260] text-xs font-bold border-b border-[#dcdcd6]">
+                  <tr>
+                    <th className="px-4 py-3">Produk</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3 text-right">Sisa Hari</th>
+                    <th className="px-4 py-3 text-right">Harga Normal</th>
+                    <th className="px-4 py-3 text-right">Harga Akhir</th>
+                    <th className="px-4 py-3 text-right">Stok</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#ecece8]">
+                  {filteredRows.map((row) => {
+                    const urgent = row.daysLeft <= 3;
+                    return (
+                      <tr key={row.id} className="hover:bg-[#f7f7f4]">
+                        <td className="px-4 py-3">
+                          <p className="font-bold text-[#17201f]">{row.productName}</p>
+                          <p className="text-xs text-[#566260]">
+                            {row.batchCode} · {row.category}
+                          </p>
+                        </td>
+                        <td className="px-4 py-3">
+                          <span
+                            className={`inline-block px-2.5 py-1 rounded text-xs font-bold ${
+                              row.daysLeft === 0
+                                ? "bg-[#fce8e6] text-[#b3261e]"
+                                : urgent
+                                  ? "bg-[#fff4d6] text-[#17201f]"
+                                  : row.discountPct > 0
+                                    ? "bg-[#e3f1ef] text-[#0b6b66]"
+                                    : "bg-[#f1f1ed] text-[#566260]"
+                            }`}
+                          >
+                            {row.statusLabel}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-right tabular-nums font-semibold">
+                          {row.daysLeft} hari
+                        </td>
+                        <td className="px-4 py-3 text-right tabular-nums text-[#566260]">
+                          {row.discountPct > 0 ? (
+                            <span className="line-through">{formatRupiah(row.basePrice)}</span>
+                          ) : (
+                            formatRupiah(row.basePrice)
+                          )}
+                        </td>
+                        <td className="px-4 py-3 text-right tabular-nums font-extrabold text-[#0b6b66]">
+                          {formatRupiah(row.promoPrice)}
+                        </td>
+                        <td className="px-4 py-3 text-right tabular-nums font-semibold">
+                          {row.qty} {row.unit}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      </div>
+
+      <aside className="xl:col-span-4 space-y-4">
+        <Link
+          href="/inventory"
+          className="pos-btn-primary w-full px-4 flex items-center justify-center gap-2 text-sm"
+        >
+          <Plus className="w-4 h-4" />
+          Tambah Produk
+        </Link>
+
+        <section className="pos-card p-4 space-y-3">
+          <h2 className="text-sm font-extrabold text-[#17201f] flex items-center gap-2">
+            <Clock className="w-4 h-4 text-[#b3261e]" />
+            Paling Mendesak
+          </h2>
+          {urgentList.length === 0 ? (
+            <p className="text-xs text-[#566260]">Tidak ada batch mendesak saat ini.</p>
+          ) : (
+            <div className="divide-y divide-[#ecece8]">
+              {urgentList.map((row) => (
+                <div key={row.id} className="py-2.5 flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-[#17201f] truncate">{row.productName}</p>
+                    <p className="text-[11px] text-[#566260]">{row.batchCode}</p>
+                  </div>
+                  <span className="shrink-0 text-xs font-bold text-[#b3261e] bg-[#fce8e6] px-2 py-0.5 rounded">
+                    {row.daysLeft === 0 ? "Hari ini" : `${row.daysLeft} hari`}
+                  </span>
                 </div>
+              ))}
+            </div>
+          )}
+          <Link
+            href="/agent"
+            className="pos-btn-outline w-full px-3 flex items-center justify-center text-xs"
+          >
+            Kelola Aturan Diskon
+          </Link>
+        </section>
+
+        <section className="pos-card p-4 space-y-3">
+          <h2 className="text-sm font-extrabold text-[#17201f] flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 text-[#0b6b66]" />
+            Stok Menipis
+          </h2>
+          <div className="divide-y divide-[#ecece8]">
+            {lowStockList.map((row) => (
+              <div key={row.id} className="py-2.5 flex items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="font-bold text-sm text-[#064e3b] truncate">{batch.productName}</p>
-                  <p className="text-xs text-[#374151] truncate">
-                    {batch.batchCode} · {batch.category} · Stok {batch.qty}
-                  </p>
+                  <p className="text-xs font-bold text-[#17201f] truncate">{row.productName}</p>
+                  <p className="text-[11px] text-[#566260]">{row.category}</p>
                 </div>
-              </div>
-              <div className="text-right shrink-0 space-y-1">
-                <span
-                  className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
-                    batch.daysLeft <= 1
-                      ? "clay-pill-peach"
-                      : batch.daysLeft <= 3
-                        ? "clay-pill-butter"
-                        : "clay-pill-mint"
-                  }`}
-                >
-                  H-{batch.daysLeft}
+                <span className="shrink-0 text-xs font-bold text-[#0b6b66] tabular-nums">
+                  {row.qty} {row.unit}
                 </span>
-                <p className="text-xs font-extrabold text-[#064e3b] tabular-nums">{formatRupiah(batch.hppValue)}</p>
               </div>
-            </motion.div>
-          ))}
-        </div>
-      </section>
+            ))}
+          </div>
+        </section>
+      </aside>
     </div>
   );
 }

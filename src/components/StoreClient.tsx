@@ -2,29 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
-import {
-  CheckCircle2,
-  Clock,
-  Coffee,
-  Cookie,
-  Croissant,
-  Home,
-  MapPin,
-  Minus,
-  Plus,
-  ReceiptText,
-  ShoppingBag,
-  ShoppingCart,
-  Store,
-  Tag,
-  Utensils,
-  X,
-} from "lucide-react";
+import { CheckCircle2, Clock, Minus, Plus, Search, ShoppingCart, X } from "lucide-react";
 import { CATEGORY_LABELS, CATEGORY_OPTIONS, formatRupiah } from "@/lib/format";
 import { formatWibDateTime, formatWibTime } from "@/lib/wib";
-import { BreadBasket3D } from "@/components/BakeryArt";
-import { FloatingArt } from "@/components/MotionPrimitives";
 import { StokitaLogo } from "@/components/StokitaLogo";
 import type { Category } from "@prisma/client";
 
@@ -58,52 +38,14 @@ interface ReceiptData {
   items: Array<{ name: string; qty: number; unitPrice: number }>;
 }
 
-const PROMO_BANNER_IMAGE =
-  "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=1400&q=85";
-
-const CATEGORY_MEDIA: Record<
-  Category,
-  {
-    image: string;
-    bg: string;
-    iconBg: string;
-    iconColor: string;
-    Icon: React.ComponentType<{ className?: string }>;
-  }
-> = {
-  ROTI_PASTRY: {
-    image: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=800&q=80",
-    bg: "from-[#fef3c7] to-[#fed7aa]",
-    iconBg: "bg-[#fef3c7]",
-    iconColor: "text-[#92400e]",
-    Icon: Croissant,
-  },
-  MINUMAN: {
-    image: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=800&q=80",
-    bg: "from-[#ecfdf5] to-[#a7f3d0]",
-    iconBg: "bg-[#ecfdf5]",
-    iconColor: "text-[#064e3b]",
-    Icon: Coffee,
-  },
-  KUE_BASAH: {
-    image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=800&q=80",
-    bg: "from-[#ffedd5] to-[#fecdd3]",
-    iconBg: "bg-[#ffedd5]",
-    iconColor: "text-[#9a3412]",
-    Icon: Cookie,
-  },
-  BAHAN_MASAK: {
-    image: "https://images.unsplash.com/photo-1486427944299-d1955d23e34d?auto=format&fit=crop&w=800&q=80",
-    bg: "from-[#fef9c3] to-[#d1fae5]",
-    iconBg: "bg-[#fef9c3]",
-    iconColor: "text-[#065f46]",
-    Icon: Utensils,
-  },
+const CATEGORY_IMAGE: Record<Category, string> = {
+  ROTI_PASTRY: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=640&q=80",
+  MINUMAN: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=640&q=80",
+  KUE_BASAH: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=640&q=80",
+  BAHAN_MASAK: "https://images.unsplash.com/photo-1486427944299-d1955d23e34d?auto=format&fit=crop&w=640&q=80",
 };
 
-const ORDER_STEPS = ["Diajukan", "Diproses", "Siap Diambil", "Selesai"];
-
-type StoreView = "promo" | "orders";
+type SortKey = "urgent" | "discount" | "cheapest";
 
 function formatCountdown(targetIso: string, nowMs: number): string {
   const diff = Math.max(0, new Date(targetIso).getTime() - nowMs);
@@ -112,6 +54,13 @@ function formatCountdown(targetIso: string, nowMs: number): string {
   const minutes = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, "0");
   const seconds = String(totalSeconds % 60).padStart(2, "0");
   return `${hours}:${minutes}:${seconds}`;
+}
+
+function statusText(daysLeft: number): string {
+  if (daysLeft <= 0) return "Hari terakhir";
+  if (daysLeft <= 3) return "Mendesak";
+  if (daysLeft <= 7) return "Segera habiskan";
+  return "Mulai promo";
 }
 
 export function StoreClient({
@@ -123,9 +72,9 @@ export function StoreClient({
 }) {
   const [session, setSession] = useState<StoreSession | null>(initialSession);
   const [items, setItems] = useState<StoreItem[]>(initialItems);
+  const [query, setQuery] = useState("");
   const [category, setCategory] = useState<"ALL" | Category>("ALL");
-  const [activeView, setActiveView] = useState<StoreView>("promo");
-  const [detailItem, setDetailItem] = useState<StoreItem | null>(null);
+  const [sortBy, setSortBy] = useState<SortKey>("urgent");
   const [cart, setCart] = useState<Record<string, number>>({});
   const [buyerName, setBuyerName] = useState("");
   const [cartOpen, setCartOpen] = useState(false);
@@ -161,10 +110,24 @@ export function StoreClient({
     return () => clearInterval(poller);
   }, [fetchLatest]);
 
-  const filteredItems = useMemo(
-    () => (category === "ALL" ? items : items.filter((item) => item.category === category)),
-    [category, items]
-  );
+  const filteredItems = useMemo(() => {
+    const list = items.filter((item) => {
+      if (item.stockLeft <= 0 || item.daysToExpiry < 0) return false;
+      if (category !== "ALL" && item.category !== category) return false;
+      if (query.trim()) {
+        const needle = query.trim().toLowerCase();
+        return (
+          item.productName.toLowerCase().includes(needle) ||
+          CATEGORY_LABELS[item.category].toLowerCase().includes(needle)
+        );
+      }
+      return true;
+    });
+
+    if (sortBy === "discount") return [...list].sort((a, b) => b.discountPct - a.discountPct);
+    if (sortBy === "cheapest") return [...list].sort((a, b) => a.finalPrice - b.finalPrice);
+    return [...list].sort((a, b) => a.daysToExpiry - b.daysToExpiry || a.stockLeft - b.stockLeft);
+  }, [category, items, query, sortBy]);
 
   const cartLines = useMemo(() => {
     return Object.entries(cart)
@@ -212,7 +175,6 @@ export function StoreClient({
       setReceipt(payload.order);
       setCart({});
       setCartOpen(false);
-      setActiveView("orders");
       setBuyerName("");
       await fetchLatest();
     } finally {
@@ -224,550 +186,353 @@ export function StoreClient({
     session?.state === "UPCOMING" ? session.releaseAt : session?.state === "LIVE" ? session.endsAt : null;
 
   return (
-    <div className="min-h-screen bg-[#f9fafb] pb-24 lg:pb-12">
-      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-gray-100">
+    <div className="min-h-screen bg-[#f1f1ed] text-[#17201f]">
+      <header className="sticky top-0 z-30 bg-white border-b border-[#dcdcd6]">
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-          <Link href="/" className="flex items-center gap-2 min-w-0">
-            <StokitaLogo size="sm" />
-            <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold text-[#374151] border-l border-emerald-100 pl-2">
-              <Store className="w-3 h-3 shrink-0 text-[#059669]" />
-              16:00 WIB
-            </span>
+          <Link href="/" className="flex items-center">
+            <StokitaLogo size="md" />
           </Link>
           <div className="flex items-center gap-2">
+            <Link
+              href="/login"
+              className="pos-btn-outline px-3.5 flex items-center text-xs sm:text-sm"
+            >
+              Staf
+            </Link>
             <button
               type="button"
-              onClick={() => setActiveView(activeView === "orders" ? "promo" : "orders")}
-              className="hidden sm:inline-flex clay-btn-soft px-3.5 py-2 rounded-full text-xs font-bold cursor-pointer"
-            >
-              {activeView === "orders" ? "Lihat Promo" : "Pesanan"}
-            </button>
-            <motion.button
-              whileTap={{ scale: 0.95 }}
-              type="button"
               onClick={() => setCartOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full clay-btn-deep text-xs font-bold cursor-pointer"
+              className="pos-btn-primary px-4 inline-flex items-center gap-2 text-xs sm:text-sm cursor-pointer"
             >
               <ShoppingCart className="w-4 h-4" />
-              <span>{totalCount}</span>
-            </motion.button>
+              <span>Keranjang ({totalCount})</span>
+            </button>
           </div>
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 py-5 space-y-6">
-        {activeView === "orders" ? (
-          <section className="space-y-5">
-            <h1 className="text-2xl font-extrabold text-[#064e3b]">Lacak Status Klaim</h1>
-
-            {receipt ? (
-              <motion.div
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="clay-card rounded-3xl overflow-hidden"
-              >
-                <div className="clay-hero text-white p-6 flex flex-wrap items-center justify-between gap-4">
-                  <div>
-                    <p className="text-xs font-semibold text-emerald-100">Kode Klaim / Kupon</p>
-                    <p className="text-3xl sm:text-4xl font-extrabold font-mono tracking-widest mt-1">
-                      {receipt.claimCode}
-                    </p>
-                  </div>
-                  <div className="text-left sm:text-right">
-                    <p className="text-xs text-emerald-100">Pembeli</p>
-                    <p className="text-lg font-extrabold">{receipt.buyerName}</p>
-                  </div>
-                </div>
-
-                <div className="p-6 space-y-6">
-                  <div className="grid grid-cols-4 gap-2">
-                    {ORDER_STEPS.map((step, idx) => {
-                      const active = idx <= 2;
-                      return (
-                        <div key={step} className="text-center space-y-2">
-                          <div className="relative flex items-center justify-center">
-                            {idx > 0 && (
-                              <span
-                                className={`absolute right-1/2 left-[-50%] h-0.5 top-1/2 -translate-y-1/2 ${
-                                  idx <= 2 ? "bg-[#10b981]" : "bg-gray-200"
-                                }`}
-                              />
-                            )}
-                            <span
-                              className={`relative z-10 w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
-                                active ? "bg-[#059669] text-white" : "bg-gray-200 text-gray-500"
-                              }`}
-                            >
-                              {idx < 2 ? <CheckCircle2 className="w-4 h-4" /> : idx + 1}
-                            </span>
-                          </div>
-                          <p className={`text-[11px] font-bold ${active ? "text-[#064e3b]" : "text-[#6b7280]"}`}>
-                            {step}
-                          </p>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  <div className="space-y-2 text-sm border-t border-gray-100 pt-4">
-                    {receipt.items.map((line) => (
-                      <div key={line.name} className="flex justify-between text-[#374151]">
-                        <span>{line.name} x {line.qty}</span>
-                        <span className="font-bold text-[#064e3b] tabular-nums">
-                          {formatRupiah(line.unitPrice * line.qty)}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="pt-3 border-t border-gray-100 flex flex-wrap justify-between gap-2 text-sm">
-                    <span className="clay-pill-butter px-3 py-1 rounded-full font-bold text-xs">
-                      Hemat {formatRupiah(receipt.totalSaved)}
-                    </span>
-                    <span className="font-extrabold text-[#064e3b]">
-                      Bayar di Kasir: {formatRupiah(receipt.total)}
-                    </span>
-                  </div>
-                  <p className="text-xs text-[#6b7280]">
-                    Batas ambil: {formatWibDateTime(new Date(receipt.pickupDeadline))}. Tunjukkan kode di atas kepada kasir.
-                  </p>
-                </div>
-              </motion.div>
-            ) : (
-              <div className="clay-card rounded-3xl p-10 text-center space-y-3">
-                <p className="font-bold text-[#064e3b]">Belum ada pesanan pada sesi ini</p>
-                <p className="text-xs text-[#6b7280]">
-                  Pilih roti promo di etalase untuk mendapatkan kode klaim digital.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setActiveView("promo")}
-                  className="clay-btn-primary px-5 py-2.5 rounded-full text-xs font-bold cursor-pointer"
-                >
-                  Jelajahi Promo
-                </button>
-              </div>
+      <main className="max-w-6xl mx-auto px-4 py-6 space-y-5">
+        <section className="pos-card-teal p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold text-white/85 flex items-center gap-1.5">
+              <Clock className="w-4 h-4" />
+              Sesi Flash Sale 16:00 WIB
+            </p>
+            <h1 className="text-xl sm:text-2xl font-extrabold mt-1">
+              {!session
+                ? "Belum Ada Sesi Promo Aktif"
+                : session.state === "UPCOMING"
+                  ? "Promo Dibuka Pukul 16:00 WIB"
+                  : session.state === "LIVE"
+                    ? "Promo Sedang Berlangsung"
+                    : "Sesi Promo Hari Ini Ditutup"}
+            </h1>
+            {session && (
+              <p className="text-xs text-white/80 mt-1">
+                Pengambilan: {formatWibTime(new Date(session.releaseAt))} – {formatWibTime(new Date(session.endsAt))}
+              </p>
             )}
+          </div>
+          {countdownTarget && (
+            <div className="bg-[#08514d] border border-white/15 rounded-lg px-4 py-2.5 text-center self-start sm:self-auto">
+              <p className="text-[10px] text-white/80 uppercase tracking-wider font-semibold">
+                {session?.state === "UPCOMING" ? "Buka dalam" : "Tutup dalam"}
+              </p>
+              <p className="text-2xl font-extrabold font-mono tracking-wider tabular-nums">
+                {formatCountdown(countdownTarget, nowMs)}
+              </p>
+            </div>
+          )}
+        </section>
+
+        {receipt && (
+          <section className="pos-card border-2 border-[#0b6b66] p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#dcdcd6] pb-3">
+              <div className="flex items-center gap-2.5">
+                <CheckCircle2 className="w-6 h-6 text-[#0b6b66]" />
+                <div>
+                  <p className="text-xs font-bold text-[#0b6b66]">Struk Belanja Digital</p>
+                  <p className="text-base font-extrabold text-[#17201f]">{receipt.buyerName}</p>
+                </div>
+              </div>
+              <div className="text-left sm:text-right">
+                <p className="text-[11px] text-[#566260] font-semibold">claimCode Kasir</p>
+                <p className="text-3xl font-extrabold font-mono tracking-widest text-[#0b6b66]">
+                  {receipt.claimCode}
+                </p>
+              </div>
+            </div>
+            <div className="space-y-1.5 text-sm">
+              {receipt.items.map((line) => (
+                <div key={line.name} className="flex justify-between">
+                  <span>{line.name} x {line.qty}</span>
+                  <span className="font-bold tabular-nums">{formatRupiah(line.unitPrice * line.qty)}</span>
+                </div>
+              ))}
+            </div>
+            <div className="pt-3 border-t border-[#dcdcd6] flex flex-wrap justify-between gap-2 text-sm">
+              <span className="font-bold text-[#0b6b66]">Hemat: {formatRupiah(receipt.totalSaved)}</span>
+              <span className="font-extrabold text-[#17201f]">Total Bayar: {formatRupiah(receipt.total)}</span>
+            </div>
+            <p className="text-xs text-[#566260]">
+              Batas pengambilan: {formatWibDateTime(new Date(receipt.pickupDeadline))}.
+            </p>
+          </section>
+        )}
+
+        <section className="pos-card p-4 grid grid-cols-1 md:grid-cols-12 gap-3">
+          <div className="md:col-span-5 relative">
+            <Search className="w-4 h-4 text-[#566260] absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Cari produk..."
+              className="pos-input w-full pl-9 pr-3 text-sm"
+            />
+          </div>
+          <div className="md:col-span-4">
+            <select
+              value={category}
+              onChange={(event) => setCategory(event.target.value as "ALL" | Category)}
+              aria-label="Filter kategori"
+              className="pos-input w-full px-3 text-sm font-medium"
+            >
+              {CATEGORY_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="md:col-span-3">
+            <select
+              value={sortBy}
+              onChange={(event) => setSortBy(event.target.value as SortKey)}
+              aria-label="Urutkan produk"
+              className="pos-input w-full px-3 text-sm font-medium"
+            >
+              <option value="urgent">Paling mendesak</option>
+              <option value="discount">Diskon terbesar</option>
+              <option value="cheapest">Harga termurah</option>
+            </select>
+          </div>
+        </section>
+
+        {filteredItems.length === 0 ? (
+          <section className="pos-card p-10 text-center space-y-3">
+            <h2 className="text-lg font-extrabold text-[#17201f]">
+              Belum ada produk promo yang tersedia
+            </h2>
+            <p className="text-sm text-[#566260]">
+              Produk akan tampil setelah draf diskon disetujui pemilik toko untuk sesi 16:00 WIB.
+            </p>
+            <button
+              type="button"
+              onClick={fetchLatest}
+              className="pos-btn-outline px-5 text-sm cursor-pointer"
+            >
+              Muat Ulang Katalog
+            </button>
           </section>
         ) : (
-          <>
-            <section className="relative rounded-3xl overflow-hidden min-h-[190px] sm:min-h-[220px] flex items-end bg-[#064e3b] shadow-md">
-              <img
-                src={PROMO_BANNER_IMAGE}
-                alt="Promo harian Stokita Bakery"
-                className="absolute inset-0 w-full h-full object-cover"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-r from-[#042f24]/90 via-[#064e3b]/65 to-transparent"
-              />
-              <div className="relative z-10 w-full p-5 sm:p-7 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-                <div className="space-y-2">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full clay-pill-peach text-[11px] font-extrabold">
-                    <Tag className="w-3 h-3" />
-                    Flash Sale Harian · 16:00 WIB
-                  </span>
-                  <h1 className="text-2xl sm:text-3xl font-extrabold text-white leading-tight">
-                    {!session
-                      ? "Menunggu Sesi Promo"
-                      : session.state === "UPCOMING"
-                        ? "Segera Dibuka Hari Ini"
-                        : session.state === "LIVE"
-                          ? "Hemat Hingga 70%"
-                          : "Sesi Hari Ini Selesai"}
-                  </h1>
-                  {session && (
-                    <p className="text-xs text-emerald-100">
-                      Waktu ambil {formatWibTime(new Date(session.releaseAt))} – {formatWibTime(new Date(session.endsAt))}
-                    </p>
-                  )}
-                </div>
+          <div
+            className="grid gap-4"
+            style={{ gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))" }}
+          >
+            {filteredItems.map((item) => {
+              const inCart = cart[item.id] || 0;
+              const status = statusText(item.daysToExpiry);
 
-                {countdownTarget && (
-                  <div className="bg-white/15 backdrop-blur border border-white/25 rounded-2xl px-4 py-2.5 text-center self-start sm:self-auto text-white">
-                    <p className="text-[10px] text-emerald-100 uppercase tracking-wider font-bold">
-                      {session?.state === "UPCOMING" ? "Buka dalam" : "Tutup dalam"}
-                    </p>
-                    <p className="text-2xl font-extrabold font-mono tracking-wider tabular-nums">
-                      {formatCountdown(countdownTarget, nowMs)}
-                    </p>
-                  </div>
-                )}
-              </div>
-            </section>
-
-            <div className="flex gap-4 overflow-x-auto pb-2">
-              {CATEGORY_OPTIONS.map((option) => {
-                const active = category === option.value;
-                const VisualIcon =
-                  option.value === "ALL" ? ShoppingBag : CATEGORY_MEDIA[option.value].Icon;
-                const circleBg =
-                  option.value === "ALL" ? "bg-[#ecfdf5]" : CATEGORY_MEDIA[option.value].iconBg;
-                const circleColor =
-                  option.value === "ALL" ? "text-[#059669]" : CATEGORY_MEDIA[option.value].iconColor;
-
-                return (
-                  <button
-                    key={option.value}
-                    type="button"
-                    onClick={() => setCategory(option.value)}
-                    className="shrink-0 flex flex-col items-center gap-2 w-[74px] cursor-pointer"
-                  >
-                    <div
-                      className={`relative w-14 h-14 rounded-full flex items-center justify-center transition-transform active:scale-95 ${
-                        active ? "clay-btn-primary text-white" : `${circleBg} ${circleColor} clay-card`
-                      }`}
-                    >
-                      <VisualIcon className="w-6 h-6" />
-                    </div>
+              return (
+                <article key={item.id} className="pos-card overflow-hidden flex flex-col">
+                  <div className="relative h-36 bg-[#e3f1ef]">
+                    <img
+                      src={CATEGORY_IMAGE[item.category]}
+                      alt={item.productName}
+                      className="w-full h-full object-cover"
+                    />
+                    {item.discountPct > 0 && (
+                      <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded bg-[#ffc94a] text-[#17201f] text-xs font-extrabold">
+                        -{item.discountPct}%
+                      </span>
+                    )}
                     <span
-                      className={`text-[11px] leading-tight text-center ${
-                        active ? "font-extrabold text-[#064e3b]" : "font-semibold text-[#374151]"
+                      className={`absolute top-2.5 left-2.5 px-2 py-0.5 rounded text-[11px] font-bold ${
+                        item.daysToExpiry === 0
+                          ? "bg-[#fce8e6] text-[#b3261e]"
+                          : item.daysToExpiry <= 3
+                            ? "bg-[#fff4d6] text-[#17201f]"
+                            : "bg-white text-[#0b6b66]"
                       }`}
                     >
-                      {option.label}
+                      {status}
                     </span>
-                  </button>
-                );
-              })}
-            </div>
+                  </div>
 
-            {filteredItems.length === 0 ? (
-              <motion.section
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="clay-card rounded-3xl p-8 sm:p-12 text-center flex flex-col items-center gap-4"
-              >
-                <FloatingArt amplitude={7} duration={3.8}>
-                  <BreadBasket3D className="w-40 h-40 sm:w-48 sm:h-48" />
-                </FloatingArt>
-                <div className="max-w-md space-y-2">
-                  <span className="inline-block clay-pill-butter px-3.5 py-1 rounded-full text-xs font-bold">
-                    Belum Ada Sesi Promo Aktif
-                  </span>
-                  <h2 className="text-xl sm:text-2xl font-extrabold text-[#064e3b]">
-                    Dapur sedang menyiapkan promo hangat berikutnya
-                  </h2>
-                  <p className="text-xs sm:text-sm text-[#374151] leading-relaxed">
-                    Sesi flash sale dibuka pukul 16:00 WIB setelah draf promo disetujui pemilik toko.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={fetchLatest}
-                  className="clay-btn-primary px-6 py-2.5 rounded-full text-xs sm:text-sm font-bold cursor-pointer active:scale-95 transition-transform"
-                >
-                  Segarkan Etalase
-                </button>
-              </motion.section>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                {filteredItems.map((item, idx) => {
-                  const soldOut = item.stockLeft <= 0;
-                  const media = CATEGORY_MEDIA[item.category];
-                  const inCart = cart[item.id] || 0;
+                  <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+                    <div>
+                      <p className="text-[11px] font-semibold text-[#566260]">
+                        {CATEGORY_LABELS[item.category]}
+                      </p>
+                      <h3 className="font-bold text-[#17201f] text-sm mt-0.5 leading-snug">
+                        {item.productName}
+                      </h3>
+                      <p className="text-xs text-[#566260] mt-1.5">
+                        Kedaluwarsa: {item.daysToExpiry === 0 ? "Hari ini" : `${item.daysToExpiry} hari lagi`}
+                      </p>
+                      <p className="text-xs text-[#566260]">
+                        Sisa stok: <strong className="text-[#17201f]">{item.stockLeft} {item.unit}</strong>
+                      </p>
+                    </div>
 
-                  return (
-                    <motion.article
-                      key={item.id}
-                      initial={{ opacity: 0, y: 14 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.32, delay: Math.min(idx * 0.04, 0.25) }}
-                      whileHover={{ y: -4 }}
-                      onClick={() => setDetailItem(item)}
-                      className={`clay-card rounded-3xl overflow-hidden flex flex-col cursor-pointer ${
-                        soldOut ? "opacity-75" : ""
-                      }`}
-                    >
-                      <div className={`relative h-44 bg-gradient-to-br ${media.bg} overflow-hidden`}>
-                        <img
-                          src={media.image}
-                          alt={item.productName}
-                          className="w-full h-full object-cover"
-                        />
-                        <span
-                          className={`absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-bold ${
-                            soldOut
-                              ? "bg-gray-200 text-gray-700"
-                              : item.stockLeft <= 5
-                                ? "clay-pill-peach"
-                                : "clay-pill-butter"
-                          }`}
-                        >
-                          {soldOut ? "Habis" : `Sisa ${item.stockLeft}`}
-                        </span>
-                        <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full clay-pill-peach text-xs font-extrabold">
-                          -{item.discountPct}%
-                        </span>
+                    <div className="pt-3 border-t border-[#ecece8] space-y-2.5">
+                      <div>
+                        <p className="text-xl font-extrabold text-[#0b6b66] tabular-nums leading-none">
+                          {formatRupiah(item.finalPrice)}
+                        </p>
+                        {item.discountPct > 0 && (
+                          <p className="text-xs text-[#566260] line-through tabular-nums mt-1">
+                            {formatRupiah(item.originalPrice)}
+                          </p>
+                        )}
                       </div>
 
-                      <div className="p-4 flex-1 flex flex-col justify-between gap-3">
-                        <div>
-                          <p className="text-[11px] font-bold text-[#059669]">
-                            {CATEGORY_LABELS[item.category]} · H-{item.daysToExpiry}
-                          </p>
-                          <h3 className="font-extrabold text-[#064e3b] text-base leading-snug mt-0.5">
-                            {item.productName}
-                          </h3>
-                        </div>
-
-                        <div className="pt-2 border-t border-gray-100 flex items-center justify-between gap-2">
-                          <div>
-                            <p className="text-[11px] text-[#6b7280] line-through tabular-nums">
-                              {formatRupiah(item.originalPrice)}
-                            </p>
-                            <p className="text-lg font-extrabold text-[#059669] tabular-nums">
-                              {formatRupiah(item.finalPrice)}
-                            </p>
-                          </div>
-
+                      {inCart > 0 ? (
+                        <div className="flex items-center justify-between border border-[#0b6b66] rounded-lg p-1">
                           <button
                             type="button"
-                            onClick={(event) => {
-                              event.stopPropagation();
-                              if (!soldOut && session?.state === "LIVE") {
-                                setCartQty(item, inCart + 1);
-                              }
-                            }}
-                            disabled={soldOut || session?.state !== "LIVE"}
-                            className="px-4 py-2 rounded-full clay-btn-primary text-xs font-bold disabled:opacity-40 cursor-pointer active:scale-95"
+                            onClick={() => setCartQty(item, inCart - 1)}
+                            className="min-w-[36px] min-h-[36px] rounded bg-[#e3f1ef] text-[#0b6b66] flex items-center justify-center cursor-pointer"
+                            aria-label="Kurangi"
                           >
-                            {soldOut ? "Habis" : inCart > 0 ? `+1 (${inCart})` : "Klaim"}
+                            <Minus className="w-4 h-4" />
+                          </button>
+                          <span className="font-bold text-sm tabular-nums">{inCart}</span>
+                          <button
+                            type="button"
+                            onClick={() => setCartQty(item, inCart + 1)}
+                            className="min-w-[36px] min-h-[36px] rounded bg-[#0b6b66] text-white flex items-center justify-center cursor-pointer"
+                            aria-label="Tambah"
+                          >
+                            <Plus className="w-4 h-4" />
                           </button>
                         </div>
-                      </div>
-                    </motion.article>
-                  );
-                })}
-              </div>
-            )}
-          </>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={session?.state !== "LIVE"}
+                          onClick={() => setCartQty(item, 1)}
+                          className="pos-btn-outline w-full text-xs cursor-pointer disabled:opacity-50"
+                        >
+                          {session?.state === "LIVE" ? "Tambah ke Keranjang" : "Sesi Belum Dibuka"}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
         )}
       </main>
 
-      <AnimatePresence>
-        {detailItem && (
-          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
-            <motion.button
-              type="button"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              aria-label="Tutup detail"
-              className="fixed inset-0 bg-[#064e3b]/40 backdrop-blur-[2px]"
-              onClick={() => setDetailItem(null)}
-            />
-            <motion.div
-              initial={{ y: "100%" }}
-              animate={{ y: 0 }}
-              exit={{ y: "100%" }}
-              transition={{ type: "spring", stiffness: 360, damping: 34 }}
-              className="relative z-10 w-full sm:max-w-lg bg-white rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl"
-            >
-              <div className="relative h-56 bg-[#ecfdf5]">
-                <img
-                  src={CATEGORY_MEDIA[detailItem.category].image}
-                  alt={detailItem.productName}
-                  className="w-full h-full object-cover"
-                />
-                <button
-                  type="button"
-                  onClick={() => setDetailItem(null)}
-                  className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 text-[#064e3b] flex items-center justify-center shadow cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-                <span className="absolute bottom-3 left-4 clay-pill-peach px-3 py-1 rounded-full text-xs font-extrabold">
-                  Diskon -{detailItem.discountPct}%
-                </span>
-              </div>
+      {cartOpen && (
+        <div className="fixed inset-0 z-50 flex justify-end">
+          <button
+            type="button"
+            aria-label="Tutup keranjang"
+            className="fixed inset-0 bg-[#17201f]/40"
+            onClick={() => setCartOpen(false)}
+          />
+          <div className="relative z-10 w-full max-w-md bg-white h-full p-5 flex flex-col border-l border-[#dcdcd6]">
+            <div className="flex items-center justify-between pb-3 border-b border-[#dcdcd6]">
+              <h2 className="text-lg font-extrabold text-[#17201f]">Keranjang ({totalCount})</h2>
+              <button
+                type="button"
+                onClick={() => setCartOpen(false)}
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg hover:bg-[#f1f1ed]"
+                aria-label="Tutup"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
 
-              <div className="p-5 sm:p-6 space-y-4">
-                <div>
-                  <p className="text-xs font-bold text-[#059669]">{CATEGORY_LABELS[detailItem.category]}</p>
-                  <h2 className="text-xl font-extrabold text-[#064e3b] mt-0.5">{detailItem.productName}</h2>
-                </div>
-
-                <div className="grid grid-cols-3 gap-2.5 text-center">
-                  <div className="rounded-2xl bg-[#f9fafb] border border-gray-100 p-3">
-                    <p className="text-[10px] font-bold text-[#6b7280] uppercase">Sisa Stok</p>
-                    <p className="text-sm font-extrabold text-[#064e3b] mt-0.5">
-                      {detailItem.stockLeft} {detailItem.unit}
-                    </p>
-                  </div>
-                  <div className="rounded-2xl bg-[#fef3c7]/60 p-3">
-                    <p className="text-[10px] font-bold text-[#92400e] uppercase">Kedaluwarsa</p>
-                    <p className="text-sm font-extrabold text-[#92400e] mt-0.5">H-{detailItem.daysToExpiry}</p>
-                  </div>
-                  <div className="rounded-2xl bg-[#ecfdf5] p-3">
-                    <p className="text-[10px] font-bold text-[#065f46] uppercase">Ambil</p>
-                    <p className="text-xs font-extrabold text-[#064e3b] mt-1 flex items-center justify-center gap-0.5">
-                      <MapPin className="w-3 h-3" /> Toko
-                    </p>
-                  </div>
-                </div>
-
-                <div className="pt-3 border-t border-gray-100 flex items-center justify-between gap-4">
-                  <div>
-                    <p className="text-xs text-[#6b7280] line-through">{formatRupiah(detailItem.originalPrice)}</p>
-                    <p className="text-2xl font-extrabold text-[#059669]">{formatRupiah(detailItem.finalPrice)}</p>
-                  </div>
-                  <motion.button
-                    whileTap={{ scale: 0.96 }}
-                    type="button"
-                    disabled={detailItem.stockLeft <= 0 || session?.state !== "LIVE"}
-                    onClick={() => {
-                      setCartQty(detailItem, (cart[detailItem.id] || 0) + 1);
-                      setDetailItem(null);
-                      setCartOpen(true);
-                    }}
-                    className="px-6 py-3.5 rounded-full clay-btn-primary text-sm font-bold disabled:opacity-45 cursor-pointer"
-                  >
-                    {detailItem.stockLeft <= 0 ? "Stok Habis" : "Klaim Sekarang"}
-                  </motion.button>
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
-      <AnimatePresence>
-        {cartOpen && (
-          <div className="fixed inset-0 z-50 flex justify-end">
-            <motion.button
-              type="button"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              aria-label="Tutup keranjang"
-              className="fixed inset-0 bg-[#064e3b]/35 backdrop-blur-[2px]"
-              onClick={() => setCartOpen(false)}
-            />
-            <motion.div
-              initial={{ x: "100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "100%" }}
-              transition={{ type: "spring", stiffness: 360, damping: 34 }}
-              className="relative z-10 w-full max-w-md bg-[#fffdf8] h-full p-5 flex flex-col shadow-2xl"
-            >
-              <div className="flex items-center justify-between pb-3 border-b border-emerald-100">
-                <h2 className="text-lg font-extrabold text-[#064e3b]">Keranjang Klaim ({totalCount})</h2>
-                <button type="button" onClick={() => setCartOpen(false)} className="p-1.5 rounded-xl hover:bg-[#ecfdf5]">
-                  <X className="w-5 h-5 text-[#064e3b]" />
-                </button>
-              </div>
-
-              <div className="flex-1 overflow-y-auto py-4 space-y-3">
-                {cartLines.length === 0 ? (
-                  <p className="text-sm text-[#374151] text-center py-8">Keranjang masih kosong.</p>
-                ) : (
-                  cartLines.map(({ product, qty }) => (
-                    <div key={product.id} className="clay-card rounded-2xl p-3 flex items-center justify-between gap-3">
-                      <div>
-                        <p className="text-sm font-bold text-[#064e3b]">{product.productName}</p>
-                        <p className="text-xs text-[#059669] font-semibold">{formatRupiah(product.finalPrice)}</p>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => setCartQty(product, qty - 1)}
-                          className="w-7 h-7 rounded-full bg-[#ecfdf5] text-[#064e3b] flex items-center justify-center cursor-pointer"
-                        >
-                          <Minus className="w-3.5 h-3.5" />
-                        </button>
-                        <span className="w-6 text-center text-sm font-bold">{qty}</span>
-                        <button
-                          type="button"
-                          onClick={() => setCartQty(product, qty + 1)}
-                          className="w-7 h-7 rounded-full clay-btn-deep flex items-center justify-center cursor-pointer"
-                        >
-                          <Plus className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
+            <div className="flex-1 overflow-y-auto py-4 space-y-3">
+              {cartLines.length === 0 ? (
+                <p className="text-sm text-[#566260] text-center py-8">Keranjang masih kosong.</p>
+              ) : (
+                cartLines.map(({ product, qty }) => (
+                  <div key={product.id} className="pos-card p-3 flex items-center justify-between gap-3">
+                    <div>
+                      <p className="text-sm font-bold text-[#17201f]">{product.productName}</p>
+                      <p className="text-xs text-[#0b6b66] font-semibold">
+                        {formatRupiah(product.finalPrice)} x {qty}
+                      </p>
                     </div>
-                  ))
-                )}
-              </div>
-
-              {cartLines.length > 0 && (
-                <form onSubmit={handleCheckout} className="pt-4 border-t border-emerald-100 space-y-3">
-                  <div className="flex justify-between text-xs font-bold text-[#059669]">
-                    <span>Total Hemat</span>
-                    <span>{formatRupiah(totalSaved)}</span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setCartQty(product, qty - 1)}
+                        className="w-9 h-9 rounded-lg border border-[#dcdcd6] flex items-center justify-center cursor-pointer"
+                      >
+                        <Minus className="w-3.5 h-3.5" />
+                      </button>
+                      <span className="w-6 text-center text-sm font-bold">{qty}</span>
+                      <button
+                        type="button"
+                        onClick={() => setCartQty(product, qty + 1)}
+                        className="w-9 h-9 rounded-lg bg-[#0b6b66] text-white flex items-center justify-center cursor-pointer"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
-                  <div className="flex justify-between text-base font-extrabold text-[#064e3b]">
-                    <span>Bayar di Kasir</span>
-                    <span>{formatRupiah(totalPay)}</span>
-                  </div>
-                  <div>
-                    <label htmlFor="buyerName" className="block text-xs font-bold text-[#374151] mb-1">
-                      Nama Pembeli
-                    </label>
-                    <input
-                      id="buyerName"
-                      required
-                      minLength={2}
-                      value={buyerName}
-                      onChange={(event) => setBuyerName(event.target.value)}
-                      placeholder="Contoh: Budi Santoso"
-                      className="clay-input w-full px-3.5 py-2.5 rounded-2xl text-sm focus:outline-none"
-                    />
-                  </div>
-                  {error && (
-                    <p className="text-xs text-[#9a3412] bg-[#ffedd5] rounded-2xl p-2.5 font-semibold">
-                      {error}
-                    </p>
-                  )}
-                  <motion.button
-                    whileTap={{ scale: 0.97 }}
-                    type="submit"
-                    disabled={checkingOut}
-                    className="w-full py-3.5 rounded-full clay-btn-primary font-bold text-sm disabled:opacity-60 cursor-pointer"
-                  >
-                    {checkingOut ? "Memproses..." : "Klaim & Buat Kode"}
-                  </motion.button>
-                </form>
+                ))
               )}
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+            </div>
 
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-gray-100 grid grid-cols-4 h-16">
-        <Link href="/" className="flex flex-col items-center justify-center text-[11px] text-[#6b7280] gap-0.5">
-          <Home className="w-5 h-5" />
-          Beranda
-        </Link>
-        <button
-          type="button"
-          onClick={() => setActiveView("promo")}
-          className={`flex flex-col items-center justify-center text-[11px] gap-0.5 cursor-pointer ${
-            activeView === "promo" ? "font-bold text-[#059669]" : "text-[#6b7280]"
-          }`}
-        >
-          <Clock className="w-5 h-5" />
-          Promo
-        </button>
-        <button
-          type="button"
-          onClick={() => setCartOpen(true)}
-          className="flex flex-col items-center justify-center text-[11px] text-[#6b7280] gap-0.5 cursor-pointer"
-        >
-          <ShoppingCart className="w-5 h-5" />
-          Klaim ({totalCount})
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveView("orders")}
-          className={`flex flex-col items-center justify-center text-[11px] gap-0.5 cursor-pointer ${
-            activeView === "orders" ? "font-bold text-[#059669]" : "text-[#6b7280]"
-          }`}
-        >
-          <ReceiptText className="w-5 h-5" />
-          Pesanan
-        </button>
-      </nav>
+            {cartLines.length > 0 && (
+              <form onSubmit={handleCheckout} className="pt-4 border-t border-[#dcdcd6] space-y-3">
+                <div className="flex justify-between text-xs font-bold text-[#0b6b66]">
+                  <span>Total Hemat</span>
+                  <span>{formatRupiah(totalSaved)}</span>
+                </div>
+                <div className="flex justify-between text-base font-extrabold text-[#17201f]">
+                  <span>Bayar di Kasir</span>
+                  <span>{formatRupiah(totalPay)}</span>
+                </div>
+                <div>
+                  <label htmlFor="buyerName" className="block text-xs font-bold text-[#566260] mb-1">
+                    Nama Pembeli
+                  </label>
+                  <input
+                    id="buyerName"
+                    required
+                    minLength={2}
+                    value={buyerName}
+                    onChange={(event) => setBuyerName(event.target.value)}
+                    placeholder="Contoh: Budi Santoso"
+                    className="pos-input w-full px-3 text-sm"
+                  />
+                </div>
+                {error && (
+                  <p className="text-xs font-semibold text-[#b3261e] bg-[#fce8e6] rounded-lg p-2.5">
+                    {error}
+                  </p>
+                )}
+                <button
+                  type="submit"
+                  disabled={checkingOut}
+                  className="pos-btn-primary w-full text-sm cursor-pointer disabled:opacity-60"
+                >
+                  {checkingOut ? "Memproses..." : "Checkout & Buat Struk"}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
