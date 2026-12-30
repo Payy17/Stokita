@@ -206,7 +206,7 @@ export function AgentClient({ initial }: { initial: AgentInitialData | null }) {
                     : "bg-[#fff4d6] text-[#17201f]"
                 }`}
               >
-                {data.source === "gemini" ? "Stokita AI · Gemini 2.5 Flash" : "Fallback Rule Engine"}
+                {data.source === "gemini" ? "Stokita AI · Gemini 3.5 Flash-Lite" : "Fallback Rule Engine"}
               </span>
               <span className="font-mono text-xs bg-[#f1f1ed] border border-[#dcdcd6] px-2.5 py-1 rounded">
                 {data.lockKey}

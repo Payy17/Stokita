@@ -32,14 +32,14 @@ async function fetchGeminiRecommendations(inputs: BatchInput[]): Promise<AiRecom
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey || inputs.length === 0) return null;
 
-  const model = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
+  const model = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
   try {
     const response = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(12000),
       body: JSON.stringify({
         contents: [{ parts: [{ text: buildPrompt(inputs) }] }],
         generationConfig: {
