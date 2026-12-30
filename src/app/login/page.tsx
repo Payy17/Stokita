@@ -4,6 +4,7 @@ import { ChevronLeft } from "lucide-react";
 import { getStaffSession } from "@/auth";
 import { LoginForm } from "@/components/LoginForm";
 import { AmbientBlobs, RevealBlock } from "@/components/MotionPrimitives";
+import { StokitaLogo } from "@/components/StokitaLogo";
 
 export default async function LoginPage() {
   const session = await getStaffSession();
@@ -24,8 +25,8 @@ export default async function LoginPage() {
         </Link>
 
         <div className="text-center mb-6">
-          <div className="w-14 h-14 rounded-2xl clay-btn-primary flex items-center justify-center font-extrabold text-2xl mx-auto mb-3">
-            S
+          <div className="flex justify-center mb-3">
+            <StokitaLogo size="lg" />
           </div>
           <h1 className="text-2xl font-extrabold text-[#064e3b] tracking-tight">Halo, Staf Bakery</h1>
           <p className="text-xs text-[#374151] mt-1">Masuk ke ruang operasional Stokita Gudang</p>

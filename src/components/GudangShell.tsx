@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
+import { StokitaLogo } from "@/components/StokitaLogo";
 import {
   CheckSquare,
   ClipboardList,
@@ -50,14 +51,8 @@ export function GudangShell({
   return (
     <div className="min-h-screen bakery-mesh flex">
       <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto bg-white/85 backdrop-blur-md border-r border-emerald-100/80 shadow-[4px_0_24px_-12px_rgba(6,78,59,0.08)] shrink-0">
-        <div className="h-20 px-5 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl clay-btn-primary font-extrabold flex items-center justify-center text-lg">
-            S
-          </div>
-          <div>
-            <p className="font-extrabold leading-none text-sm text-[#064e3b]">Stokita Gudang</p>
-            <p className="text-[11px] font-medium text-[#374151] mt-1">Bakery v3.0</p>
-          </div>
+        <div className="h-20 px-5 flex items-center">
+          <StokitaLogo size="md" />
         </div>
 
         <nav className="flex-1 px-3 py-2 space-y-1.5">
@@ -132,7 +127,7 @@ export function GudangShell({
               className="relative z-10 w-72 max-w-[82vw] bg-[#fffdf8] flex flex-col h-full shadow-2xl"
             >
               <div className="h-16 px-4 flex items-center justify-between border-b border-emerald-100">
-                <span className="font-extrabold text-sm text-[#064e3b]">Stokita Bakery</span>
+                <StokitaLogo size="sm" />
                 <button
                   type="button"
                   onClick={() => setDrawerOpen(false)}
@@ -195,7 +190,7 @@ export function GudangShell({
           >
             <Menu className="w-5 h-5" />
           </button>
-          <span className="font-extrabold text-sm text-[#064e3b]">Stokita Bakery</span>
+          <StokitaLogo size="sm" />
           <Link href="/store" className="text-xs font-bold clay-pill-butter px-3 py-1.5 rounded-full">
             Store
           </Link>

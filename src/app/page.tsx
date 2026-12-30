@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Mail, ShoppingBag } from "lucide-react";
 import { MiniCoin3D, MiniFlame3D, RescueBag3D, StockBox3D } from "@/components/BakeryArt";
 import { FloatingArt, RevealBlock } from "@/components/MotionPrimitives";
+import { StokitaLogo } from "@/components/StokitaLogo";
 
 const HERO_IMAGE = "/images/hero-bakery.jpg";
 
@@ -20,14 +21,8 @@ export default function HomePage() {
         />
 
         <header className="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-8 h-20 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5 text-white">
-            <div className="w-9 h-9 rounded-2xl clay-btn-primary flex items-center justify-center font-extrabold text-base">
-              S
-            </div>
-            <div>
-              <p className="font-extrabold leading-none text-sm">Stokita Bakery</p>
-              <p className="text-[11px] text-emerald-100 mt-0.5">Rescue Fresh F&amp;B</p>
-            </div>
+          <Link href="/" className="flex items-center">
+            <StokitaLogo size="md" onDark />
           </Link>
           <Link
             href="/login"

@@ -25,6 +25,7 @@ import { CATEGORY_LABELS, CATEGORY_OPTIONS, formatRupiah } from "@/lib/format";
 import { formatWibDateTime, formatWibTime } from "@/lib/wib";
 import { BreadBasket3D } from "@/components/BakeryArt";
 import { FloatingArt } from "@/components/MotionPrimitives";
+import { StokitaLogo } from "@/components/StokitaLogo";
 import type { Category } from "@prisma/client";
 
 interface StoreItem {
@@ -226,17 +227,12 @@ export function StoreClient({
     <div className="min-h-screen bg-[#f9fafb] pb-24 lg:pb-12">
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-gray-100">
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-          <Link href="/" className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-2xl clay-btn-primary font-extrabold flex items-center justify-center shrink-0 text-sm">
-              S
-            </div>
-            <div className="min-w-0">
-              <p className="font-extrabold text-[#064e3b] text-sm leading-none truncate">Stokita Bakery</p>
-              <p className="text-[11px] text-[#6b7280] mt-0.5 truncate flex items-center gap-1">
-                <Store className="w-3 h-3 shrink-0 text-[#059669]" />
-                Ambil di toko · Sesi 16:00 WIB
-              </p>
-            </div>
+          <Link href="/" className="flex items-center gap-2 min-w-0">
+            <StokitaLogo size="sm" />
+            <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold text-[#374151] border-l border-emerald-100 pl-2">
+              <Store className="w-3 h-3 shrink-0 text-[#059669]" />
+              16:00 WIB
+            </span>
           </Link>
           <div className="flex items-center gap-2">
             <button
