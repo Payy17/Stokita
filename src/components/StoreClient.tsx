@@ -5,11 +5,15 @@ import Link from "next/link";
 import {
   CheckCircle2,
   Clock,
+  ExternalLink,
   LayoutGrid,
+  MapPin,
   Milk,
   Minus,
+  Navigation,
   Package,
   Plus,
+  ReceiptText,
   Search,
   ShoppingBag,
   ShoppingCart,
@@ -45,10 +49,37 @@ interface StoreSession {
 interface ReceiptData {
   claimCode: string;
   buyerName: string;
+  status?: "CLAIMED" | "PICKED_UP" | "EXPIRED";
   total: number;
   totalSaved: number;
   pickupDeadline: string;
   items: Array<{ name: string; qty: number; unitPrice: number }>;
+}
+
+const HISTORY_KEY = "stokita_order_codes_v1";
+const STORE_LAT = -7.1566;
+const STORE_LNG = 112.6555;
+const STORE_ADDRESS = "Toko Utama Stokita · Jl. Veteran No. 12, Gresik, Jawa Timur";
+const GOOGLE_MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${STORE_LAT},${STORE_LNG}`;
+const OSM_EMBED_URL = `https://www.openstreetmap.org/export/embed.html?bbox=${STORE_LNG - 0.012},${STORE_LAT - 0.008},${STORE_LNG + 0.012},${STORE_LAT + 0.008}&layer=mapnik&marker=${STORE_LAT},${STORE_LNG}`;
+
+function readSavedCodes(): string[] {
+  try {
+    const raw = localStorage.getItem(HISTORY_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((x) => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveCodeList(codes: string[]) {
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(Array.from(new Set(codes)).slice(0, 20)));
+  } catch {
+    return;
+  }
 }
 
 const CATEGORY_IMAGE: Record<Category, string> = {
@@ -102,6 +133,11 @@ export function StoreClient({
   const [error, setError] = useState<string | null>(null);
   const [checkingOut, setCheckingOut] = useState(false);
   const [receipt, setReceipt] = useState<ReceiptData | null>(null);
+  const [activeView, setActiveView] = useState<"catalog" | "history" | "maps">("catalog");
+  const [history, setHistory] = useState<ReceiptData[]>([]);
+  const [lookupCode, setLookupCode] = useState("");
+  const [lookupError, setLookupError] = useState<string | null>(null);
+  const [lookupLoading, setLookupLoading] = useState(false);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
 
   const fetchLatest = useCallback(async () => {
@@ -172,6 +208,53 @@ export function StoreClient({
     setCart((prev) => ({ ...prev, [item.id]: clamped }));
   }
 
+  const syncHistory = useCallback(async (extraCode?: string) => {
+    const saved = readSavedCodes();
+    const merged = extraCode ? [extraCode, ...saved] : saved;
+    if (extraCode) saveCodeList(merged);
+    const unique = Array.from(new Set(merged)).slice(0, 20);
+    if (unique.length === 0) return;
+
+    try {
+      const response = await fetch(`/api/store/orders?codes=${encodeURIComponent(unique.join(","))}`, {
+        cache: "no-store",
+      });
+      if (!response.ok) return;
+      const payload = (await response.json()) as { orders: ReceiptData[] };
+      setHistory(payload.orders);
+    } catch {
+      return;
+    }
+  }, []);
+
+  useEffect(() => {
+    syncHistory();
+  }, [syncHistory]);
+
+  async function handleLookup(event: React.FormEvent) {
+    event.preventDefault();
+    const cleaned = lookupCode.trim().toUpperCase().replace(/\s+/g, "");
+    if (!cleaned) return;
+    setLookupError(null);
+    setLookupLoading(true);
+    try {
+      const response = await fetch(`/api/store/orders?codes=${encodeURIComponent(cleaned)}`, {
+        cache: "no-store",
+      });
+      const payload = (await response.json().catch(() => ({}))) as { orders?: ReceiptData[] };
+      const found = payload.orders?.[0];
+      if (!found) {
+        setLookupError(`Kode "${cleaned}" tidak ditemukan.`);
+        return;
+      }
+      setReceipt(found);
+      setLookupCode("");
+      await syncHistory(found.claimCode);
+    } finally {
+      setLookupLoading(false);
+    }
+  }
+
   async function handleCheckout(event: React.FormEvent) {
     event.preventDefault();
     setError(null);
@@ -197,6 +280,8 @@ export function StoreClient({
       setCart({});
       setCartOpen(false);
       setBuyerName("");
+      setActiveView("history");
+      await syncHistory(payload.order.claimCode);
       await fetchLatest();
     } finally {
       setCheckingOut(false);
@@ -214,19 +299,52 @@ export function StoreClient({
             <StokitaLogo size="md" />
           </Link>
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setActiveView("catalog")}
+              className={`hidden sm:inline-flex px-3 min-h-[40px] rounded-lg text-xs font-bold items-center cursor-pointer ${
+                activeView === "catalog" ? "bg-[#0b6b66] text-white" : "pos-btn-outline"
+              }`}
+            >
+              Katalog
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveView("history");
+                syncHistory();
+              }}
+              className={`inline-flex items-center gap-1.5 px-3 min-h-[40px] rounded-lg text-xs font-bold cursor-pointer ${
+                activeView === "history" ? "bg-[#0b6b66] text-white" : "pos-btn-outline"
+              }`}
+            >
+              <ReceiptText className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Riwayat</span>
+              <span>({history.length})</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveView("maps")}
+              className={`inline-flex items-center gap-1.5 px-3 min-h-[40px] rounded-lg text-xs font-bold cursor-pointer ${
+                activeView === "maps" ? "bg-[#0b6b66] text-white" : "pos-btn-outline"
+              }`}
+            >
+              <MapPin className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Maps</span>
+            </button>
             <Link
               href="/login"
-              className="pos-btn-outline px-3.5 flex items-center text-xs sm:text-sm"
+              className="hidden md:flex pos-btn-outline px-3.5 items-center text-xs sm:text-sm"
             >
               Staf
             </Link>
             <button
               type="button"
               onClick={() => setCartOpen(true)}
-              className="pos-btn-primary px-4 inline-flex items-center gap-2 text-xs sm:text-sm cursor-pointer"
+              className="pos-btn-primary px-3.5 inline-flex items-center gap-2 text-xs sm:text-sm cursor-pointer"
             >
               <ShoppingCart className="w-4 h-4" />
-              <span>Keranjang ({totalCount})</span>
+              <span>({totalCount})</span>
             </button>
           </div>
         </div>
@@ -234,6 +352,153 @@ export function StoreClient({
 
       <main className="max-w-7xl mx-auto px-4 py-6 flex flex-col lg:flex-row gap-6 items-start">
         <div className="flex-1 min-w-0 w-full space-y-5">
+        {activeView === "maps" ? (
+          <section className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h1 className="text-2xl font-extrabold text-[#17201f]">Lokasi Pengambilan Toko</h1>
+                <p className="text-xs sm:text-sm text-[#566260] mt-0.5">{STORE_ADDRESS}</p>
+              </div>
+              <a
+                href={GOOGLE_MAPS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="pos-btn-primary px-5 inline-flex items-center gap-2 text-xs sm:text-sm"
+              >
+                <Navigation className="w-4 h-4" />
+                Buka Google Maps
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </div>
+            <div className="pos-card overflow-hidden">
+              <div className="w-full h-[380px] sm:h-[420px] bg-[#e3f1ef]">
+                <iframe
+                  title="Peta Lokasi Toko Stokita"
+                  src={OSM_EMBED_URL}
+                  className="w-full h-full border-0"
+                  loading="lazy"
+                />
+              </div>
+              <div className="p-4 grid sm:grid-cols-2 gap-3 text-xs border-t border-[#dcdcd6]">
+                <p className="text-[#566260]">
+                  <strong className="text-[#17201f] block">Jam Pengambilan</strong>
+                  Flash Sale harian pukul 16:00 – 21:00 WIB
+                </p>
+                <p className="text-[#566260]">
+                  <strong className="text-[#17201f] block">Cara Pengambilan</strong>
+                  Tunjukkan claimCode (STK-...) di kasir utama.
+                </p>
+              </div>
+            </div>
+          </section>
+        ) : activeView === "history" ? (
+          <section className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h1 className="text-2xl font-extrabold text-[#17201f]">Riwayat Pembelian</h1>
+              <button
+                type="button"
+                onClick={() => syncHistory()}
+                className="pos-btn-outline px-4 text-xs cursor-pointer"
+              >
+                Segarkan Status
+              </button>
+            </div>
+
+            <form onSubmit={handleLookup} className="pos-card p-4 flex flex-col sm:flex-row gap-2.5">
+              <input
+                value={lookupCode}
+                onChange={(event) => setLookupCode(event.target.value)}
+                placeholder="Lacak dengan claimCode, contoh: STK-AB12CD"
+                className="pos-input flex-1 px-3.5 text-sm font-mono uppercase"
+              />
+              <button
+                type="submit"
+                disabled={lookupLoading}
+                className="pos-btn-teal px-5 text-xs sm:text-sm cursor-pointer disabled:opacity-60"
+              >
+                {lookupLoading ? "Mencari..." : "Lacak Pesanan"}
+              </button>
+            </form>
+
+            {lookupError && (
+              <p className="text-xs font-semibold text-[#b3261e] bg-[#fce8e6] p-3 rounded-lg">{lookupError}</p>
+            )}
+
+            {receipt && (
+              <div className="pos-card border-2 border-[#0b6b66] p-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#dcdcd6] pb-3">
+                  <div>
+                    <p className="text-xs font-bold text-[#0b6b66]">Detail Struk Digital</p>
+                    <p className="text-base font-extrabold text-[#17201f]">{receipt.buyerName}</p>
+                  </div>
+                  <div className="text-left sm:text-right">
+                    <p className="text-[11px] text-[#566260] font-semibold">claimCode Kasir</p>
+                    <p className="text-2xl sm:text-3xl font-extrabold font-mono text-[#0b6b66]">{receipt.claimCode}</p>
+                  </div>
+                </div>
+                <div className="space-y-1.5 text-sm">
+                  {receipt.items.map((line) => (
+                    <div key={line.name} className="flex justify-between">
+                      <span>{line.name} x {line.qty}</span>
+                      <span className="font-bold tabular-nums">{formatRupiah(line.unitPrice * line.qty)}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="pt-3 border-t border-[#dcdcd6] flex flex-wrap justify-between gap-2 text-sm">
+                  <span className="font-bold text-[#0b6b66]">Hemat: {formatRupiah(receipt.totalSaved)}</span>
+                  <span className="font-extrabold text-[#17201f]">Total: {formatRupiah(receipt.total)}</span>
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs text-[#566260]">
+                    Batas ambil: {formatWibDateTime(new Date(receipt.pickupDeadline))}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setActiveView("maps")}
+                    className="pos-btn-outline px-3.5 text-xs inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <MapPin className="w-3.5 h-3.5 text-[#0b6b66]" />
+                    Lokasi Ambil
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <div className="space-y-2.5">
+              {history.length === 0 ? (
+                <div className="pos-card p-8 text-center text-sm text-[#566260]">
+                  Belum ada riwayat pembelian di perangkat ini.
+                </div>
+              ) : (
+                history.map((order) => (
+                  <button
+                    key={order.claimCode}
+                    type="button"
+                    onClick={() => setReceipt(order)}
+                    className="w-full text-left pos-card p-4 flex items-center justify-between gap-3 hover:border-[#0b6b66] cursor-pointer"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-mono text-sm font-extrabold text-[#0b6b66]">{order.claimCode}</p>
+                      <p className="text-xs text-[#566260] truncate">
+                        {order.buyerName} · {order.items.length} item · {formatRupiah(order.total)}
+                      </p>
+                    </div>
+                    <span
+                      className={`px-2.5 py-1 rounded text-xs font-bold shrink-0 ${
+                        order.status === "PICKED_UP"
+                          ? "bg-[#e3f1ef] text-[#0b6b66]"
+                          : "bg-[#fff4d6] text-[#17201f]"
+                      }`}
+                    >
+                      {order.status === "PICKED_UP" ? "Selesai" : "Siap Diambil"}
+                    </span>
+                  </button>
+                ))
+              )}
+            </div>
+          </section>
+        ) : (
+        <>
         <section className="pos-card-teal p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <p className="text-xs font-semibold text-white/85 flex items-center gap-1.5">
@@ -479,6 +744,8 @@ export function StoreClient({
               );
             })}
           </div>
+        )}
+        </>
         )}
         </div>
 
