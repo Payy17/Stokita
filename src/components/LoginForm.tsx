@@ -111,17 +111,23 @@ export function LoginForm({ defaultEmail }: { defaultEmail: string }) {
       <button
         type="submit"
         disabled={loading}
-        className="pos-btn-primary w-full flex items-center justify-center gap-2 text-sm cursor-pointer disabled:opacity-60"
+        className="w-full h-11 rounded-xl bg-[#ffc94a] hover:bg-[#f2bb3a] text-[#17201f] font-bold text-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 transition-colors"
       >
         {loading && <Loader2 className="w-4 h-4 animate-spin" />}
         Masuk
       </button>
 
+      <div className="relative flex items-center py-0.5">
+        <span className="flex-1 h-px bg-[#e6e6e0]" />
+        <span className="px-3 text-[11px] font-medium text-[#7c8785]">atau</span>
+        <span className="flex-1 h-px bg-[#e6e6e0]" />
+      </div>
+
       <button
         type="button"
         disabled={loading}
         onClick={handleDemoLogin}
-        className="pos-btn-outline w-full flex items-center justify-center gap-2 text-xs sm:text-sm border-[#0b6b66] text-[#0b6b66] hover:bg-[#e3f1ef] cursor-pointer disabled:opacity-60"
+        className="w-full h-11 rounded-xl border border-[#0b6b66]/35 bg-[#e3f1ef]/70 hover:bg-[#d5ebe7] text-[#0b6b66] font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 transition-colors"
       >
         Masuk sebagai Akun Demo (1-Klik)
       </button>
