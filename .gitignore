@@ -1,0 +1,12 @@
+node_modules
+.next
+.env
+.env.local
+dist
+*.tsbuildinfo
+*.pem
+*.key
+next-env.d.ts
+.agents/
+.agent/
+AGENTS.md

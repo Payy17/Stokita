@@ -1,0 +1,25 @@
+import type { Metadata } from "next";
+import { Plus_Jakarta_Sans } from "next/font/google";
+import { MotionProvider } from "@/components/MotionProvider";
+import "./globals.css";
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-plus-jakarta",
+  weight: ["400", "500", "600", "700", "800"],
+});
+
+export const metadata: Metadata = {
+  title: "Stokita Bakery — Rescue Stok Near-Expiry",
+  description: "Platform O2O manajemen stok near-expiry dan dead stock untuk UMKM F&B dan Bakery.",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="id" className={plusJakarta.variable}>
+      <body className="min-h-screen antialiased bakery-mesh">
+        <MotionProvider>{children}</MotionProvider>
+      </body>
+    </html>
+  );
+}

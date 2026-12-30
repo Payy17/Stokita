@@ -1,0 +1,219 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Category {
+  ROTI_PASTRY
+  MINUMAN
+  KUE_BASAH
+  BAHAN_MASAK
+}
+
+enum ApprovalStatus {
+  DRAFT
+  PENDING_BOSS
+  APPROVED
+  REVISION_REQUESTED
+  REJECTED
+}
+
+enum OrderStatus {
+  CLAIMED
+  PICKED_UP
+  EXPIRED
+}
+
+enum Channel {
+  TELEGRAM
+}
+
+enum DeliveryStatus {
+  SUCCESS
+  FAILED
+  RETRY
+}
+
+model StaffUser {
+  id           String         @id @default(cuid())
+  email        String         @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime       @default(now())
+  sessions     StaffSession[]
+}
+
+model StaffSession {
+  id        String    @id @default(cuid())
+  userId    String
+  user      StaffUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  sku         String   @unique
+  name        String
+  category    Category
+  unit        String
+  basePrice   Int
+  hpp         Int
+  unitsSold7d Int
+  imageUrl    String?
+  createdAt   DateTime @default(now())
+  batches     Batch[]
+}
+
+model Batch {
+  id         String      @id @default(cuid())
+  productId  String
+  product    Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  batchCode  String      @unique
+  qty        Int
+  expiresAt  DateTime
+  receivedAt DateTime    @default(now())
+  promoItems PromoItem[]
+
+  @@index([productId])
+  @@index([expiresAt])
+}
+
+model ScanRun {
+  id         String      @id @default(cuid())
+  lockKey    String      @unique
+  startedAt  DateTime    @default(now())
+  finishedAt DateTime?
+  batchCount Int         @default(0)
+  draft      PromoDraft?
+}
+
+model PromoDraft {
+  id                  String         @id @default(cuid())
+  scanRunId           String         @unique
+  scanRun             ScanRun        @relation(fields: [scanRunId], references: [id], onDelete: Cascade)
+  status              ApprovalStatus @default(DRAFT)
+  promoDate           String
+  releaseAt           DateTime
+  endsAt              DateTime
+  revisionNote        String?
+  rejectReason        String?
+  confirmLossOverride Boolean        @default(false)
+  decidedAt           DateTime?
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+  items               PromoItem[]
+  tokens              BossToken[]
+  broadcastLogs       BroadcastLog[]
+  emailLogs           EmailLog[]
+
+  @@index([promoDate, status])
+}
+
+model PromoItem {
+  id              String      @id @default(cuid())
+  draftId         String
+  draft           PromoDraft  @relation(fields: [draftId], references: [id], onDelete: Cascade)
+  batchId         String
+  batch           Batch       @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  selected        Boolean     @default(true)
+  qty             Int
+  stockLeft       Int
+  originalPrice   Int
+  discountPct     Int
+  finalPrice      Int
+  hppUnit         Int
+  daysToExpiry    Int
+  reason          String
+  writeOffAvoided Int
+  orderItems      OrderItem[]
+
+  @@unique([draftId, batchId])
+  @@index([draftId])
+  @@index([batchId])
+}
+
+model BossToken {
+  id         String     @id @default(cuid())
+  draftId    String
+  draft      PromoDraft @relation(fields: [draftId], references: [id], onDelete: Cascade)
+  tokenHash  String     @unique
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime   @default(now())
+
+  @@index([draftId])
+}
+
+model Order {
+  id             String      @id @default(cuid())
+  claimCode      String      @unique
+  buyerName      String
+  status         OrderStatus @default(CLAIMED)
+  total          Int
+  totalSaved     Int
+  pickupDeadline DateTime
+  createdAt      DateTime    @default(now())
+  pickedUpAt     DateTime?
+  items          OrderItem[]
+
+  @@index([status])
+}
+
+model OrderItem {
+  id            String    @id @default(cuid())
+  orderId       String
+  order         Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  promoItemId   String
+  promoItem     PromoItem @relation(fields: [promoItemId], references: [id], onDelete: Cascade)
+  qty           Int
+  unitPrice     Int
+  originalPrice Int
+
+  @@index([orderId])
+  @@index([promoItemId])
+}
+
+model BroadcastLog {
+  id        String         @id @default(cuid())
+  draftId   String
+  draft     PromoDraft     @relation(fields: [draftId], references: [id], onDelete: Cascade)
+  channel   Channel        @default(TELEGRAM)
+  status    DeliveryStatus
+  attempt   Int            @default(1)
+  detail    String
+  createdAt DateTime       @default(now())
+
+  @@index([draftId])
+}
+
+model EmailLog {
+  id        String         @id @default(cuid())
+  draftId   String
+  draft     PromoDraft     @relation(fields: [draftId], references: [id], onDelete: Cascade)
+  to        String
+  subject   String
+  html      String         @db.Text
+  status    DeliveryStatus
+  createdAt DateTime       @default(now())
+
+  @@index([draftId])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actor     String
+  action    String
+  entityId  String
+  note      String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
