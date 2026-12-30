@@ -14,6 +14,7 @@ import {
   Plus,
   ReceiptText,
   Search,
+  ShoppingBag,
   ShoppingBasket,
   ShoppingCart,
   Sparkles,
