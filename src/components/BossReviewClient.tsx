@@ -53,7 +53,7 @@ export function BossReviewClient({ token }: { token: string }) {
 
     fetch(`/api/boss-review?token=${encodeURIComponent(token)}`)
       .then(async (response) => {
-        const payload = (await response.json()) as ReviewPayload & { error?: string };
+        const payload = (await response.json().catch(() => ({}))) as ReviewPayload & { error?: string };
         if (!response.ok) {
           setError(payload.error || "Tautan review tidak dapat dibuka.");
           return;
@@ -80,7 +80,7 @@ export function BossReviewClient({ token }: { token: string }) {
           endsAtTime,
         }),
       });
-      const payload = (await response.json()) as { error?: string; status?: string };
+      const payload = (await response.json().catch(() => ({}))) as { error?: string; status?: string };
       if (!response.ok) {
         setError(payload.error || "Keputusan gagal disimpan.");
         return;
@@ -93,27 +93,29 @@ export function BossReviewClient({ token }: { token: string }) {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#f4f7f5]">
-        <Loader2 className="w-6 h-6 animate-spin text-[#064e3b]" />
+      <div className="min-h-screen flex items-center justify-center bakery-mesh">
+        <Loader2 className="w-6 h-6 animate-spin text-[#059669]" />
       </div>
     );
   }
 
   if (doneStatus) {
     return (
-      <main className="min-h-screen bg-[#f4f7f5] flex items-center justify-center p-4">
-        <div className="w-full max-w-md bg-white border border-gray-200 rounded-xl p-6 shadow-sm text-center space-y-3">
-          <CheckCircle2 className="w-10 h-10 text-[#10b981] mx-auto" />
-          <h1 className="text-xl font-bold text-[#064e3b]">Keputusan Tersimpan</h1>
+      <main className="min-h-screen bakery-mesh flex items-center justify-center p-4">
+        <div className="w-full max-w-md clay-card rounded-3xl p-7 text-center space-y-4">
+          <div className="w-14 h-14 rounded-2xl clay-pill-mint flex items-center justify-center mx-auto">
+            <CheckCircle2 className="w-7 h-7 text-[#059669]" />
+          </div>
+          <h1 className="text-2xl font-extrabold text-[#064e3b]">Keputusan Tersimpan</h1>
           <p className="text-sm text-[#374151]">
-            Status draf diperbarui menjadi <span className="font-bold">{doneStatus}</span>. Tautan ini sekarang sudah tidak berlaku.
+            Status draf menjadi <span className="font-bold text-[#064e3b]">{doneStatus}</span>. Tautan ini sudah tidak berlaku.
           </p>
-          <div className="pt-2 flex justify-center gap-2">
-            <Link href="/store" className="px-4 py-2 rounded-lg bg-[#064e3b] text-white text-sm font-semibold">
-              Lihat /store
+          <div className="pt-2 flex justify-center gap-2.5">
+            <Link href="/store" className="px-5 py-2.5 rounded-full clay-btn-primary text-sm font-bold">
+              Buka Etalase
             </Link>
-            <Link href="/logs" className="px-4 py-2 rounded-lg bg-[#d1fae5] text-[#064e3b] text-sm font-semibold">
-              Lihat /logs
+            <Link href="/logs" className="px-5 py-2.5 rounded-full clay-btn-soft text-sm font-bold">
+              Lihat Logs
             </Link>
           </div>
         </div>
@@ -123,12 +125,14 @@ export function BossReviewClient({ token }: { token: string }) {
 
   if (!data) {
     return (
-      <main className="min-h-screen bg-[#f4f7f5] flex items-center justify-center p-4">
-        <div className="w-full max-w-md bg-white border border-gray-200 rounded-xl p-6 shadow-sm text-center space-y-3">
-          <XCircle className="w-10 h-10 text-red-600 mx-auto" />
-          <h1 className="text-lg font-bold text-[#064e3b]">Tautan Tidak Aktif</h1>
+      <main className="min-h-screen bakery-mesh flex items-center justify-center p-4">
+        <div className="w-full max-w-md clay-card rounded-3xl p-7 text-center space-y-4">
+          <div className="w-14 h-14 rounded-2xl clay-pill-peach flex items-center justify-center mx-auto">
+            <XCircle className="w-7 h-7 text-[#9a3412]" />
+          </div>
+          <h1 className="text-xl font-extrabold text-[#064e3b]">Tautan Tidak Aktif</h1>
           <p className="text-sm text-[#374151]">{error || "Tautan review tidak valid atau sudah digunakan."}</p>
-          <Link href="/" className="inline-block text-sm font-semibold text-[#064e3b] hover:underline">
+          <Link href="/" className="inline-block text-sm font-bold text-[#059669] hover:underline">
             Kembali ke Beranda
           </Link>
         </div>
@@ -137,27 +141,29 @@ export function BossReviewClient({ token }: { token: string }) {
   }
 
   return (
-    <main className="min-h-screen bg-[#f4f7f5] py-8 px-4">
+    <main className="min-h-screen bakery-mesh py-8 px-4">
       <div className="max-w-4xl mx-auto space-y-6">
-        <div className="bg-[#064e3b] text-white rounded-xl p-6">
-          <p className="text-xs font-semibold text-emerald-200">Persetujuan Pemilik (Token SHA-256 Sekali Pakai)</p>
-          <h1 className="text-2xl font-bold mt-1">Review Draf Flash Sale {data.draft.promoDate}</h1>
+        <div className="clay-hero text-white rounded-3xl p-6 sm:p-7">
+          <p className="text-xs font-semibold text-emerald-100">Persetujuan Pemilik · Token Sekali Pakai</p>
+          <h1 className="text-2xl sm:text-3xl font-extrabold mt-1 tracking-tight">
+            Review Flash Sale {data.draft.promoDate}
+          </h1>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
-            <p className="text-xs text-[#6b7280]">Write-off Avoided</p>
-            <p className="text-xl font-extrabold text-[#064e3b] mt-1">
+          <div className="clay-card rounded-3xl p-5">
+            <p className="text-xs font-bold text-[#374151]">Potensi Diselamatkan</p>
+            <p className="text-2xl font-extrabold text-[#064e3b] mt-1 tabular-nums">
               {formatRupiah(data.summary.writeOffAvoided)}
             </p>
           </div>
-          <div className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
-            <p className="text-xs text-[#6b7280]">Save Rate</p>
-            <p className="text-xl font-extrabold text-[#064e3b] mt-1">{data.summary.saveRate}%</p>
+          <div className="clay-card rounded-3xl p-5">
+            <p className="text-xs font-bold text-[#374151]">Save Rate</p>
+            <p className="text-2xl font-extrabold text-[#059669] mt-1 tabular-nums">{data.summary.saveRate}%</p>
           </div>
-          <div className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
-            <label htmlFor="bossEndsAt" className="block text-xs text-[#6b7280] mb-1">
-              Atur Jam Tutup Sesi (WIB)
+          <div className="clay-card rounded-3xl p-5">
+            <label htmlFor="bossEndsAt" className="block text-xs font-bold text-[#374151] mb-1.5">
+              Jam Tutup Sesi (WIB)
             </label>
             <input
               id="bossEndsAt"
@@ -166,43 +172,43 @@ export function BossReviewClient({ token }: { token: string }) {
               max="23:59"
               value={endsAtTime}
               onChange={(event) => setEndsAtTime(event.target.value)}
-              className="w-full px-3 py-1.5 rounded-lg border border-gray-300 text-sm font-semibold text-[#064e3b]"
+              className="clay-input w-full px-3.5 py-2 rounded-2xl text-sm font-bold text-[#064e3b] focus:outline-none"
             />
           </div>
         </div>
 
-        <section className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
+        <section className="clay-card rounded-3xl overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">
-              <thead className="bg-[#f4f7f5] text-[#374151] text-xs font-semibold">
+              <thead className="bg-[#ecfdf5]/60 text-[#064e3b] text-xs font-bold">
                 <tr>
-                  <th className="px-4 py-3">Produk</th>
-                  <th className="px-4 py-3 text-right">Qty</th>
-                  <th className="px-4 py-3 text-right">HPP</th>
-                  <th className="px-4 py-3 text-right">Harga Awal</th>
-                  <th className="px-4 py-3 text-right">Harga Promo</th>
-                  <th className="px-4 py-3">Status</th>
+                  <th className="px-5 py-3.5">Produk</th>
+                  <th className="px-5 py-3.5 text-right">Qty</th>
+                  <th className="px-5 py-3.5 text-right">HPP</th>
+                  <th className="px-5 py-3.5 text-right">Harga Awal</th>
+                  <th className="px-5 py-3.5 text-right">Harga Promo</th>
+                  <th className="px-5 py-3.5">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-emerald-50">
                 {data.items.map((item) => (
-                  <tr key={item.id}>
-                    <td className="px-4 py-3">
-                      <p className="font-semibold text-[#111827]">{item.productName}</p>
-                      <p className="text-xs text-[#6b7280]">{item.reason}</p>
+                  <tr key={item.id} className="hover:bg-[#fffdf8]">
+                    <td className="px-5 py-3.5">
+                      <p className="font-bold text-[#064e3b]">{item.productName}</p>
+                      <p className="text-xs text-[#6b7280] mt-0.5">{item.reason}</p>
                     </td>
-                    <td className="px-4 py-3 text-right tabular-nums">{item.qty}</td>
-                    <td className="px-4 py-3 text-right tabular-nums">{formatRupiah(item.hppUnit)}</td>
-                    <td className="px-4 py-3 text-right tabular-nums line-through text-[#6b7280]">
+                    <td className="px-5 py-3.5 text-right tabular-nums font-semibold">{item.qty}</td>
+                    <td className="px-5 py-3.5 text-right tabular-nums text-[#374151]">{formatRupiah(item.hppUnit)}</td>
+                    <td className="px-5 py-3.5 text-right tabular-nums line-through text-[#6b7280]">
                       {formatRupiah(item.originalPrice)}
                     </td>
-                    <td className="px-4 py-3 text-right tabular-nums font-bold text-[#064e3b]">
+                    <td className="px-5 py-3.5 text-right tabular-nums font-extrabold text-[#059669]">
                       {formatRupiah(item.finalPrice)} (-{item.discountPct}%)
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-5 py-3.5">
                       <span
-                        className={`inline-block px-2 py-0.5 rounded text-xs font-semibold ${
-                          item.belowHpp ? "bg-amber-100 text-amber-900" : "bg-[#d1fae5] text-[#064e3b]"
+                        className={`inline-block px-3 py-1 rounded-full text-xs font-bold ${
+                          item.belowHpp ? "clay-pill-butter" : "clay-pill-mint"
                         }`}
                       >
                         {item.belowHpp ? "Di bawah HPP" : "Aman"}
@@ -215,24 +221,24 @@ export function BossReviewClient({ token }: { token: string }) {
           </div>
         </section>
 
-        <section className="bg-white border border-gray-200 rounded-xl p-5 shadow-sm space-y-4">
+        <section className="clay-card rounded-3xl p-6 space-y-4">
           {data.summary.hasBelowHpp && (
-            <label className="flex items-start gap-3 p-3.5 rounded-lg bg-amber-50 border border-amber-200 cursor-pointer">
+            <label className="flex items-start gap-3 p-4 rounded-2xl bg-[#fef3c7]/70 cursor-pointer">
               <input
                 type="checkbox"
                 checked={confirmLossOverride}
                 onChange={(event) => setConfirmLossOverride(event.target.checked)}
-                className="w-4 h-4 mt-0.5 accent-amber-700"
+                className="w-4 h-4 mt-0.5 accent-[#92400e]"
               />
-              <span className="text-sm text-amber-900">
-                <AlertTriangle className="w-4 h-4 inline mr-1 -mt-0.5" />
-                Saya menyetujui penjualan di bawah HPP untuk SKU yang ditandai (<code>confirmLossOverride</code>).
+              <span className="text-sm text-[#92400e] font-medium">
+                <AlertTriangle className="w-4 h-4 inline mr-1.5 -mt-0.5" />
+                Saya menyetujui penjualan di bawah HPP untuk SKU yang ditandai.
               </span>
             </label>
           )}
 
           <div>
-            <label htmlFor="bossNote" className="block text-sm font-semibold text-[#374151] mb-1.5">
+            <label htmlFor="bossNote" className="block text-xs font-bold text-[#374151] mb-1.5">
               Catatan Revisi / Alasan Penolakan (wajib untuk Revisi atau Tolak)
             </label>
             <textarea
@@ -240,13 +246,13 @@ export function BossReviewClient({ token }: { token: string }) {
               rows={3}
               value={note}
               onChange={(event) => setNote(event.target.value)}
-              placeholder="Contoh: Kurangi diskon untuk Croissant menjadi 35%."
-              className="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#10b981]"
+              placeholder="Contoh: Kurangi diskon untuk item tertentu menjadi 35%."
+              className="clay-input w-full px-4 py-3 rounded-2xl text-sm focus:outline-none"
             />
           </div>
 
           {error && (
-            <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">{error}</div>
+            <div className="p-3.5 rounded-2xl bg-[#ffedd5] text-sm font-semibold text-[#9a3412]">{error}</div>
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -254,16 +260,16 @@ export function BossReviewClient({ token }: { token: string }) {
               type="button"
               disabled={submitting !== null}
               onClick={() => submitDecision("APPROVE")}
-              className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-[#064e3b] text-white font-semibold text-sm hover:bg-emerald-800 disabled:opacity-60 cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-full clay-btn-primary font-bold text-sm disabled:opacity-60 cursor-pointer"
             >
               {submitting === "APPROVE" ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
-              Setujui (Approved)
+              Setujui &amp; Tayangkan
             </button>
             <button
               type="button"
               disabled={submitting !== null}
               onClick={() => submitDecision("REVISE")}
-              className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-amber-100 text-amber-900 font-semibold text-sm hover:bg-amber-200 disabled:opacity-60 cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-full clay-pill-butter font-bold text-sm disabled:opacity-60 cursor-pointer"
             >
               {submitting === "REVISE" ? <Loader2 className="w-4 h-4 animate-spin" /> : <RotateCcw className="w-4 h-4" />}
               Minta Revisi
@@ -272,7 +278,7 @@ export function BossReviewClient({ token }: { token: string }) {
               type="button"
               disabled={submitting !== null}
               onClick={() => submitDecision("REJECT")}
-              className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-red-600 text-white font-semibold text-sm hover:bg-red-700 disabled:opacity-60 cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-full clay-pill-peach font-bold text-sm disabled:opacity-60 cursor-pointer"
             >
               {submitting === "REJECT" ? <Loader2 className="w-4 h-4 animate-spin" /> : <XCircle className="w-4 h-4" />}
               Tolak

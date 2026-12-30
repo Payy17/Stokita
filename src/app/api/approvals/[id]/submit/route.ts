@@ -6,7 +6,7 @@ import { sendBossReviewEmail } from "@/lib/mailer";
 import { computeSummary } from "@/lib/pricing";
 
 export async function POST(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
   const session = await getStaffSession();
@@ -30,7 +30,9 @@ export async function POST(
 
   const summary = computeSummary(selectedItems);
   const { rawToken } = await createBossToken(draft.id);
-  const baseUrl = (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, "");
+  const host = request.headers.get("x-forwarded-host") || request.headers.get("host");
+  const proto = request.headers.get("x-forwarded-proto") || "https";
+  const baseUrl = (process.env.APP_URL?.trim() || (host ? `${proto}://${host}` : new URL(request.url).origin)).replace(/\/$/, "");
   const reviewUrl = `${baseUrl}/boss-review?token=${encodeURIComponent(rawToken)}`;
   const bossEmail = process.env.BOSS_EMAIL || "bos@stokita.demo";
 
