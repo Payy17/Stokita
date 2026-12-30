@@ -35,12 +35,14 @@ function serializeDraft(
   },
   lockKey: string,
   batchCount: number,
-  reused: boolean
+  reused: boolean,
+  source: "gemini" | "rule-engine" = "rule-engine"
 ) {
   const summary = computeSummary(draft.items);
   return {
     lockKey,
     reused,
+    source,
     batchCount,
     draft: {
       id: draft.id,
@@ -146,7 +148,7 @@ export async function POST() {
     daysToExpiry: daysToExpiry(batch.expiresAt, now),
   }));
 
-  const decisions = await generatePricingPlan(batchInputs);
+  const { decisions, source } = await generatePricingPlan(batchInputs);
   const window = sessionWindow(promoDate);
 
   const createdDraft = await prisma.$transaction(async (tx) => {
@@ -191,12 +193,12 @@ export async function POST() {
         actor: session.user.email,
         action: "DAILY_SCAN_COMPLETED",
         entityId: draft.id,
-        note: `Pindai ${batches.length} batch, ${decisions.length} rekomendasi dibuat.`,
+        note: `Pindai ${batches.length} batch oleh ${source === "gemini" ? "Stokita AI (Gemini)" : "Rule Engine"}, ${decisions.length} rekomendasi dibuat.`,
       },
     });
 
     return draft;
   });
 
-  return NextResponse.json(serializeDraft(createdDraft, lockKey, batches.length, false));
+  return NextResponse.json(serializeDraft(createdDraft, lockKey, batches.length, false, source));
 }

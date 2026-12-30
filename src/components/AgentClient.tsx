@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Loader2, Sparkles } from "lucide-react";
+import { ArrowRight, CheckCircle2, ExternalLink, Loader2, Send, Sparkles } from "lucide-react";
 import { CATEGORY_LABELS, formatRupiah } from "@/lib/format";
 import type { Category } from "@prisma/client";
 
@@ -32,6 +32,7 @@ export interface AgentInitialData {
   status: string;
   lockKey: string;
   batchCount: number;
+  source?: "gemini" | "rule-engine";
   items: AgentDraftItem[];
   summary: {
     writeOffAvoided: number;
@@ -54,6 +55,8 @@ export function AgentClient({ initial }: { initial: AgentInitialData | null }) {
   const [activeStep, setActiveStep] = useState(initial ? SCAN_STEPS.length : -1);
   const [error, setError] = useState<string | null>(null);
   const [savingId, setSavingId] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [reviewUrl, setReviewUrl] = useState<string | null>(null);
 
   async function handleRunScan() {
     setError(null);
@@ -69,6 +72,7 @@ export function AgentClient({ initial }: { initial: AgentInitialData | null }) {
       const payload = (await response.json()) as {
         error?: string;
         lockKey: string;
+        source?: "gemini" | "rule-engine";
         batchCount: number;
         draft: { id: string; promoDate: string; status: string };
         items: AgentDraftItem[];
@@ -86,6 +90,7 @@ export function AgentClient({ initial }: { initial: AgentInitialData | null }) {
         promoDate: payload.draft.promoDate,
         status: payload.draft.status,
         lockKey: payload.lockKey,
+        source: payload.source,
         batchCount: payload.batchCount,
         items: payload.items,
         summary: payload.summary,
@@ -125,6 +130,28 @@ export function AgentClient({ initial }: { initial: AgentInitialData | null }) {
       );
     } finally {
       setSavingId(null);
+    }
+  }
+
+  async function handleQuickApprove() {
+    if (!data) return;
+    setError(null);
+    setSubmitting(true);
+    try {
+      const response = await fetch(`/api/approvals/${data.draftId}/submit`, { method: "POST" });
+      const payload = (await response.json().catch(() => ({}))) as {
+        error?: string;
+        reviewUrl?: string;
+        status?: string;
+      };
+      if (!response.ok) {
+        setError(payload.error || "Gagal mengirim draf ke bos.");
+        return;
+      }
+      setData((prev) => (prev ? { ...prev, status: payload.status || "PENDING_BOSS" } : prev));
+      setReviewUrl(payload.reviewUrl || null);
+    } finally {
+      setSubmitting(false);
     }
   }
 
@@ -171,9 +198,20 @@ export function AgentClient({ initial }: { initial: AgentInitialData | null }) {
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <h2 className="font-bold text-[#17201f]">1. Log Proses Pindai Bertahap</h2>
           {data && (
-            <span className="font-mono text-xs bg-[#f1f1ed] border border-[#dcdcd6] px-2.5 py-1 rounded">
-              {data.lockKey}
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className={`px-2.5 py-1 rounded text-xs font-bold ${
+                  data.source === "gemini"
+                    ? "bg-[#e3f1ef] text-[#0b6b66]"
+                    : "bg-[#fff4d6] text-[#17201f]"
+                }`}
+              >
+                {data.source === "gemini" ? "Stokita AI · Gemini 2.5 Flash" : "Fallback Rule Engine"}
+              </span>
+              <span className="font-mono text-xs bg-[#f1f1ed] border border-[#dcdcd6] px-2.5 py-1 rounded">
+                {data.lockKey}
+              </span>
+            </div>
           )}
         </div>
         <div className="space-y-3">
@@ -224,6 +262,44 @@ export function AgentClient({ initial }: { initial: AgentInitialData | null }) {
 
       {data && (
         <>
+          <section className="pos-card-teal p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-[#ffc94a]">
+                Stokita AI · Konfirmasi Rekomendasi
+              </p>
+              <p className="text-sm sm:text-base font-bold mt-1">
+                {reviewUrl
+                  ? "Draf sudah dikirim ke bos. Klik tautan untuk menyetujui & menayangkan."
+                  : editable
+                    ? `${data.items.filter((i) => i.selected).length} SKU dipilih. Setujui hasil analisis untuk diajukan ke bos?`
+                    : `Status draf saat ini: ${data.status}.`}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2 shrink-0">
+              {reviewUrl ? (
+                <a
+                  href={reviewUrl}
+                  className="pos-btn-primary px-5 inline-flex items-center gap-2 text-sm"
+                >
+                  Buka Review Bos
+                  <ExternalLink className="w-4 h-4" />
+                </a>
+              ) : (
+                editable && (
+                  <button
+                    type="button"
+                    disabled={submitting}
+                    onClick={handleQuickApprove}
+                    className="pos-btn-primary px-5 inline-flex items-center gap-2 text-sm cursor-pointer disabled:opacity-60"
+                  >
+                    {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                    Setujui &amp; Kirim ke Bos
+                  </button>
+                )
+              )}
+            </div>
+          </section>
+
           <section className="space-y-3">
             <h2 className="font-bold text-[#17201f]">2. Kartu Rekomendasi Interaktif</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">

@@ -191,6 +191,16 @@ export function InventoryClient({ initialProducts }: { initialProducts: Inventor
     if (response.ok) await refreshList();
   }
 
+  async function handleClearAllProducts() {
+    if (!window.confirm("Hapus SEMUA produk, batch, draf promo, dan pesanan?")) return;
+    if (!window.confirm("Yakin hapus permanen seluruh katalog produk?")) return;
+    const response = await fetch("/api/inventory/clear", { method: "DELETE" });
+    if (response.ok) {
+      setProducts([]);
+      router.refresh();
+    }
+  }
+
   return (
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -200,18 +210,30 @@ export function InventoryClient({ initialProducts }: { initialProducts: Inventor
             {products.length} produk aktif. Klik nama produk untuk edit atau hapus.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            setError(null);
-            setMode("new");
-            dialogRef.current?.showModal();
-          }}
-          className="pos-btn-primary px-5 inline-flex items-center justify-center gap-2 text-sm cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          Tambah Produk
-        </button>
+        <div className="flex flex-wrap gap-2">
+          {products.length > 0 && (
+            <button
+              type="button"
+              onClick={handleClearAllProducts}
+              className="px-4 min-h-[44px] rounded-lg border border-[#f5c2c0] bg-[#fce8e6] text-[#b3261e] font-bold text-sm inline-flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <Trash2 className="w-4 h-4" />
+              Hapus Semua
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              setError(null);
+              setMode("new");
+              dialogRef.current?.showModal();
+            }}
+            className="pos-btn-primary px-5 inline-flex items-center justify-center gap-2 text-sm cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            Tambah Produk
+          </button>
+        </div>
       </div>
 
       <div className="relative max-w-md">

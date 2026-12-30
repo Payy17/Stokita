@@ -21,7 +21,7 @@ function buildPrompt(inputs: BatchInput[]): string {
   }));
 
   return [
-    "Anda adalah analis harga toko ritel dan minimarket serba ada Indonesia.",
+    "Anda adalah Stokita AI, analis harga toko ritel dan minimarket serba ada Indonesia.",
     "Berikan rekomendasi diskon (5-70%) untuk setiap batch produk near-expiry agar meminimalkan write-off namun tetap menjaga margin bila memungkinkan.",
     "Tulis reason singkat dalam bahasa Indonesia (maks 120 karakter) tanpa menyebutkan nama model AI.",
     `Data: ${JSON.stringify(compact)}`,
@@ -77,7 +77,12 @@ async function fetchGeminiRecommendations(inputs: BatchInput[]): Promise<AiRecom
   }
 }
 
-export async function generatePricingPlan(inputs: BatchInput[]): Promise<PricingDecision[]> {
+export async function generatePricingPlan(
+  inputs: BatchInput[]
+): Promise<{ decisions: PricingDecision[]; source: "gemini" | "rule-engine" }> {
   const proposals = await fetchGeminiRecommendations(inputs);
-  return applyGuardrails(inputs, proposals);
+  return {
+    decisions: applyGuardrails(inputs, proposals),
+    source: proposals ? "gemini" : "rule-engine",
+  };
 }
