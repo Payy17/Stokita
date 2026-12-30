@@ -14,7 +14,7 @@ const createBatchSchema = z.object({
 const createProductSchema = z.object({
   mode: z.literal("new"),
   name: z.string().min(2).max(120),
-  category: z.enum(["ROTI_PASTRY", "MINUMAN", "KUE_BASAH", "BAHAN_MASAK"]),
+  category: z.enum(["KEBUTUHAN_HARIAN", "MAKANAN_KEMASAN", "MINUMAN_DAIRY", "PERAWATAN_RUMAH"]),
   unit: z.string().min(1).max(24).default("pcs"),
   basePrice: z.number().int().min(500).max(10000000),
   hpp: z.number().int().min(100).max(10000000),

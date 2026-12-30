@@ -39,10 +39,10 @@ interface ReceiptData {
 }
 
 const CATEGORY_IMAGE: Record<Category, string> = {
-  ROTI_PASTRY: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=640&q=80",
-  MINUMAN: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=640&q=80",
-  KUE_BASAH: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=640&q=80",
-  BAHAN_MASAK: "https://images.unsplash.com/photo-1486427944299-d1955d23e34d?auto=format&fit=crop&w=640&q=80",
+  KEBUTUHAN_HARIAN: "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=640&q=80",
+  MAKANAN_KEMASAN: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=640&q=80",
+  MINUMAN_DAIRY: "https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=640&q=80",
+  PERAWATAN_RUMAH: "https://images.unsplash.com/photo-1585421514738-01798e348b17?auto=format&fit=crop&w=640&q=80",
 };
 
 type SortKey = "urgent" | "discount" | "cheapest";

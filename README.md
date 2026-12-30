@@ -1,6 +1,6 @@
 # Stokita v3.0
 
-Platform O2O manajemen stok near-expiry dan dead stock untuk UMKM F&B dan Bakery.
+Platform O2O manajemen stok near-expiry dan diskon dinamis untuk toko ritel serba ada dan kebutuhan harian.
 
 ## Stack
 

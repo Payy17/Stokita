@@ -5,7 +5,7 @@ import { prisma } from "@/lib/db";
 
 const updateProductSchema = z.object({
   name: z.string().min(2).max(120).optional(),
-  category: z.enum(["ROTI_PASTRY", "MINUMAN", "KUE_BASAH", "BAHAN_MASAK"]).optional(),
+  category: z.enum(["KEBUTUHAN_HARIAN", "MAKANAN_KEMASAN", "MINUMAN_DAIRY", "PERAWATAN_RUMAH"]).optional(),
   unit: z.string().min(1).max(24).optional(),
   basePrice: z.number().int().min(500).max(10000000).optional(),
   hpp: z.number().int().min(100).max(10000000).optional(),

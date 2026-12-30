@@ -11,7 +11,7 @@ const plusJakarta = Plus_Jakarta_Sans({
 
 export const metadata: Metadata = {
   title: "Stokita — Diskon Dinamis & Rescue Stok",
-  description: "Platform O2O manajemen stok near-expiry dan diskon dinamis untuk UMKM F&B dan Bakery.",
+  description: "Platform O2O manajemen stok near-expiry dan diskon dinamis untuk toko ritel dan kebutuhan harian.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

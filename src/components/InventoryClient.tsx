@@ -41,7 +41,7 @@ export function InventoryClient({ initialProducts }: { initialProducts: Inventor
   const [mode, setMode] = useState<"new" | "existing">("new");
   const [productId, setProductId] = useState(initialProducts[0]?.id || "");
   const [productName, setProductName] = useState("");
-  const [category, setCategory] = useState<Category>("ROTI_PASTRY");
+  const [category, setCategory] = useState<Category>("KEBUTUHAN_HARIAN");
   const [unit, setUnit] = useState("pcs");
   const [basePrice, setBasePrice] = useState(20000);
   const [hpp, setHpp] = useState(12000);
@@ -53,7 +53,7 @@ export function InventoryClient({ initialProducts }: { initialProducts: Inventor
 
   const [editing, setEditing] = useState<InventoryProduct | null>(null);
   const [editName, setEditName] = useState("");
-  const [editCategory, setEditCategory] = useState<Category>("ROTI_PASTRY");
+  const [editCategory, setEditCategory] = useState<Category>("KEBUTUHAN_HARIAN");
   const [editUnit, setEditUnit] = useState("pcs");
   const [editHpp, setEditHpp] = useState(0);
   const [editBasePrice, setEditBasePrice] = useState(0);
@@ -354,7 +354,7 @@ export function InventoryClient({ initialProducts }: { initialProducts: Inventor
                   required
                   value={productName}
                   onChange={(event) => setProductName(event.target.value)}
-                  placeholder="Contoh: Susu Segar 1L"
+                  placeholder="Contoh: Minyak Goreng 2L"
                   className="pos-input w-full px-3 text-sm"
                 />
               </div>
@@ -434,7 +434,7 @@ export function InventoryClient({ initialProducts }: { initialProducts: Inventor
               required={mode === "existing"}
               value={batchCode}
               onChange={(event) => setBatchCode(event.target.value)}
-              placeholder={mode === "new" ? "Otomatis jika dikosongkan" : "CB-2612C"}
+              placeholder={mode === "new" ? "Otomatis jika dikosongkan" : "KH-2612C"}
               className="pos-input w-full px-3 text-sm"
             />
           </div>
