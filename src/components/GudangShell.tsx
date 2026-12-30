@@ -49,7 +49,7 @@ export function GudangShell({
   }
 
   return (
-    <div className="min-h-screen bakery-mesh flex">
+    <div className="min-h-screen retail-mesh flex">
       <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto bg-white/85 backdrop-blur-md border-r border-emerald-100/80 shadow-[4px_0_24px_-12px_rgba(6,78,59,0.08)] shrink-0">
         <div className="h-20 px-5 flex items-center">
           <StokitaLogo size="md" />

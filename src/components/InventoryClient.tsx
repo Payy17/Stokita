@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Plus, X } from "lucide-react";
 import { CATEGORY_LABELS, formatRupiah } from "@/lib/format";
-import { StockBox3D } from "@/components/BakeryArt";
+import { StockBox3D } from "@/components/RetailArt";
 import type { Category } from "@prisma/client";
 
 export interface InventoryProduct {
@@ -209,7 +209,7 @@ export function InventoryClient({ initialProducts }: { initialProducts: Inventor
               required
               value={batchCode}
               onChange={(event) => setBatchCode(event.target.value)}
-              placeholder="CB-2612C"
+              placeholder="MS-2612C"
               className="clay-input w-full px-3.5 py-2.5 rounded-2xl text-sm focus:outline-none"
             />
           </div>

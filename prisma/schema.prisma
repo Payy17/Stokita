@@ -8,10 +8,10 @@ datasource db {
 }
 
 enum Category {
-  ROTI_PASTRY
-  MINUMAN
-  KUE_BASAH
-  BAHAN_MASAK
+  MINUMAN_SUSU
+  MAKANAN_SNACK
+  SEMBAKO_DAPUR
+  PERAWATAN_RUMAH
 }
 
 enum ApprovalStatus {

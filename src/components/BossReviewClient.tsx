@@ -240,7 +240,7 @@ export function BossReviewClient({ token }: { token: string }) {
               rows={3}
               value={note}
               onChange={(event) => setNote(event.target.value)}
-              placeholder="Contoh: Kurangi diskon untuk Croissant menjadi 35%."
+              placeholder="Contoh: Kurangi diskon untuk Susu Segar 1L menjadi 35%."
               className="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#10b981]"
             />
           </div>

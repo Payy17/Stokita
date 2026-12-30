@@ -1,6 +1,6 @@
 export function RescueBag3D({ className = "w-64 h-64" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 260 260" className={className} role="img" aria-label="Tas bakery Stokita 3D">
+    <svg viewBox="0 0 260 260" className={className} role="img" aria-label="Tas belanja ritel Stokita 3D">
       <defs>
         <linearGradient id="bagFront" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#14b882" />
@@ -11,14 +11,14 @@ export function RescueBag3D({ className = "w-64 h-64" }: { className?: string })
           <stop offset="0%" stopColor="#065f46" />
           <stop offset="100%" stopColor="#043326" />
         </linearGradient>
-        <linearGradient id="croissantGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#fde68a" />
+        <linearGradient id="cartonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#fef3c7" />
           <stop offset="60%" stopColor="#f59e0b" />
           <stop offset="100%" stopColor="#b45309" />
         </linearGradient>
-        <linearGradient id="bunGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <linearGradient id="bottleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#ffedd5" />
-          <stop offset="55%" stopColor="#fdba74" />
+          <stop offset="55%" stopColor="#fb923c" />
           <stop offset="100%" stopColor="#ea580c" />
         </linearGradient>
         <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
@@ -37,14 +37,12 @@ export function RescueBag3D({ className = "w-64 h-64" }: { className?: string })
           strokeLinecap="round"
         />
 
-        <path
-          d="M72 90C68 72 86 58 102 62C116 66 122 80 118 94Z"
-          fill="url(#croissantGrad)"
-        />
-        <ellipse cx="144" cy="78" rx="28" ry="20" fill="url(#bunGrad)" />
-        <ellipse cx="138" cy="70" rx="12" ry="6" fill="#fff7ed" opacity="0.65" />
-        <circle cx="176" cy="82" r="16" fill="#86efac" />
-        <circle cx="172" cy="76" r="7" fill="#dcfce7" opacity="0.7" />
+        <rect x="74" y="48" width="38" height="48" rx="6" transform="rotate(-10 93 72)" fill="url(#cartonGrad)" />
+        <rect x="82" y="56" width="22" height="10" rx="3" transform="rotate(-10 93 72)" fill="#fffbeb" opacity="0.7" />
+        <rect x="122" y="44" width="34" height="52" rx="10" fill="url(#bottleGrad)" />
+        <rect x="131" y="36" width="16" height="10" rx="3" fill="#fed7aa" />
+        <circle cx="174" cy="78" r="18" fill="#86efac" />
+        <circle cx="169" cy="72" r="7" fill="#dcfce7" opacity="0.7" />
 
         <path
           d="M54 96Q54 84 66 84H182Q194 84 194 96L186 204Q185 216 173 216H75Q63 216 62 204Z"
@@ -65,8 +63,12 @@ export function RescueBag3D({ className = "w-64 h-64" }: { className?: string })
 
         <circle cx="124" cy="148" r="28" fill="#ffffff" opacity="0.18" />
         <path
-          d="M104 146C104 134 115 127 124 134C133 127 144 134 144 146C144 159 124 170 124 170C124 170 104 159 104 146Z"
-          fill="#fffdf8"
+          d="M108 140H140L136 162H112L108 140ZM116 140V135C116 131 119 128 124 128C129 128 132 131 132 135V140"
+          fill="none"
+          stroke="#fffdf8"
+          strokeWidth="4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
           opacity="0.95"
         />
         <text
@@ -85,19 +87,19 @@ export function RescueBag3D({ className = "w-64 h-64" }: { className?: string })
   );
 }
 
-export function BreadBasket3D({ className = "w-44 h-44" }: { className?: string }) {
+export function RetailBasket3D({ className = "w-44 h-44" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 200 200" className={className} role="img" aria-label="Keranjang roti hangat 3D">
+    <svg viewBox="0 0 200 200" className={className} role="img" aria-label="Keranjang belanja ritel 3D">
       <defs>
         <linearGradient id="basketBody" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#fde68a" />
           <stop offset="55%" stopColor="#f59e0b" />
           <stop offset="100%" stopColor="#b45309" />
         </linearGradient>
-        <linearGradient id="loafGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#ffedd5" />
-          <stop offset="60%" stopColor="#fb923c" />
-          <stop offset="100%" stopColor="#c2410c" />
+        <linearGradient id="boxGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#a7f3d0" />
+          <stop offset="60%" stopColor="#10b981" />
+          <stop offset="100%" stopColor="#047857" />
         </linearGradient>
         <filter id="basketShadow" x="-20%" y="-20%" width="140%" height="140%">
           <feDropShadow dx="0" dy="10" stdDeviation="10" floodColor="#92400e" floodOpacity="0.2" />
@@ -106,13 +108,10 @@ export function BreadBasket3D({ className = "w-44 h-44" }: { className?: string 
 
       <ellipse cx="100" cy="166" rx="64" ry="12" fill="#064e3b" opacity="0.1" />
       <g filter="url(#basketShadow)">
-        <ellipse cx="78" cy="90" rx="34" ry="26" transform="rotate(-18 78 90)" fill="url(#loafGrad)" />
-        <ellipse cx="70" cy="80" rx="14" ry="6" transform="rotate(-18 70 80)" fill="#fff7ed" opacity="0.6" />
-        <path
-          d="M104 98C104 72 132 62 150 76C162 86 160 106 144 114H108Z"
-          fill="url(#basketBody)"
-        />
-        <ellipse cx="128" cy="82" rx="12" ry="6" transform="rotate(14 128 82)" fill="#fef9c3" opacity="0.7" />
+        <rect x="56" y="64" width="38" height="46" rx="8" transform="rotate(-12 75 87)" fill="url(#boxGrad)" />
+        <rect x="64" y="72" width="18" height="8" rx="3" transform="rotate(-12 75 87)" fill="#ecfdf5" opacity="0.7" />
+        <rect x="104" y="58" width="36" height="52" rx="10" transform="rotate(8 122 84)" fill="#fed7aa" />
+        <rect x="114" y="50" width="16" height="10" rx="3" transform="rotate(8 122 84)" fill="#fb923c" />
         <path
           d="M36 106Q36 96 48 96H152Q164 96 164 106L150 152Q146 164 134 164H66Q54 164 50 152Z"
           fill="url(#basketBody)"

@@ -28,7 +28,7 @@ export default async function LoginPage() {
           <div className="flex justify-center mb-3">
             <StokitaLogo size="lg" />
           </div>
-          <h1 className="text-2xl font-extrabold text-[#064e3b] tracking-tight">Halo, Staf Bakery</h1>
+          <h1 className="text-2xl font-extrabold text-[#064e3b] tracking-tight">Halo, Staf Toko</h1>
           <p className="text-xs text-[#374151] mt-1">Masuk ke ruang operasional Stokita Gudang</p>
         </div>
 

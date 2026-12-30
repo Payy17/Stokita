@@ -21,8 +21,8 @@ function buildPrompt(inputs: BatchInput[]): string {
   }));
 
   return [
-    "Anda adalah analis harga retail F&B UMKM Indonesia.",
-    "Berikan rekomendasi diskon (5-70%) untuk setiap batch berikut agar meminimalkan write-off namun tetap menjaga margin bila memungkinkan.",
+    "Anda adalah analis harga toko ritel dan minimarket UMKM Indonesia.",
+    "Berikan rekomendasi diskon (5-70%) untuk setiap batch produk yang cepat kedaluwarsa agar meminimalkan write-off namun tetap menjaga margin bila memungkinkan.",
     "Tulis reason singkat dalam bahasa Indonesia (maks 120 karakter) tanpa menyebutkan nama model AI.",
     `Data: ${JSON.stringify(compact)}`,
   ].join("\n");

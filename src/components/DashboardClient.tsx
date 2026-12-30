@@ -4,7 +4,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { CheckSquare, ChevronRight, Package, Plus, QrCode, Sparkles } from "lucide-react";
 import { formatRupiah } from "@/lib/format";
-import { MiniCoin3D, MiniFlame3D, StockBox3D } from "@/components/BakeryArt";
+import { MiniCoin3D, MiniFlame3D, StockBox3D } from "@/components/RetailArt";
 import { CountUpValue } from "@/components/MotionPrimitives";
 
 export interface DashboardData {

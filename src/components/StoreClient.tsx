@@ -6,24 +6,25 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   CheckCircle2,
   Clock,
-  Coffee,
   Cookie,
-  Croissant,
   Home,
   MapPin,
+  Milk,
   Minus,
   Plus,
   ReceiptText,
+  Search,
   ShoppingBag,
+  ShoppingBasket,
   ShoppingCart,
+  Sparkles,
   Store,
   Tag,
-  Utensils,
   X,
 } from "lucide-react";
 import { CATEGORY_LABELS, CATEGORY_OPTIONS, formatRupiah } from "@/lib/format";
 import { formatWibDateTime, formatWibTime } from "@/lib/wib";
-import { BreadBasket3D } from "@/components/BakeryArt";
+import { RetailBasket3D } from "@/components/RetailArt";
 import { FloatingArt } from "@/components/MotionPrimitives";
 import { StokitaLogo } from "@/components/StokitaLogo";
 import type { Category } from "@prisma/client";
@@ -59,7 +60,7 @@ interface ReceiptData {
 }
 
 const PROMO_BANNER_IMAGE =
-  "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=1400&q=85";
+  "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1400&q=85";
 
 const CATEGORY_MEDIA: Record<
   Category,
@@ -71,33 +72,33 @@ const CATEGORY_MEDIA: Record<
     Icon: React.ComponentType<{ className?: string }>;
   }
 > = {
-  ROTI_PASTRY: {
-    image: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=800&q=80",
-    bg: "from-[#fef3c7] to-[#fed7aa]",
-    iconBg: "bg-[#fef3c7]",
-    iconColor: "text-[#92400e]",
-    Icon: Croissant,
-  },
-  MINUMAN: {
-    image: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=800&q=80",
+  MINUMAN_SUSU: {
+    image: "https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=800&q=80",
     bg: "from-[#ecfdf5] to-[#a7f3d0]",
     iconBg: "bg-[#ecfdf5]",
     iconColor: "text-[#064e3b]",
-    Icon: Coffee,
+    Icon: Milk,
   },
-  KUE_BASAH: {
-    image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=800&q=80",
-    bg: "from-[#ffedd5] to-[#fecdd3]",
-    iconBg: "bg-[#ffedd5]",
-    iconColor: "text-[#9a3412]",
+  MAKANAN_SNACK: {
+    image: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80",
+    bg: "from-[#fef3c7] to-[#fed7aa]",
+    iconBg: "bg-[#fef3c7]",
+    iconColor: "text-[#92400e]",
     Icon: Cookie,
   },
-  BAHAN_MASAK: {
-    image: "https://images.unsplash.com/photo-1486427944299-d1955d23e34d?auto=format&fit=crop&w=800&q=80",
+  SEMBAKO_DAPUR: {
+    image: "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=800&q=80",
     bg: "from-[#fef9c3] to-[#d1fae5]",
     iconBg: "bg-[#fef9c3]",
     iconColor: "text-[#065f46]",
-    Icon: Utensils,
+    Icon: ShoppingBasket,
+  },
+  PERAWATAN_RUMAH: {
+    image: "https://images.unsplash.com/photo-1585421514738-01798e348b17?auto=format&fit=crop&w=800&q=80",
+    bg: "from-[#ffedd5] to-[#fecdd3]",
+    iconBg: "bg-[#ffedd5]",
+    iconColor: "text-[#9a3412]",
+    Icon: Sparkles,
   },
 };
 
@@ -124,6 +125,7 @@ export function StoreClient({
   const [session, setSession] = useState<StoreSession | null>(initialSession);
   const [items, setItems] = useState<StoreItem[]>(initialItems);
   const [category, setCategory] = useState<"ALL" | Category>("ALL");
+  const [searchQuery, setSearchQuery] = useState("");
   const [activeView, setActiveView] = useState<StoreView>("promo");
   const [detailItem, setDetailItem] = useState<StoreItem | null>(null);
   const [cart, setCart] = useState<Record<string, number>>({});
@@ -161,10 +163,14 @@ export function StoreClient({
     return () => clearInterval(poller);
   }, [fetchLatest]);
 
-  const filteredItems = useMemo(
-    () => (category === "ALL" ? items : items.filter((item) => item.category === category)),
-    [category, items]
-  );
+  const filteredItems = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    return items.filter((item) => {
+      const matchCategory = category === "ALL" || item.category === category;
+      const matchQuery = !query || item.productName.toLowerCase().includes(query);
+      return matchCategory && matchQuery;
+    });
+  }, [category, items, searchQuery]);
 
   const cartLines = useMemo(() => {
     return Object.entries(cart)
@@ -337,7 +343,7 @@ export function StoreClient({
               <div className="clay-card rounded-3xl p-10 text-center space-y-3">
                 <p className="font-bold text-[#064e3b]">Belum ada pesanan pada sesi ini</p>
                 <p className="text-xs text-[#6b7280]">
-                  Pilih roti promo di etalase untuk mendapatkan kode klaim digital.
+                  Pilih produk promo di etalase untuk mendapatkan kode klaim digital.
                 </p>
                 <button
                   type="button"
@@ -354,7 +360,7 @@ export function StoreClient({
             <section className="relative rounded-3xl overflow-hidden min-h-[190px] sm:min-h-[220px] flex items-end bg-[#064e3b] shadow-md">
               <img
                 src={PROMO_BANNER_IMAGE}
-                alt="Promo harian Stokita Bakery"
+                alt="Promo harian Stokita Retail"
                 className="absolute inset-0 w-full h-full object-cover"
               />
               <div
@@ -395,6 +401,17 @@ export function StoreClient({
                 )}
               </div>
             </section>
+
+            <div className="relative">
+              <Search className="w-4 h-4 text-[#059669] absolute left-4 top-1/2 -translate-y-1/2" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                placeholder="Cari susu, roti, sembako, atau produk harian..."
+                className="clay-input w-full pl-11 pr-4 py-3 rounded-2xl text-sm text-[#064e3b] focus:outline-none"
+              />
+            </div>
 
             <div className="flex gap-4 overflow-x-auto pb-2">
               {CATEGORY_OPTIONS.map((option) => {
@@ -439,14 +456,14 @@ export function StoreClient({
                 className="clay-card rounded-3xl p-8 sm:p-12 text-center flex flex-col items-center gap-4"
               >
                 <FloatingArt amplitude={7} duration={3.8}>
-                  <BreadBasket3D className="w-40 h-40 sm:w-48 sm:h-48" />
+                  <RetailBasket3D className="w-40 h-40 sm:w-48 sm:h-48" />
                 </FloatingArt>
                 <div className="max-w-md space-y-2">
                   <span className="inline-block clay-pill-butter px-3.5 py-1 rounded-full text-xs font-bold">
                     Belum Ada Sesi Promo Aktif
                   </span>
                   <h2 className="text-xl sm:text-2xl font-extrabold text-[#064e3b]">
-                    Dapur sedang menyiapkan promo hangat berikutnya
+                    Toko sedang menyiapkan promo produk hemat berikutnya
                   </h2>
                   <p className="text-xs sm:text-sm text-[#374151] leading-relaxed">
                     Sesi flash sale dibuka pukul 16:00 WIB setelah draf promo disetujui pemilik toko.

@@ -10,14 +10,14 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Stokita Bakery — Rescue Stok Near-Expiry",
-  description: "Platform O2O manajemen stok near-expiry dan dead stock untuk UMKM F&B dan Bakery.",
+  title: "Stokita Retail — Rescue Stok Near-Expiry",
+  description: "Platform O2O manajemen stok near-expiry dan barang cepat kedaluwarsa untuk toko ritel modern.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="id" className={plusJakarta.variable}>
-      <body className="min-h-screen antialiased bakery-mesh">
+      <body className="min-h-screen antialiased retail-mesh">
         <MotionProvider>{children}</MotionProvider>
       </body>
     </html>

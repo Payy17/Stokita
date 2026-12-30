@@ -30,7 +30,7 @@ dialog::backdrop {
   backdrop-filter: blur(4px);
 }
 
-.bakery-mesh {
+.retail-mesh {
   background-color: #fffdf8;
   background-image:
     radial-gradient(ellipse 65% 55% at 12% 10%, #ecfdf5 0%, transparent 65%),

@@ -12,7 +12,7 @@ describe("pricing rule engine", () => {
     const decision = evaluateBatch({
       batchId: "b1",
       productId: "p1",
-      productName: "Croissant",
+      productName: "Susu UHT Full Cream 1L",
       qty: 20,
       originalPrice: 20000,
       hppUnit: 12000,

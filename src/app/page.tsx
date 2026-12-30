@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { ArrowRight, Mail, ShoppingBag } from "lucide-react";
-import { MiniCoin3D, MiniFlame3D, RescueBag3D, StockBox3D } from "@/components/BakeryArt";
+import { MiniCoin3D, MiniFlame3D, RescueBag3D, StockBox3D } from "@/components/RetailArt";
 import { FloatingArt, RevealBlock } from "@/components/MotionPrimitives";
 import { StokitaLogo } from "@/components/StokitaLogo";
 
-const HERO_IMAGE = "/images/hero-bakery.jpg";
+const HERO_IMAGE =
+  "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1600&q=85";
 
 export default function HomePage() {
   return (
@@ -12,7 +13,7 @@ export default function HomePage() {
       <section className="relative min-h-[82vh] flex flex-col justify-between overflow-hidden bg-[#064e3b]">
         <img
           src={HERO_IMAGE}
-          alt="Roti dan pastry segar Stokita Bakery"
+          alt="Rak produk segar dan kebutuhan harian Stokita Retail"
           className="absolute inset-0 w-full h-full object-cover object-center"
         />
         <div
@@ -39,10 +40,10 @@ export default function HomePage() {
               Sesi Flash Sale 16:00 WIB
             </span>
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-[1.08]">
-              Selamatkan roti hangat sebelum kedaluwarsa.
+              Selamatkan stok ritel sebelum kedaluwarsa.
             </h1>
             <p className="text-sm sm:text-base text-emerald-50/90 max-w-xl leading-relaxed">
-              Nikmati croissant, sourdough, kue basah, dan minuman segar dengan harga hemat langsung dari toko kami. Pesan tanpa login, ambil cepat di kasir.
+              Temukan susu segar, makanan, sembako, dan produk harian berkualitas dengan harga hemat langsung dari rak toko kami. Pesan tanpa login, ambil cepat di kasir.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 pt-2">
               <Link
@@ -73,7 +74,7 @@ export default function HomePage() {
       <section className="w-full max-w-6xl mx-auto px-5 sm:px-8 py-12 sm:py-16">
         <div className="text-center max-w-lg mx-auto mb-10">
           <p className="text-xs font-extrabold uppercase tracking-widest text-[#059669]">
-            Kenapa Stokita Bakery
+            Kenapa Stokita Retail
           </p>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-[#064e3b] mt-1">
             Hemat harian yang rapi dan terpercaya
