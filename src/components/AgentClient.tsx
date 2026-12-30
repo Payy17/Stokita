@@ -178,22 +178,22 @@ export function AgentClient({ initial }: { initial: AgentInitialData | null }) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
+      <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+        <div className="min-w-0">
           <h1 className="text-2xl font-extrabold text-[#17201f]">Aturan Diskon &amp; Pindai Harian</h1>
           <p className="text-sm text-[#566260] mt-0.5">
             Pindai stok near-expiry harian untuk menyusun rekomendasi harga promo.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
           <button
             type="button"
             disabled={scanning || resetting}
             onClick={handleRunScan}
-            className="pos-btn-primary px-5 inline-flex items-center justify-center gap-2 text-sm cursor-pointer disabled:opacity-70"
+            className="pos-btn-primary px-4 inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm whitespace-nowrap cursor-pointer disabled:opacity-70"
           >
             {scanning ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-            Jalankan Pindai Harian
+            Pindai Harian
           </button>
           {data && (
             <>
@@ -201,16 +201,16 @@ export function AgentClient({ initial }: { initial: AgentInitialData | null }) {
                 type="button"
                 disabled={resetting}
                 onClick={handleResetDraft}
-                className="px-4 min-h-[44px] rounded-lg border border-[#f5c2c0] bg-[#fce8e6] text-[#b3261e] text-sm font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
+                className="px-3.5 min-h-[44px] rounded-lg border border-[#f5c2c0] bg-[#fce8e6] text-[#b3261e] text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer disabled:opacity-60"
               >
                 {resetting ? <Loader2 className="w-4 h-4 animate-spin" /> : <RotateCcw className="w-4 h-4" />}
                 Reset Draf
               </button>
               <Link
                 href="/approvals"
-                className="pos-btn-outline px-4 inline-flex items-center justify-center gap-2 text-sm"
+                className="pos-btn-outline px-3.5 inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm whitespace-nowrap"
               >
-                Ke Approvals
+                Approvals
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </>
@@ -244,47 +244,59 @@ export function AgentClient({ initial }: { initial: AgentInitialData | null }) {
             </div>
           )}
         </div>
-        <div className="space-y-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {SCAN_STEPS.map((label, index) => {
             const done = activeStep > index || activeStep === SCAN_STEPS.length;
             const current = scanning && activeStep === index;
             return (
-              <div key={label} className="flex items-center gap-3 text-sm">
-                <div className="w-6 h-6 flex items-center justify-center shrink-0">
+              <div
+                key={label}
+                className={`p-3.5 rounded-xl border ${
+                  done
+                    ? "bg-[#e3f1ef]/70 border-[#0b6b66]/30"
+                    : current
+                      ? "bg-[#fff4d6] border-[#e0ab2d]"
+                      : "bg-[#fafaf8] border-[#ecece8]"
+                }`}
+              >
+                <div className="flex items-center gap-2 mb-1.5">
                   {done ? (
-                    <CheckCircle2 className="w-5 h-5 text-[#0b6b66]" />
+                    <CheckCircle2 className="w-4 h-4 text-[#0b6b66] shrink-0" />
                   ) : current ? (
-                    <Loader2 className="w-5 h-5 text-[#0b6b66] animate-spin" />
+                    <Loader2 className="w-4 h-4 text-[#0b6b66] animate-spin shrink-0" />
                   ) : (
-                    <span className="w-5 h-5 rounded-full border border-[#dcdcd6] text-[11px] font-bold text-[#566260] flex items-center justify-center">
+                    <span className="w-5 h-5 rounded-full border border-[#dcdcd6] bg-white text-[11px] font-bold text-[#566260] flex items-center justify-center shrink-0">
                       {index + 1}
                     </span>
                   )}
+                  <span className="text-[11px] font-bold uppercase tracking-wide text-[#0b6b66]">
+                    Tahap {index + 1}
+                  </span>
                 </div>
-                <span className={done || current ? "text-[#17201f] font-semibold" : "text-[#566260]"}>
+                <p className={`text-xs leading-snug ${done || current ? "text-[#17201f] font-semibold" : "text-[#566260]"}`}>
                   {label}
-                </span>
+                </p>
               </div>
             );
           })}
         </div>
         {data && (
           <div className="mt-4 pt-4 border-t border-[#dcdcd6] grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
-            <div>
-              <p className="text-xs text-[#566260]">Batch Dipindai</p>
-              <p className="font-extrabold text-[#17201f]">{data.batchCount}</p>
+            <div className="p-3 rounded-lg bg-[#fafaf8] border border-[#ecece8]">
+              <p className="text-[11px] font-semibold text-[#566260]">Batch Dipindai</p>
+              <p className="text-lg font-extrabold text-[#17201f] tabular-nums">{data.batchCount}</p>
             </div>
-            <div>
-              <p className="text-xs text-[#566260]">Rekomendasi</p>
-              <p className="font-extrabold text-[#17201f]">{data.items.length} SKU</p>
+            <div className="p-3 rounded-lg bg-[#fafaf8] border border-[#ecece8]">
+              <p className="text-[11px] font-semibold text-[#566260]">Rekomendasi</p>
+              <p className="text-lg font-extrabold text-[#17201f] tabular-nums">{data.items.length} SKU</p>
             </div>
-            <div>
-              <p className="text-xs text-[#566260]">Proyeksi Diselamatkan</p>
-              <p className="font-extrabold text-[#0b6b66]">{formatRupiah(data.summary.writeOffAvoided)}</p>
+            <div className="p-3 rounded-lg bg-[#e3f1ef]/60 border border-[#0b6b66]/20">
+              <p className="text-[11px] font-semibold text-[#0b6b66]">Proyeksi Diselamatkan</p>
+              <p className="text-lg font-extrabold text-[#0b6b66] tabular-nums">{formatRupiah(data.summary.writeOffAvoided)}</p>
             </div>
-            <div>
-              <p className="text-xs text-[#566260]">Save Rate</p>
-              <p className="font-extrabold text-[#17201f]">{data.summary.saveRate}%</p>
+            <div className="p-3 rounded-lg bg-[#fafaf8] border border-[#ecece8]">
+              <p className="text-[11px] font-semibold text-[#566260]">Save Rate</p>
+              <p className="text-lg font-extrabold text-[#17201f] tabular-nums">{data.summary.saveRate}%</p>
             </div>
           </div>
         )}
