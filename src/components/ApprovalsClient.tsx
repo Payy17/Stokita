@@ -49,14 +49,14 @@ export function ApprovalsClient({ initialDraft }: { initialDraft: ApprovalDraftD
 
   if (!draft) {
     return (
-      <div className="clay-card rounded-3xl p-10 text-center space-y-4">
-        <h1 className="text-2xl font-extrabold text-[#064e3b]">Belum Ada Draf Promo</h1>
-        <p className="text-sm text-[#374151]">Jalankan pindai harian di Ruang Agen AI untuk membuat draf pertama.</p>
+      <div className="pos-card p-10 text-center space-y-4">
+        <h1 className="text-2xl font-extrabold text-[#17201f]">Belum Ada Draf Promo</h1>
+        <p className="text-sm text-[#566260]">Jalankan pindai harian di Aturan Diskon untuk membuat draf pertama.</p>
         <Link
           href="/agent"
-          className="inline-flex px-6 py-3 rounded-full clay-btn-primary text-sm font-bold"
+          className="pos-btn-primary px-6 inline-flex items-center justify-center text-sm"
         >
-          Ke Ruang Agen AI
+          Ke Aturan Diskon
         </Link>
       </div>
     );
@@ -152,23 +152,21 @@ export function ApprovalsClient({ initialDraft }: { initialDraft: ApprovalDraftD
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#064e3b] tracking-tight">
-            Approvals &amp; Pengajuan Bos
-          </h1>
-          <p className="text-sm text-[#374151] mt-0.5">
+          <h1 className="text-2xl font-extrabold text-[#17201f]">Approvals &amp; Pengajuan Bos</h1>
+          <p className="text-sm text-[#566260] mt-0.5">
             Tanggal promo {draft.promoDate} · Status:{" "}
-            <span className="font-bold text-[#059669]">{APPROVAL_LABELS[draft.status]}</span>
+            <strong className="text-[#0b6b66]">{APPROVAL_LABELS[draft.status]}</strong>
           </p>
         </div>
-        <div className="flex flex-wrap gap-2.5">
+        <div className="flex flex-wrap gap-2">
           {draft.status === "APPROVED" && (
             <>
               <Link
                 href="/store"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full clay-btn-primary text-sm font-bold"
+                className="pos-btn-primary px-4 inline-flex items-center gap-2 text-sm"
               >
                 Lihat di Etalase
                 <ExternalLink className="w-4 h-4" />
@@ -177,7 +175,7 @@ export function ApprovalsClient({ initialDraft }: { initialDraft: ApprovalDraftD
                 href={draft.shareUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full clay-pill-mint text-sm font-bold"
+                className="pos-btn-teal px-4 inline-flex items-center gap-2 text-sm"
               >
                 <Share2 className="w-4 h-4" />
                 Bagikan WA
@@ -190,7 +188,7 @@ export function ApprovalsClient({ initialDraft }: { initialDraft: ApprovalDraftD
                 type="button"
                 disabled={saving}
                 onClick={saveDraftChanges}
-                className="px-5 py-2.5 rounded-full clay-btn-soft text-sm font-bold cursor-pointer"
+                className="pos-btn-outline px-4 text-sm cursor-pointer"
               >
                 {saving ? "Menyimpan..." : "Simpan Draf"}
               </button>
@@ -198,7 +196,7 @@ export function ApprovalsClient({ initialDraft }: { initialDraft: ApprovalDraftD
                 type="button"
                 disabled={submitting}
                 onClick={handleSubmitToBoss}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full clay-btn-primary text-sm font-bold disabled:opacity-60 cursor-pointer"
+                className="pos-btn-primary px-4 inline-flex items-center gap-2 text-sm disabled:opacity-60 cursor-pointer"
               >
                 {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                 Kirim ke Bos
@@ -209,30 +207,30 @@ export function ApprovalsClient({ initialDraft }: { initialDraft: ApprovalDraftD
       </div>
 
       {draft.revisionNote && (
-        <div className="p-4 rounded-2xl bg-[#fef3c7]/80 text-sm text-[#92400e]">
-          <p className="font-extrabold">Catatan Revisi dari Bos</p>
+        <div className="p-4 rounded-xl bg-[#fff4d6] border border-[#e0ab2d] text-sm text-[#17201f]">
+          <p className="font-bold">Catatan Revisi dari Bos</p>
           <p className="mt-1">{draft.revisionNote}</p>
         </div>
       )}
 
       {draft.rejectReason && (
-        <div className="p-4 rounded-2xl bg-[#ffedd5] text-sm text-[#9a3412]">
-          <p className="font-extrabold">Draf Ditolak Bos</p>
+        <div className="p-4 rounded-xl bg-[#fce8e6] border border-[#f5c2c0] text-sm text-[#b3261e]">
+          <p className="font-bold">Draf Ditolak Bos</p>
           <p className="mt-1">{draft.rejectReason}</p>
         </div>
       )}
 
       {error && (
-        <div className="p-3.5 rounded-2xl bg-[#ffedd5] text-sm font-semibold text-[#9a3412]">{error}</div>
+        <div className="p-3.5 rounded-xl bg-[#fce8e6] text-sm font-semibold text-[#b3261e]">{error}</div>
       )}
 
       {message && (
-        <div className="p-4 rounded-2xl bg-[#ecfdf5] text-sm text-[#064e3b] space-y-2.5">
+        <div className="p-4 rounded-xl bg-[#e3f1ef] border border-[#0b6b66]/20 text-sm text-[#0b6b66] space-y-2.5">
           <p className="font-bold">{message}</p>
           {reviewUrl && (
             <a
               href={reviewUrl}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full clay-btn-deep text-xs font-bold"
+              className="pos-btn-teal px-4 inline-flex items-center gap-1.5 text-xs"
             >
               Buka Halaman Review Bos
               <ExternalLink className="w-3.5 h-3.5" />
@@ -242,18 +240,18 @@ export function ApprovalsClient({ initialDraft }: { initialDraft: ApprovalDraftD
       )}
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="clay-card rounded-3xl p-5">
-          <p className="text-xs font-bold text-[#374151]">Potensi Diselamatkan</p>
-          <p className="text-2xl font-extrabold text-[#064e3b] mt-1 tabular-nums">
+        <div className="pos-card-teal p-5">
+          <p className="text-xs font-semibold text-white/80">Potensi Diselamatkan</p>
+          <p className="text-2xl font-extrabold mt-1 tabular-nums">
             {formatRupiah(draft.summary.writeOffAvoided)}
           </p>
         </div>
-        <div className="clay-card rounded-3xl p-5">
-          <p className="text-xs font-bold text-[#374151]">Save Rate</p>
-          <p className="text-2xl font-extrabold text-[#059669] mt-1 tabular-nums">{draft.summary.saveRate}%</p>
+        <div className="pos-card p-5">
+          <p className="text-xs font-bold text-[#566260]">Save Rate</p>
+          <p className="text-2xl font-extrabold text-[#0b6b66] mt-1 tabular-nums">{draft.summary.saveRate}%</p>
         </div>
-        <div className="clay-card rounded-3xl p-5">
-          <label htmlFor="endsAtTime" className="block text-xs font-bold text-[#374151] mb-1.5">
+        <div className="pos-card p-5">
+          <label htmlFor="endsAtTime" className="block text-xs font-bold text-[#566260] mb-1">
             Jam Tutup &amp; Batas Ambil (WIB)
           </label>
           <input
@@ -264,44 +262,44 @@ export function ApprovalsClient({ initialDraft }: { initialDraft: ApprovalDraftD
             disabled={!editable}
             value={endsAtTime}
             onChange={(event) => setEndsAtTime(event.target.value)}
-            className="clay-input w-full px-3.5 py-2 rounded-2xl text-sm font-bold text-[#064e3b] disabled:opacity-60 focus:outline-none"
+            className="pos-input w-full px-3 text-sm font-bold disabled:opacity-60"
           />
         </div>
       </div>
 
-      <section className="clay-card rounded-3xl overflow-hidden">
+      <section className="pos-card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
-            <thead className="bg-[#ecfdf5]/60 text-[#064e3b] text-xs font-bold">
+            <thead className="bg-[#fafaf8] border-b border-[#dcdcd6] text-[#566260] text-xs font-bold">
               <tr>
-                <th className="px-5 py-3.5">Ikut</th>
-                <th className="px-5 py-3.5">Produk</th>
-                <th className="px-5 py-3.5 text-right">Qty Promo</th>
-                <th className="px-5 py-3.5 text-right">Diskon (%)</th>
-                <th className="px-5 py-3.5 text-right">HPP</th>
-                <th className="px-5 py-3.5 text-right">Harga Diskon</th>
-                <th className="px-5 py-3.5">Status</th>
+                <th className="px-4 py-3">Ikut</th>
+                <th className="px-4 py-3">Produk</th>
+                <th className="px-4 py-3 text-right">Qty Promo</th>
+                <th className="px-4 py-3 text-right">Diskon (%)</th>
+                <th className="px-4 py-3 text-right">HPP</th>
+                <th className="px-4 py-3 text-right">Harga Diskon</th>
+                <th className="px-4 py-3">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-emerald-50">
+            <tbody className="divide-y divide-[#ecece8]">
               {draft.items.map((item) => {
                 const belowHpp = item.finalPrice < item.hppUnit;
                 return (
-                  <tr key={item.id} className="hover:bg-[#fffdf8]">
-                    <td className="px-5 py-3.5">
+                  <tr key={item.id} className="hover:bg-[#f7f7f4]">
+                    <td className="px-4 py-3">
                       <input
                         type="checkbox"
                         checked={item.selected}
                         disabled={!editable}
                         onChange={(event) => updateItem(item.id, { selected: event.target.checked })}
-                        className="w-4 h-4 accent-[#059669]"
+                        className="w-4 h-4 accent-[#0b6b66]"
                       />
                     </td>
-                    <td className="px-5 py-3.5">
-                      <p className="font-bold text-[#064e3b]">{item.productName}</p>
-                      <p className="text-xs text-[#6b7280]">{item.batchCode} · H-{item.daysToExpiry}</p>
+                    <td className="px-4 py-3">
+                      <p className="font-bold text-[#17201f]">{item.productName}</p>
+                      <p className="text-xs text-[#566260]">{item.batchCode} · H-{item.daysToExpiry}</p>
                     </td>
-                    <td className="px-5 py-3.5 text-right">
+                    <td className="px-4 py-3 text-right">
                       <input
                         type="number"
                         min={1}
@@ -309,10 +307,10 @@ export function ApprovalsClient({ initialDraft }: { initialDraft: ApprovalDraftD
                         disabled={!editable}
                         value={item.qty}
                         onChange={(event) => updateItem(item.id, { qty: Number(event.target.value) })}
-                        className="clay-input w-16 px-2.5 py-1.5 rounded-xl text-right tabular-nums font-semibold focus:outline-none"
+                        className="pos-input w-16 px-2 text-right tabular-nums font-semibold"
                       />
                     </td>
-                    <td className="px-5 py-3.5 text-right">
+                    <td className="px-4 py-3 text-right">
                       <input
                         type="number"
                         min={5}
@@ -320,19 +318,19 @@ export function ApprovalsClient({ initialDraft }: { initialDraft: ApprovalDraftD
                         disabled={!editable}
                         value={item.discountPct}
                         onChange={(event) => updateItem(item.id, { discountPct: Number(event.target.value) })}
-                        className="clay-input w-16 px-2.5 py-1.5 rounded-xl text-right tabular-nums font-semibold focus:outline-none"
+                        className="pos-input w-16 px-2 text-right tabular-nums font-semibold"
                       />
                     </td>
-                    <td className="px-5 py-3.5 text-right tabular-nums text-[#374151]">
+                    <td className="px-4 py-3 text-right tabular-nums text-[#566260]">
                       {formatRupiah(item.hppUnit)}
                     </td>
-                    <td className="px-5 py-3.5 text-right tabular-nums font-extrabold text-[#059669]">
+                    <td className="px-4 py-3 text-right tabular-nums font-extrabold text-[#0b6b66]">
                       {formatRupiah(item.finalPrice)}
                     </td>
-                    <td className="px-5 py-3.5">
+                    <td className="px-4 py-3">
                       <span
-                        className={`inline-block px-3 py-1 rounded-full text-xs font-bold ${
-                          belowHpp ? "clay-pill-butter" : "clay-pill-mint"
+                        className={`inline-block px-2.5 py-1 rounded text-xs font-bold ${
+                          belowHpp ? "bg-[#fff4d6] text-[#17201f]" : "bg-[#e3f1ef] text-[#0b6b66]"
                         }`}
                       >
                         {belowHpp ? "Di bawah HPP" : "Aman"}

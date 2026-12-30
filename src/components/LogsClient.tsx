@@ -32,10 +32,10 @@ export function LogsClient({ data }: { data: LogsPayload }) {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#064e3b] tracking-tight">Logs &amp; Preview</h1>
-        <p className="text-sm text-[#374151] mt-0.5">
+        <h1 className="text-2xl font-extrabold text-[#17201f]">Logs &amp; Preview</h1>
+        <p className="text-sm text-[#566260] mt-0.5">
           Riwayat pindai harian, keputusan bos, status Telegram, dan tautan review.
         </p>
       </div>
@@ -49,8 +49,8 @@ export function LogsClient({ data }: { data: LogsPayload }) {
               key={entry.id}
               type="button"
               onClick={() => setTab(entry.id)}
-              className={`shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
-                active ? "clay-btn-deep text-white" : "clay-btn-soft hover:bg-[#ecfdf5]"
+              className={`shrink-0 inline-flex items-center gap-2 px-4 text-xs cursor-pointer ${
+                active ? "pos-btn-teal" : "pos-btn-outline"
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
@@ -61,23 +61,23 @@ export function LogsClient({ data }: { data: LogsPayload }) {
       </div>
 
       {tab === "scans" && (
-        <div className="clay-card rounded-3xl overflow-x-auto">
+        <div className="pos-card overflow-x-auto">
           <table className="w-full text-sm text-left">
-            <thead className="bg-[#ecfdf5]/60 text-xs font-bold text-[#064e3b]">
+            <thead className="bg-[#fafaf8] border-b border-[#dcdcd6] text-xs font-bold text-[#566260]">
               <tr>
-                <th className="px-5 py-3.5">Lock Key</th>
-                <th className="px-5 py-3.5 text-right">Batch</th>
-                <th className="px-5 py-3.5">Mulai</th>
-                <th className="px-5 py-3.5">Selesai</th>
+                <th className="px-4 py-3">Lock Key</th>
+                <th className="px-4 py-3 text-right">Batch</th>
+                <th className="px-4 py-3">Mulai</th>
+                <th className="px-4 py-3">Selesai</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-emerald-50">
+            <tbody className="divide-y divide-[#ecece8]">
               {data.scans.map((scan) => (
-                <tr key={scan.id} className="hover:bg-[#fffdf8]">
-                  <td className="px-5 py-3.5 font-mono text-xs font-semibold text-[#064e3b]">{scan.lockKey}</td>
-                  <td className="px-5 py-3.5 text-right tabular-nums font-bold">{scan.batchCount}</td>
-                  <td className="px-5 py-3.5 text-xs text-[#374151]">{formatWibDateTime(new Date(scan.startedAt))}</td>
-                  <td className="px-5 py-3.5 text-xs text-[#374151]">
+                <tr key={scan.id} className="hover:bg-[#f7f7f4]">
+                  <td className="px-4 py-3 font-mono text-xs font-semibold text-[#17201f]">{scan.lockKey}</td>
+                  <td className="px-4 py-3 text-right tabular-nums font-bold">{scan.batchCount}</td>
+                  <td className="px-4 py-3 text-xs text-[#566260]">{formatWibDateTime(new Date(scan.startedAt))}</td>
+                  <td className="px-4 py-3 text-xs text-[#566260]">
                     {scan.finishedAt ? formatWibDateTime(new Date(scan.finishedAt)) : "Berjalan"}
                   </td>
                 </tr>
@@ -88,18 +88,18 @@ export function LogsClient({ data }: { data: LogsPayload }) {
       )}
 
       {tab === "audits" && (
-        <div className="clay-card rounded-3xl divide-y divide-emerald-50">
+        <div className="pos-card divide-y divide-[#ecece8]">
           {data.audits.length === 0 ? (
-            <p className="p-8 text-sm text-[#6b7280] text-center">Belum ada catatan audit.</p>
+            <p className="p-8 text-sm text-[#566260] text-center">Belum ada catatan audit.</p>
           ) : (
             data.audits.map((audit) => (
-              <div key={audit.id} className="p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-sm">
+              <div key={audit.id} className="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-sm">
                 <div>
-                  <p className="font-bold text-[#064e3b]">{audit.action}</p>
-                  <p className="text-xs text-[#374151] mt-0.5">{audit.note || audit.entityId}</p>
-                  <p className="text-[11px] text-[#6b7280] mt-0.5">Oleh: {audit.actor}</p>
+                  <p className="font-bold text-[#17201f]">{audit.action}</p>
+                  <p className="text-xs text-[#566260] mt-0.5">{audit.note || audit.entityId}</p>
+                  <p className="text-[11px] text-[#566260] mt-0.5">Oleh: {audit.actor}</p>
                 </div>
-                <span className="text-xs font-semibold text-[#6b7280] shrink-0">
+                <span className="text-xs font-semibold text-[#566260] shrink-0">
                   {formatWibDateTime(new Date(audit.createdAt))}
                 </span>
               </div>
@@ -109,31 +109,31 @@ export function LogsClient({ data }: { data: LogsPayload }) {
       )}
 
       {tab === "broadcasts" && (
-        <div className="clay-card rounded-3xl divide-y divide-emerald-50">
+        <div className="pos-card divide-y divide-[#ecece8]">
           {data.broadcasts.length === 0 ? (
-            <p className="p-8 text-sm text-[#6b7280] text-center">Belum ada log broadcast Telegram.</p>
+            <p className="p-8 text-sm text-[#566260] text-center">Belum ada log broadcast Telegram.</p>
           ) : (
             data.broadcasts.map((log) => (
-              <div key={log.id} className="p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-sm">
+              <div key={log.id} className="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-sm">
                 <div>
-                  <p className="font-bold text-[#064e3b]">
+                  <p className="font-bold text-[#17201f]">
                     {log.channel} · Percobaan #{log.attempt}
                   </p>
-                  <p className="text-xs text-[#374151] mt-0.5">{log.detail}</p>
+                  <p className="text-xs text-[#566260] mt-0.5">{log.detail}</p>
                 </div>
                 <div className="flex items-center gap-2.5 shrink-0">
                   <span
-                    className={`px-3 py-1 rounded-full text-xs font-bold ${
+                    className={`px-2.5 py-1 rounded text-xs font-bold ${
                       log.status === "SUCCESS"
-                        ? "clay-pill-mint"
+                        ? "bg-[#e3f1ef] text-[#0b6b66]"
                         : log.status === "RETRY"
-                          ? "clay-pill-butter"
-                          : "clay-pill-peach"
+                          ? "bg-[#fff4d6] text-[#17201f]"
+                          : "bg-[#fce8e6] text-[#b3261e]"
                     }`}
                   >
                     {log.status}
                   </span>
-                  <span className="text-xs text-[#6b7280]">{formatWibDateTime(new Date(log.createdAt))}</span>
+                  <span className="text-xs text-[#566260]">{formatWibDateTime(new Date(log.createdAt))}</span>
                 </div>
               </div>
             ))
@@ -142,10 +142,10 @@ export function LogsClient({ data }: { data: LogsPayload }) {
       )}
 
       {tab === "emails" && (
-        <div className="grid lg:grid-cols-3 gap-5">
-          <div className="clay-card rounded-3xl divide-y divide-emerald-50 max-h-[560px] overflow-y-auto">
+        <div className="grid lg:grid-cols-3 gap-4">
+          <div className="pos-card divide-y divide-[#ecece8] max-h-[560px] overflow-y-auto">
             {data.emails.length === 0 ? (
-              <p className="p-8 text-sm text-[#6b7280] text-center">Belum ada email yang tercatat.</p>
+              <p className="p-8 text-sm text-[#566260] text-center">Belum ada email yang tercatat.</p>
             ) : (
               data.emails.map((email) => (
                 <button
@@ -153,27 +153,27 @@ export function LogsClient({ data }: { data: LogsPayload }) {
                   type="button"
                   onClick={() => setSelectedEmailId(email.id)}
                   className={`w-full text-left p-4 transition-colors cursor-pointer ${
-                    activeEmail?.id === email.id ? "bg-[#ecfdf5]" : "hover:bg-[#fffdf8]"
+                    activeEmail?.id === email.id ? "bg-[#e3f1ef]" : "hover:bg-[#f7f7f4]"
                   }`}
                 >
-                  <p className="text-xs font-bold text-[#064e3b] truncate">{email.subject}</p>
-                  <p className="text-[11px] text-[#374151] truncate mt-0.5">Ke: {email.to}</p>
-                  <p className="text-[11px] text-[#6b7280] mt-1">{formatWibDateTime(new Date(email.createdAt))}</p>
+                  <p className="text-xs font-bold text-[#17201f] truncate">{email.subject}</p>
+                  <p className="text-[11px] text-[#566260] truncate mt-0.5">Ke: {email.to}</p>
+                  <p className="text-[11px] text-[#566260] mt-1">{formatWibDateTime(new Date(email.createdAt))}</p>
                 </button>
               ))
             )}
           </div>
-          <div className="lg:col-span-2 clay-card rounded-3xl overflow-hidden flex flex-col">
+          <div className="lg:col-span-2 pos-card overflow-hidden flex flex-col">
             {activeEmail ? (
               <>
                 {activeReviewPath && (
-                  <div className="px-5 py-3.5 border-b border-emerald-100 bg-[#ecfdf5]/60 flex flex-wrap items-center justify-between gap-3">
-                    <p className="text-xs font-semibold text-[#064e3b]">
+                  <div className="px-4 py-3 border-b border-[#dcdcd6] bg-[#e3f1ef] flex flex-wrap items-center justify-between gap-3">
+                    <p className="text-xs font-bold text-[#0b6b66]">
                       Tautan review bos siap dibuka langsung di domain ini.
                     </p>
                     <a
                       href={activeReviewPath}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full clay-btn-primary text-xs font-bold"
+                      className="pos-btn-primary px-4 inline-flex items-center gap-1.5 text-xs"
                     >
                       Buka Review Bos
                       <ExternalLink className="w-3.5 h-3.5" />
@@ -188,7 +188,7 @@ export function LogsClient({ data }: { data: LogsPayload }) {
                 />
               </>
             ) : (
-              <div className="p-8 text-sm text-[#6b7280] text-center">Pilih email untuk melihat pratinjau.</div>
+              <div className="p-8 text-sm text-[#566260] text-center">Pilih email untuk melihat pratinjau.</div>
             )}
           </div>
         </div>

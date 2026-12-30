@@ -11,6 +11,25 @@ const createBatchSchema = z.object({
   expiresAt: z.string().min(10),
 });
 
+const createProductSchema = z.object({
+  mode: z.literal("new"),
+  name: z.string().min(2).max(120),
+  category: z.enum(["ROTI_PASTRY", "MINUMAN", "KUE_BASAH", "BAHAN_MASAK"]),
+  unit: z.string().min(1).max(24).default("pcs"),
+  basePrice: z.number().int().min(500).max(10000000),
+  hpp: z.number().int().min(100).max(10000000),
+  sku: z.string().max(24).optional(),
+  batchCode: z.string().max(32).optional(),
+  qty: z.number().int().min(1).max(10000),
+  expiresAt: z.string().min(10),
+});
+
+function buildCode(prefix: string, name: string): string {
+  const letters = name.replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 3) || "PRD";
+  const stamp = Date.now().toString(36).slice(-4).toUpperCase();
+  return `${prefix}-${letters}${stamp}`;
+}
+
 export async function GET() {
   const session = await getStaffSession();
   if (!session) return NextResponse.json({ error: "Autentikasi diperlukan." }, { status: 401 });
@@ -37,6 +56,50 @@ export async function POST(request: Request) {
   if (!session) return NextResponse.json({ error: "Autentikasi diperlukan." }, { status: 401 });
 
   const body = await request.json().catch(() => null);
+
+  if (body && body.mode === "new") {
+    const parsed = createProductSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json({ error: "Data produk baru tidak valid." }, { status: 422 });
+    }
+
+    const expiresDate = new Date(`${parsed.data.expiresAt}T23:59:00+07:00`);
+    if (Number.isNaN(expiresDate.getTime())) {
+      return NextResponse.json({ error: "Format tanggal kedaluwarsa tidak valid." }, { status: 422 });
+    }
+
+    const sku = parsed.data.sku?.trim().toUpperCase() || buildCode("SK", parsed.data.name);
+    const batchCode = parsed.data.batchCode?.trim().toUpperCase() || buildCode("BT", parsed.data.name);
+
+    try {
+      const result = await prisma.$transaction(async (tx) => {
+        const product = await tx.product.create({
+          data: {
+            sku,
+            name: parsed.data.name.trim(),
+            category: parsed.data.category,
+            unit: parsed.data.unit.trim() || "pcs",
+            basePrice: parsed.data.basePrice,
+            hpp: parsed.data.hpp,
+            unitsSold7d: 0,
+          },
+        });
+        const batch = await tx.batch.create({
+          data: {
+            productId: product.id,
+            batchCode,
+            qty: parsed.data.qty,
+            expiresAt: expiresDate,
+          },
+        });
+        return { product, batch };
+      });
+      return NextResponse.json(result, { status: 201 });
+    } catch {
+      return NextResponse.json({ error: "SKU atau kode batch sudah digunakan." }, { status: 409 });
+    }
+  }
+
   const parsed = createBatchSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: "Data batch tidak valid." }, { status: 422 });
