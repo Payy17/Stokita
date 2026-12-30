@@ -15,6 +15,7 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
+import { AgentChatPanel } from "@/components/AgentChatPanel";
 import { NotificationBell } from "@/components/NotificationBell";
 import { StokitaLogo } from "@/components/StokitaLogo";
 
@@ -224,6 +225,7 @@ export function GudangShell({
         </div>
         <main className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto">{children}</main>
       </div>
+      <AgentChatPanel />
     </div>
   );
 }

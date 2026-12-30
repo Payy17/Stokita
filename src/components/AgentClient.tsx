@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, ExternalLink, Loader2, RotateCcw, Send, Sparkles } from "lucide-react";
-import { AgentChatPanel } from "@/components/AgentChatPanel";
 import { CATEGORY_LABELS, formatRupiah } from "@/lib/format";
 import type { Category } from "@prisma/client";
 
@@ -438,8 +437,6 @@ export function AgentClient({ initial }: { initial: AgentInitialData | null }) {
           </section>
         </>
       )}
-
-      <AgentChatPanel />
     </div>
   );
 }
