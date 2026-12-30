@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -38,6 +38,33 @@ export function GudangShell({
   const pathname = usePathname();
   const router = useRouter();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [wibClock, setWibClock] = useState("");
+
+  useEffect(() => {
+    const updateClock = () => {
+      const now = new Date();
+      const dateStr = new Intl.DateTimeFormat("id-ID", {
+        timeZone: "Asia/Jakarta",
+        weekday: "short",
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      }).format(now);
+      const timeStr = new Intl.DateTimeFormat("id-ID", {
+        timeZone: "Asia/Jakarta",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false,
+      })
+        .format(now)
+        .replace(/\./g, ":");
+      setWibClock(`${dateStr}, ${timeStr} WIB`);
+    };
+    updateClock();
+    const timer = setInterval(updateClock, 1000);
+    return () => clearInterval(timer);
+  }, []);
 
   async function handleLogout() {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -184,7 +211,14 @@ export function GudangShell({
         </div>
       )}
 
-      <main className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto">{children}</main>
+      <div className="flex-1 min-w-0 flex flex-col">
+        <div className="hidden md:flex h-14 px-6 items-center justify-end gap-3 border-b border-[#dcdcd6] bg-white/80">
+          <span className="text-xs font-semibold text-[#566260] tabular-nums">
+            {wibClock || "Asia/Jakarta (WIB)"}
+          </span>
+        </div>
+        <main className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto">{children}</main>
+      </div>
     </div>
   );
 }

@@ -2,7 +2,20 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, Clock, Minus, Plus, Search, ShoppingCart, X } from "lucide-react";
+import {
+  CheckCircle2,
+  Clock,
+  LayoutGrid,
+  Milk,
+  Minus,
+  Package,
+  Plus,
+  Search,
+  ShoppingBag,
+  ShoppingCart,
+  Sparkles,
+  X,
+} from "lucide-react";
 import { CATEGORY_LABELS, CATEGORY_OPTIONS, formatRupiah } from "@/lib/format";
 import { formatWibDateTime, formatWibTime } from "@/lib/wib";
 import { StokitaLogo } from "@/components/StokitaLogo";
@@ -43,6 +56,14 @@ const CATEGORY_IMAGE: Record<Category, string> = {
   MAKANAN_KEMASAN: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=640&q=80",
   MINUMAN_DAIRY: "https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=640&q=80",
   PERAWATAN_RUMAH: "https://images.unsplash.com/photo-1585421514738-01798e348b17?auto=format&fit=crop&w=640&q=80",
+};
+
+const CATEGORY_ICON: Record<"ALL" | Category, React.ComponentType<{ className?: string }>> = {
+  ALL: LayoutGrid,
+  KEBUTUHAN_HARIAN: ShoppingBag,
+  MAKANAN_KEMASAN: Package,
+  MINUMAN_DAIRY: Milk,
+  PERAWATAN_RUMAH: Sparkles,
 };
 
 type SortKey = "urgent" | "discount" | "cheapest";
@@ -281,42 +302,55 @@ export function StoreClient({
           </section>
         )}
 
-        <section className="pos-card p-4 grid grid-cols-1 md:grid-cols-12 gap-3">
-          <div className="md:col-span-5 relative">
-            <Search className="w-4 h-4 text-[#566260] absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Cari produk..."
-              className="pos-input w-full pl-9 pr-3 text-sm"
-            />
-          </div>
-          <div className="md:col-span-4">
-            <select
-              value={category}
-              onChange={(event) => setCategory(event.target.value as "ALL" | Category)}
-              aria-label="Filter kategori"
-              className="pos-input w-full px-3 text-sm font-medium"
-            >
-              {CATEGORY_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="md:col-span-3">
+        <section className="space-y-3">
+          <div className="flex flex-col sm:flex-row gap-3">
+            <div className="flex-1 relative">
+              <Search className="w-4 h-4 text-[#566260] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Cari produk..."
+                className="pos-input w-full pl-10 pr-3 text-sm"
+              />
+            </div>
             <select
               value={sortBy}
               onChange={(event) => setSortBy(event.target.value as SortKey)}
               aria-label="Urutkan produk"
-              className="pos-input w-full px-3 text-sm font-medium"
+              className="pos-input sm:w-48 px-3 text-sm font-medium"
             >
               <option value="urgent">Paling mendesak</option>
               <option value="discount">Diskon terbesar</option>
               <option value="cheapest">Harga termurah</option>
             </select>
+          </div>
+
+          <div className="flex gap-2.5 overflow-x-auto pb-1">
+            {CATEGORY_OPTIONS.map((option) => {
+              const Icon = CATEGORY_ICON[option.value];
+              const count =
+                option.value === "ALL"
+                  ? items.length
+                  : items.filter((entry) => entry.category === option.value).length;
+              const active = category === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => setCategory(option.value)}
+                  className={`shrink-0 min-w-[112px] p-3 rounded-xl border text-left transition-colors cursor-pointer ${
+                    active
+                      ? "bg-[#e3f1ef] border-[#0b6b66] text-[#0b6b66]"
+                      : "bg-white border-[#dcdcd6] text-[#566260] hover:border-[#0b6b66]/50"
+                  }`}
+                >
+                  <Icon className="w-4 h-4 mb-1.5" />
+                  <p className="text-xs font-bold text-[#17201f] whitespace-nowrap">{option.label}</p>
+                  <p className="text-[11px] text-[#566260]">{count} item</p>
+                </button>
+              );
+            })}
           </div>
         </section>
 
