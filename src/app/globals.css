@@ -1,20 +1,20 @@
 @import "tailwindcss";
 
 :root {
-  --teal: #241e1a;
-  --teal-dark: #120f0d;
-  --aksen: #b85d34;
-  --aksen-gelap: #9a4b28;
+  --teal: #162e22;
+  --teal-dark: #0a1a13;
+  --aksen: #066839;
+  --aksen-gelap: #054e2b;
   --kuning: #dfb15b;
   --kuning-hover: #d4a14a;
-  --latar: #f4efe6;
-  --kartu: #fcfbf8;
-  --garis: rgb(28 24 21 / 0.09);
-  --teks: #1c1815;
-  --teks-redup: #6b625a;
+  --latar: #f5f3ee;
+  --kartu: #fcfbf9;
+  --garis: rgb(17 34 26 / 0.09);
+  --teks: #11221a;
+  --teks-redup: #55665e;
   --bahaya: #b3261e;
   --bahaya-latar: #fce8e6;
-  --aman-latar: #f6e7dc;
+  --aman-latar: #e6f2ec;
   --mendesak-latar: #f8ecd6;
   --radius-kartu: 14px;
   --radius-kontrol: 999px;
@@ -42,7 +42,7 @@ h2,
 }
 
 ::selection {
-  background: rgb(184 93 52 / 0.2);
+  background: rgb(6 104 57 / 0.2);
 }
 
 :focus-visible {
@@ -51,19 +51,19 @@ h2,
 }
 
 dialog::backdrop {
-  background: rgb(28 24 21 / 0.45);
+  background: rgb(17 34 26 / 0.45);
 }
 
 .pos-card {
   background-color: var(--kartu);
   border: 1px solid var(--garis);
   border-radius: var(--radius-kartu);
-  box-shadow: 0 1px 2px rgb(28 24 21 / 0.04);
+  box-shadow: 0 1px 2px rgb(17 34 26 / 0.04);
 }
 
 .pos-card-teal {
   background-color: var(--teal);
-  color: #fcfbf8;
+  color: #fcfbf9;
   border: 1px solid var(--teal-dark);
   border-radius: var(--radius-kartu);
 }
@@ -71,7 +71,7 @@ dialog::backdrop {
 .pos-btn-primary,
 .pos-btn-teal {
   background-color: var(--teal);
-  color: #fcfbf8;
+  color: #fcfbf9;
   border: 1px solid var(--teal);
   border-radius: var(--radius-kontrol);
   font-weight: 700;
@@ -101,21 +101,21 @@ dialog::backdrop {
 }
 
 .pos-btn-outline:hover:not(:disabled) {
-  background-color: #f8f4ec;
+  background-color: #f0f3f0;
   border-color: var(--aksen);
 }
 
 .pos-input {
   background-color: var(--kartu);
   color: var(--teks);
-  border: 1px solid rgb(28 24 21 / 0.14);
+  border: 1px solid rgb(17 34 26 / 0.14);
   border-radius: 10px;
   min-height: 44px;
 }
 
 .pos-input:focus {
   border-color: var(--aksen);
-  outline: 2px solid rgb(184 93 52 / 0.18);
+  outline: 2px solid rgb(6 104 57 / 0.18);
   outline-offset: 0;
 }
 
@@ -125,7 +125,7 @@ dialog::backdrop {
 
 .lift:hover {
   transform: translateY(-4px);
-  box-shadow: 0 14px 30px -18px rgb(28 24 21 / 0.35);
+  box-shadow: 0 14px 30px -18px rgb(17 34 26 / 0.35);
 }
 
 table {

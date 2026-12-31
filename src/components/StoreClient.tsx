@@ -296,8 +296,8 @@ export function StoreClient({
     session?.state === "UPCOMING" ? session.releaseAt : session?.state === "LIVE" ? session.endsAt : null;
 
   return (
-    <div className="min-h-screen bg-[#f4efe6] text-[#1c1815]">
-      <header className="sticky top-0 z-30 bg-[#fcfbf8] border-b border-[rgb(28_24_21/0.09)]">
+    <div className="min-h-screen bg-[#f5f3ee] text-[#11221a]">
+      <header className="sticky top-0 z-30 bg-[#fcfbf9] border-b border-[rgb(28_24_21/0.09)]">
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
           <Link href="/" className="flex items-center">
             <StokitaLogo size="md" />
@@ -307,7 +307,7 @@ export function StoreClient({
               type="button"
               onClick={() => setActiveView("catalog")}
               className={`hidden sm:inline-flex px-4 min-h-[44px] rounded-full text-xs font-bold items-center cursor-pointer ${
-                activeView === "catalog" ? "bg-[#241e1a] text-[#fcfbf8]" : "pos-btn-outline"
+                activeView === "catalog" ? "bg-[#162e22] text-[#fcfbf9]" : "pos-btn-outline"
               }`}
             >
               Katalog
@@ -319,7 +319,7 @@ export function StoreClient({
                 syncHistory();
               }}
               className={`inline-flex items-center gap-1.5 px-4 min-h-[44px] rounded-full text-xs font-bold cursor-pointer ${
-                activeView === "history" ? "bg-[#241e1a] text-[#fcfbf8]" : "pos-btn-outline"
+                activeView === "history" ? "bg-[#162e22] text-[#fcfbf9]" : "pos-btn-outline"
               }`}
             >
               <ReceiptText className="w-3.5 h-3.5" />
@@ -330,7 +330,7 @@ export function StoreClient({
               type="button"
               onClick={() => setActiveView("maps")}
               className={`inline-flex items-center gap-1.5 px-4 min-h-[44px] rounded-full text-xs font-bold cursor-pointer ${
-                activeView === "maps" ? "bg-[#241e1a] text-[#fcfbf8]" : "pos-btn-outline"
+                activeView === "maps" ? "bg-[#162e22] text-[#fcfbf9]" : "pos-btn-outline"
               }`}
             >
               <MapPin className="w-3.5 h-3.5" />
@@ -360,8 +360,8 @@ export function StoreClient({
           <section className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h1 className="text-2xl font-extrabold text-[#1c1815]">Lokasi Pengambilan Toko</h1>
-                <p className="text-xs sm:text-sm text-[#6b625a] mt-0.5">{STORE_ADDRESS}</p>
+                <h1 className="text-2xl font-extrabold text-[#11221a]">Lokasi Pengambilan Toko</h1>
+                <p className="text-xs sm:text-sm text-[#55665e] mt-0.5">{STORE_ADDRESS}</p>
               </div>
               <a
                 href={GOOGLE_MAPS_URL}
@@ -375,7 +375,7 @@ export function StoreClient({
               </a>
             </div>
             <div className="pos-card overflow-hidden">
-              <div className="w-full h-[380px] sm:h-[420px] bg-[#f6e7dc]">
+              <div className="w-full h-[380px] sm:h-[420px] bg-[#e6f2ec]">
                 <iframe
                   title="Peta Lokasi Toko Stokita"
                   src={OSM_EMBED_URL}
@@ -383,13 +383,13 @@ export function StoreClient({
                   loading="lazy"
                 />
               </div>
-              <div className="p-4 grid sm:grid-cols-2 gap-3 text-xs border-t border-[#e4dccf]">
-                <p className="text-[#6b625a]">
-                  <strong className="text-[#1c1815] block">Jam Pengambilan</strong>
+              <div className="p-4 grid sm:grid-cols-2 gap-3 text-xs border-t border-[#dce3de]">
+                <p className="text-[#55665e]">
+                  <strong className="text-[#11221a] block">Jam Pengambilan</strong>
                   Flash Sale harian pukul 16:00 – 21:00 WIB
                 </p>
-                <p className="text-[#6b625a]">
-                  <strong className="text-[#1c1815] block">Cara Pengambilan</strong>
+                <p className="text-[#55665e]">
+                  <strong className="text-[#11221a] block">Cara Pengambilan</strong>
                   Tunjukkan claimCode (STK-...) di kasir utama.
                 </p>
               </div>
@@ -398,7 +398,7 @@ export function StoreClient({
         ) : activeView === "history" ? (
           <section className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h1 className="text-2xl font-extrabold text-[#1c1815]">Riwayat Pembelian</h1>
+              <h1 className="text-2xl font-extrabold text-[#11221a]">Riwayat Pembelian</h1>
               <button
                 type="button"
                 onClick={() => syncHistory()}
@@ -429,15 +429,15 @@ export function StoreClient({
             )}
 
             {receipt && (
-              <div className="pos-card border-2 border-[#b85d34] p-5 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e4dccf] pb-3">
+              <div className="pos-card border-2 border-[#066839] p-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#dce3de] pb-3">
                   <div>
-                    <p className="text-xs font-bold text-[#b85d34]">Detail Struk Digital</p>
-                    <p className="text-base font-extrabold text-[#1c1815]">{receipt.buyerName}</p>
+                    <p className="text-xs font-bold text-[#066839]">Detail Struk Digital</p>
+                    <p className="text-base font-extrabold text-[#11221a]">{receipt.buyerName}</p>
                   </div>
                   <div className="text-left sm:text-right">
-                    <p className="text-[11px] text-[#6b625a] font-semibold">claimCode Kasir</p>
-                    <p className="text-2xl sm:text-3xl font-extrabold font-mono text-[#b85d34]">{receipt.claimCode}</p>
+                    <p className="text-[11px] text-[#55665e] font-semibold">claimCode Kasir</p>
+                    <p className="text-2xl sm:text-3xl font-extrabold font-mono text-[#066839]">{receipt.claimCode}</p>
                   </div>
                 </div>
                 <div className="space-y-1.5 text-sm">
@@ -448,12 +448,12 @@ export function StoreClient({
                     </div>
                   ))}
                 </div>
-                <div className="pt-3 border-t border-[#e4dccf] flex flex-wrap justify-between gap-2 text-sm">
-                  <span className="font-bold text-[#b85d34]">Hemat: {formatRupiah(receipt.totalSaved)}</span>
-                  <span className="font-extrabold text-[#1c1815]">Total: {formatRupiah(receipt.total)}</span>
+                <div className="pt-3 border-t border-[#dce3de] flex flex-wrap justify-between gap-2 text-sm">
+                  <span className="font-bold text-[#066839]">Hemat: {formatRupiah(receipt.totalSaved)}</span>
+                  <span className="font-extrabold text-[#11221a]">Total: {formatRupiah(receipt.total)}</span>
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-xs text-[#6b625a]">
+                  <p className="text-xs text-[#55665e]">
                     Batas ambil: {formatWibDateTime(new Date(receipt.pickupDeadline))}
                   </p>
                   <button
@@ -461,7 +461,7 @@ export function StoreClient({
                     onClick={() => setActiveView("maps")}
                     className="pos-btn-outline px-3.5 text-xs inline-flex items-center gap-1.5 cursor-pointer"
                   >
-                    <MapPin className="w-3.5 h-3.5 text-[#b85d34]" />
+                    <MapPin className="w-3.5 h-3.5 text-[#066839]" />
                     Lokasi Ambil
                   </button>
                 </div>
@@ -470,7 +470,7 @@ export function StoreClient({
 
             <div className="space-y-2.5">
               {history.length === 0 ? (
-                <div className="pos-card p-8 text-center text-sm text-[#6b625a]">
+                <div className="pos-card p-8 text-center text-sm text-[#55665e]">
                   Belum ada riwayat pembelian di perangkat ini.
                 </div>
               ) : (
@@ -479,19 +479,19 @@ export function StoreClient({
                     key={order.claimCode}
                     type="button"
                     onClick={() => setReceipt(order)}
-                    className="w-full text-left pos-card p-4 flex items-center justify-between gap-3 hover:border-[#b85d34] cursor-pointer"
+                    className="w-full text-left pos-card p-4 flex items-center justify-between gap-3 hover:border-[#066839] cursor-pointer"
                   >
                     <div className="min-w-0">
-                      <p className="font-mono text-sm font-extrabold text-[#b85d34]">{order.claimCode}</p>
-                      <p className="text-xs text-[#6b625a] truncate">
+                      <p className="font-mono text-sm font-extrabold text-[#066839]">{order.claimCode}</p>
+                      <p className="text-xs text-[#55665e] truncate">
                         {order.buyerName} · {order.items.length} item · {formatRupiah(order.total)}
                       </p>
                     </div>
                     <span
                       className={`px-2.5 py-1 rounded text-xs font-bold shrink-0 ${
                         order.status === "PICKED_UP"
-                          ? "bg-[#f6e7dc] text-[#b85d34]"
-                          : "bg-[#f8ecd6] text-[#1c1815]"
+                          ? "bg-[#e6f2ec] text-[#066839]"
+                          : "bg-[#f8ecd6] text-[#11221a]"
                       }`}
                     >
                       {order.status === "PICKED_UP" ? "Selesai" : "Siap Diambil"}
@@ -525,7 +525,7 @@ export function StoreClient({
             )}
           </div>
           {countdownTarget && (
-            <div className="bg-[#120f0d] border border-white/15 rounded-lg px-4 py-2.5 text-center self-start sm:self-auto">
+            <div className="bg-[#0a1a13] border border-white/15 rounded-lg px-4 py-2.5 text-center self-start sm:self-auto">
               <p className="text-[10px] text-white/80 uppercase tracking-wider font-semibold">
                 {session?.state === "UPCOMING" ? "Buka dalam" : "Tutup dalam"}
               </p>
@@ -537,18 +537,18 @@ export function StoreClient({
         </section>
 
         {receipt && (
-          <section className="pos-card border-2 border-[#b85d34] p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e4dccf] pb-3">
+          <section className="pos-card border-2 border-[#066839] p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#dce3de] pb-3">
               <div className="flex items-center gap-2.5">
-                <CheckCircle2 className="w-6 h-6 text-[#b85d34]" />
+                <CheckCircle2 className="w-6 h-6 text-[#066839]" />
                 <div>
-                  <p className="text-xs font-bold text-[#b85d34]">Struk Belanja Digital</p>
-                  <p className="text-base font-extrabold text-[#1c1815]">{receipt.buyerName}</p>
+                  <p className="text-xs font-bold text-[#066839]">Struk Belanja Digital</p>
+                  <p className="text-base font-extrabold text-[#11221a]">{receipt.buyerName}</p>
                 </div>
               </div>
               <div className="text-left sm:text-right">
-                <p className="text-[11px] text-[#6b625a] font-semibold">claimCode Kasir</p>
-                <p className="text-3xl font-extrabold font-mono tracking-widest text-[#b85d34]">
+                <p className="text-[11px] text-[#55665e] font-semibold">claimCode Kasir</p>
+                <p className="text-3xl font-extrabold font-mono tracking-widest text-[#066839]">
                   {receipt.claimCode}
                 </p>
               </div>
@@ -561,11 +561,11 @@ export function StoreClient({
                 </div>
               ))}
             </div>
-            <div className="pt-3 border-t border-[#e4dccf] flex flex-wrap justify-between gap-2 text-sm">
-              <span className="font-bold text-[#b85d34]">Hemat: {formatRupiah(receipt.totalSaved)}</span>
-              <span className="font-extrabold text-[#1c1815]">Total Bayar: {formatRupiah(receipt.total)}</span>
+            <div className="pt-3 border-t border-[#dce3de] flex flex-wrap justify-between gap-2 text-sm">
+              <span className="font-bold text-[#066839]">Hemat: {formatRupiah(receipt.totalSaved)}</span>
+              <span className="font-extrabold text-[#11221a]">Total Bayar: {formatRupiah(receipt.total)}</span>
             </div>
-            <p className="text-xs text-[#6b625a]">
+            <p className="text-xs text-[#55665e]">
               Batas pengambilan: {formatWibDateTime(new Date(receipt.pickupDeadline))}.
             </p>
           </section>
@@ -574,7 +574,7 @@ export function StoreClient({
         <section className="space-y-3">
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="flex-1 relative">
-              <Search className="w-4 h-4 text-[#6b625a] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#55665e] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="search"
                 value={query}
@@ -610,13 +610,13 @@ export function StoreClient({
                   onClick={() => setCategory(option.value)}
                   className={`shrink-0 min-h-[44px] px-4 py-2 rounded-full border inline-flex items-center gap-2 text-xs font-semibold transition-colors cursor-pointer ${
                     active
-                      ? "bg-[#241e1a] border-[#241e1a] text-[#fcfbf8]"
-                      : "bg-[#fcfbf8] border-[rgb(28_24_21/0.09)] text-[#1c1815] hover:border-[#b85d34]"
+                      ? "bg-[#162e22] border-[#162e22] text-[#fcfbf9]"
+                      : "bg-[#fcfbf9] border-[rgb(28_24_21/0.09)] text-[#11221a] hover:border-[#066839]"
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" aria-hidden="true" />
                   <span className="whitespace-nowrap">{option.label}</span>
-                  <span className={`tabular-nums ${active ? "text-[#dfb15b]" : "text-[#6b625a]"}`}>
+                  <span className={`tabular-nums ${active ? "text-[#dfb15b]" : "text-[#55665e]"}`}>
                     {count}
                   </span>
                 </button>
@@ -627,10 +627,10 @@ export function StoreClient({
 
         {filteredItems.length === 0 ? (
           <section className="pos-card p-10 text-center space-y-3">
-            <h2 className="text-lg font-extrabold text-[#1c1815]">
+            <h2 className="text-lg font-extrabold text-[#11221a]">
               Belum ada produk promo yang tersedia
             </h2>
-            <p className="text-sm text-[#6b625a]">
+            <p className="text-sm text-[#55665e]">
               Produk akan tampil setelah draf diskon disetujui pemilik toko untuk sesi 16:00 WIB.
             </p>
             <button
@@ -652,7 +652,7 @@ export function StoreClient({
 
               return (
                 <article key={item.id} className="pos-card overflow-hidden flex flex-col">
-                  <div className="relative h-36 bg-[#f6e7dc]">
+                  <div className="relative h-36 bg-[#e6f2ec]">
                     <img
                       src={CATEGORY_IMAGE[item.category]}
                       alt={item.productName}
@@ -663,7 +663,7 @@ export function StoreClient({
                         className={`absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded text-xs font-extrabold ${
                           item.discountPct >= 40
                             ? "bg-[#b3261e] text-white"
-                            : "bg-[#dfb15b] text-[#1c1815]"
+                            : "bg-[#dfb15b] text-[#11221a]"
                         }`}
                       >
                         -{item.discountPct}%
@@ -674,8 +674,8 @@ export function StoreClient({
                         item.daysToExpiry <= 1
                           ? "bg-[#fce8e6] text-[#b3261e]"
                           : item.daysToExpiry <= 3
-                            ? "bg-[#f8ecd6] text-[#1c1815]"
-                            : "bg-white text-[#b85d34]"
+                            ? "bg-[#f8ecd6] text-[#11221a]"
+                            : "bg-white text-[#066839]"
                       }`}
                     >
                       H-{item.daysToExpiry} · {status}
@@ -684,22 +684,22 @@ export function StoreClient({
 
                   <div className="p-4 flex-1 flex flex-col justify-between gap-3">
                     <div>
-                      <p className="text-[11px] font-semibold text-[#6b625a]">
+                      <p className="text-[11px] font-semibold text-[#55665e]">
                         {CATEGORY_LABELS[item.category]}
                       </p>
-                      <h3 className="font-bold text-[#1c1815] text-sm mt-0.5 leading-snug">
+                      <h3 className="font-bold text-[#11221a] text-sm mt-0.5 leading-snug">
                         {item.productName}
                       </h3>
-                      <p className="text-xs text-[#6b625a] mt-1.5">
+                      <p className="text-xs text-[#55665e] mt-1.5">
                         Kedaluwarsa: {item.daysToExpiry === 0 ? "Hari ini" : `${item.daysToExpiry} hari lagi`}
                       </p>
-                      <p className="text-xs text-[#6b625a]">
-                        Sisa stok: <strong className="text-[#1c1815]">{item.stockLeft} {item.unit}</strong>
+                      <p className="text-xs text-[#55665e]">
+                        Sisa stok: <strong className="text-[#11221a]">{item.stockLeft} {item.unit}</strong>
                       </p>
-                      <div className="mt-2 h-1.5 w-full rounded-full bg-[#e8e0d3] overflow-hidden">
+                      <div className="mt-2 h-1.5 w-full rounded-full bg-[#e2e8e4] overflow-hidden">
                         <div
                           className={`h-full rounded-full ${
-                            item.stockLeft <= 3 ? "bg-[#b3261e]" : item.stockLeft <= 8 ? "bg-[#dfb15b]" : "bg-[#241e1a]"
+                            item.stockLeft <= 3 ? "bg-[#b3261e]" : item.stockLeft <= 8 ? "bg-[#dfb15b]" : "bg-[#162e22]"
                           }`}
                           style={{
                             width: `${Math.min(100, Math.round((item.stockLeft / Math.max(1, item.initialQty)) * 100))}%`,
@@ -708,24 +708,24 @@ export function StoreClient({
                       </div>
                     </div>
 
-                    <div className="pt-3 border-t border-[#ece5d9] space-y-2.5">
+                    <div className="pt-3 border-t border-[#e8ede9] space-y-2.5">
                       <div>
-                        <p className="text-xl font-extrabold text-[#b85d34] tabular-nums leading-none">
+                        <p className="text-xl font-extrabold text-[#066839] tabular-nums leading-none">
                           {formatRupiah(item.finalPrice)}
                         </p>
                         {item.discountPct > 0 && (
-                          <p className="text-xs text-[#6b625a] line-through tabular-nums mt-1">
+                          <p className="text-xs text-[#55665e] line-through tabular-nums mt-1">
                             {formatRupiah(item.originalPrice)}
                           </p>
                         )}
                       </div>
 
                       {inCart > 0 ? (
-                        <div className="flex items-center justify-between border border-[#b85d34] rounded-lg p-1">
+                        <div className="flex items-center justify-between border border-[#066839] rounded-lg p-1">
                           <button
                             type="button"
                             onClick={() => setCartQty(item, inCart - 1)}
-                            className="min-w-[36px] min-h-[36px] rounded bg-[#f6e7dc] text-[#b85d34] flex items-center justify-center cursor-pointer"
+                            className="min-w-[36px] min-h-[36px] rounded bg-[#e6f2ec] text-[#066839] flex items-center justify-center cursor-pointer"
                             aria-label="Kurangi"
                           >
                             <Minus className="w-4 h-4" />
@@ -734,7 +734,7 @@ export function StoreClient({
                           <button
                             type="button"
                             onClick={() => setCartQty(item, inCart + 1)}
-                            className="min-w-[36px] min-h-[36px] rounded bg-[#241e1a] text-white flex items-center justify-center cursor-pointer"
+                            className="min-w-[36px] min-h-[36px] rounded bg-[#162e22] text-white flex items-center justify-center cursor-pointer"
                             aria-label="Tambah"
                           >
                             <Plus className="w-4 h-4" />
@@ -762,25 +762,25 @@ export function StoreClient({
         </div>
 
         <aside className="hidden lg:block w-[340px] shrink-0 sticky top-20 pos-card p-5 space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-[#e4dccf]">
-            <h2 className="text-base font-extrabold text-[#1c1815]">Keranjang Belanja</h2>
-            <span className="px-2.5 py-0.5 rounded-full bg-[#f6e7dc] text-[#b85d34] text-xs font-bold">
+          <div className="flex items-center justify-between pb-3 border-b border-[#dce3de]">
+            <h2 className="text-base font-extrabold text-[#11221a]">Keranjang Belanja</h2>
+            <span className="px-2.5 py-0.5 rounded-full bg-[#e6f2ec] text-[#066839] text-xs font-bold">
               {totalCount} item
             </span>
           </div>
 
           {cartLines.length === 0 ? (
-            <p className="text-xs text-[#6b625a] text-center py-8 bg-[#f4efe6] rounded-lg border border-dashed border-[#e4dccf]">
+            <p className="text-xs text-[#55665e] text-center py-8 bg-[#f5f3ee] rounded-lg border border-dashed border-[#dce3de]">
               Keranjang masih kosong. Pilih produk promo di samping.
             </p>
           ) : (
             <form onSubmit={handleCheckout} className="space-y-3">
               <div className="max-h-64 overflow-y-auto space-y-2.5 pr-1">
                 {cartLines.map(({ product, qty }) => (
-                  <div key={product.id} className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#ece5d9]">
+                  <div key={product.id} className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#e8ede9]">
                     <div className="min-w-0">
-                      <p className="text-xs font-bold text-[#1c1815] truncate">{product.productName}</p>
-                      <p className="text-[11px] text-[#b85d34] font-semibold">
+                      <p className="text-xs font-bold text-[#11221a] truncate">{product.productName}</p>
+                      <p className="text-[11px] text-[#066839] font-semibold">
                         {formatRupiah(product.finalPrice)} x {qty}
                       </p>
                     </div>
@@ -788,7 +788,7 @@ export function StoreClient({
                       <button
                         type="button"
                         onClick={() => setCartQty(product, qty - 1)}
-                        className="w-7 h-7 rounded border border-[#e4dccf] flex items-center justify-center cursor-pointer"
+                        className="w-7 h-7 rounded border border-[#dce3de] flex items-center justify-center cursor-pointer"
                       >
                         <Minus className="w-3 h-3" />
                       </button>
@@ -796,7 +796,7 @@ export function StoreClient({
                       <button
                         type="button"
                         onClick={() => setCartQty(product, qty + 1)}
-                        className="w-7 h-7 rounded bg-[#241e1a] text-white flex items-center justify-center cursor-pointer"
+                        className="w-7 h-7 rounded bg-[#162e22] text-white flex items-center justify-center cursor-pointer"
                       >
                         <Plus className="w-3 h-3" />
                       </button>
@@ -804,16 +804,16 @@ export function StoreClient({
                   </div>
                 ))}
               </div>
-              <div className="flex justify-between text-xs font-bold text-[#b85d34]">
+              <div className="flex justify-between text-xs font-bold text-[#066839]">
                 <span>Total Hemat</span>
                 <span>{formatRupiah(totalSaved)}</span>
               </div>
-              <div className="flex justify-between text-sm font-extrabold text-[#1c1815]">
+              <div className="flex justify-between text-sm font-extrabold text-[#11221a]">
                 <span>Bayar di Kasir</span>
                 <span>{formatRupiah(totalPay)}</span>
               </div>
               <div>
-                <label htmlFor="buyerNameSide" className="block text-xs font-bold text-[#6b625a] mb-1">
+                <label htmlFor="buyerNameSide" className="block text-xs font-bold text-[#55665e] mb-1">
                   Nama Pembeli
                 </label>
                 <input
@@ -848,16 +848,16 @@ export function StoreClient({
           <button
             type="button"
             aria-label="Tutup keranjang"
-            className="fixed inset-0 bg-[#1c1815]/40"
+            className="fixed inset-0 bg-[#11221a]/40"
             onClick={() => setCartOpen(false)}
           />
-          <div className="relative z-10 w-full max-w-md bg-white h-full p-5 flex flex-col border-l border-[#e4dccf]">
-            <div className="flex items-center justify-between pb-3 border-b border-[#e4dccf]">
-              <h2 className="text-lg font-extrabold text-[#1c1815]">Keranjang ({totalCount})</h2>
+          <div className="relative z-10 w-full max-w-md bg-white h-full p-5 flex flex-col border-l border-[#dce3de]">
+            <div className="flex items-center justify-between pb-3 border-b border-[#dce3de]">
+              <h2 className="text-lg font-extrabold text-[#11221a]">Keranjang ({totalCount})</h2>
               <button
                 type="button"
                 onClick={() => setCartOpen(false)}
-                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg hover:bg-[#f4efe6]"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg hover:bg-[#f5f3ee]"
                 aria-label="Tutup"
               >
                 <X className="w-5 h-5" />
@@ -866,13 +866,13 @@ export function StoreClient({
 
             <div className="flex-1 overflow-y-auto py-4 space-y-3">
               {cartLines.length === 0 ? (
-                <p className="text-sm text-[#6b625a] text-center py-8">Keranjang masih kosong.</p>
+                <p className="text-sm text-[#55665e] text-center py-8">Keranjang masih kosong.</p>
               ) : (
                 cartLines.map(({ product, qty }) => (
                   <div key={product.id} className="pos-card p-3 flex items-center justify-between gap-3">
                     <div>
-                      <p className="text-sm font-bold text-[#1c1815]">{product.productName}</p>
-                      <p className="text-xs text-[#b85d34] font-semibold">
+                      <p className="text-sm font-bold text-[#11221a]">{product.productName}</p>
+                      <p className="text-xs text-[#066839] font-semibold">
                         {formatRupiah(product.finalPrice)} x {qty}
                       </p>
                     </div>
@@ -880,7 +880,7 @@ export function StoreClient({
                       <button
                         type="button"
                         onClick={() => setCartQty(product, qty - 1)}
-                        className="w-9 h-9 rounded-lg border border-[#e4dccf] flex items-center justify-center cursor-pointer"
+                        className="w-9 h-9 rounded-lg border border-[#dce3de] flex items-center justify-center cursor-pointer"
                       >
                         <Minus className="w-3.5 h-3.5" />
                       </button>
@@ -888,7 +888,7 @@ export function StoreClient({
                       <button
                         type="button"
                         onClick={() => setCartQty(product, qty + 1)}
-                        className="w-9 h-9 rounded-lg bg-[#241e1a] text-white flex items-center justify-center cursor-pointer"
+                        className="w-9 h-9 rounded-lg bg-[#162e22] text-white flex items-center justify-center cursor-pointer"
                       >
                         <Plus className="w-3.5 h-3.5" />
                       </button>
@@ -899,17 +899,17 @@ export function StoreClient({
             </div>
 
             {cartLines.length > 0 && (
-              <form onSubmit={handleCheckout} className="pt-4 border-t border-[#e4dccf] space-y-3">
-                <div className="flex justify-between text-xs font-bold text-[#b85d34]">
+              <form onSubmit={handleCheckout} className="pt-4 border-t border-[#dce3de] space-y-3">
+                <div className="flex justify-between text-xs font-bold text-[#066839]">
                   <span>Total Hemat</span>
                   <span>{formatRupiah(totalSaved)}</span>
                 </div>
-                <div className="flex justify-between text-base font-extrabold text-[#1c1815]">
+                <div className="flex justify-between text-base font-extrabold text-[#11221a]">
                   <span>Bayar di Kasir</span>
                   <span>{formatRupiah(totalPay)}</span>
                 </div>
                 <div>
-                  <label htmlFor="buyerName" className="block text-xs font-bold text-[#6b625a] mb-1">
+                  <label htmlFor="buyerName" className="block text-xs font-bold text-[#55665e] mb-1">
                     Nama Pembeli
                   </label>
                   <input

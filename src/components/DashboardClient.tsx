@@ -62,8 +62,8 @@ export function DashboardClient({ data }: { data: DashboardData }) {
     <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
       <div className="xl:col-span-8 space-y-5 min-w-0">
         <div>
-          <h1 className="text-2xl font-extrabold text-[#1c1815]">Ringkasan Stok &amp; Diskon</h1>
-          <p className="text-sm text-[#6b625a] mt-0.5">{data.sessionText}</p>
+          <h1 className="text-2xl font-extrabold text-[#11221a]">Ringkasan Stok &amp; Diskon</h1>
+          <p className="text-sm text-[#55665e] mt-0.5">{data.sessionText}</p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -76,26 +76,26 @@ export function DashboardClient({ data }: { data: DashboardData }) {
           </div>
 
           <div className="pos-card p-5">
-            <p className="text-xs font-semibold text-[#6b625a]">Berakhir 3 Hari Lagi</p>
-            <p className="text-3xl font-extrabold text-[#1c1815] mt-1 tabular-nums">
+            <p className="text-xs font-semibold text-[#55665e]">Berakhir 3 Hari Lagi</p>
+            <p className="text-3xl font-extrabold text-[#11221a] mt-1 tabular-nums">
               {data.expiringSoonCount}
             </p>
             <p className="text-xs text-[#b3261e] font-semibold mt-2">Prioritas jual cepat</p>
           </div>
 
           <div className="pos-card p-5">
-            <p className="text-xs font-semibold text-[#6b625a]">Stok Menipis</p>
-            <p className="text-3xl font-extrabold text-[#1c1815] mt-1 tabular-nums">
+            <p className="text-xs font-semibold text-[#55665e]">Stok Menipis</p>
+            <p className="text-3xl font-extrabold text-[#11221a] mt-1 tabular-nums">
               {data.lowStockCount}
             </p>
-            <p className="text-xs text-[#6b625a] mt-2">Batch &le; 14 unit</p>
+            <p className="text-xs text-[#55665e] mt-2">Batch &le; 14 unit</p>
           </div>
         </div>
 
         <section className="pos-card overflow-hidden">
-          <div className="p-4 border-b border-[#e4dccf] flex flex-col sm:flex-row gap-3">
+          <div className="p-4 border-b border-[#dce3de] flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
-              <Search className="w-4 h-4 text-[#6b625a] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#55665e] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="search"
                 value={query}
@@ -120,13 +120,13 @@ export function DashboardClient({ data }: { data: DashboardData }) {
           </div>
 
           {filteredRows.length === 0 ? (
-            <div className="p-8 text-center text-sm text-[#6b625a]">
+            <div className="p-8 text-center text-sm text-[#55665e]">
               Tidak ada produk yang cocok dengan pencarian atau filter.
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left">
-                <thead className="bg-[#f8f4ec] text-[#6b625a] text-xs font-bold border-b border-[#e4dccf]">
+                <thead className="bg-[#f0f3f0] text-[#55665e] text-xs font-bold border-b border-[#dce3de]">
                   <tr>
                     <th className="px-4 py-3">Produk</th>
                     <th className="px-4 py-3">Status</th>
@@ -136,14 +136,14 @@ export function DashboardClient({ data }: { data: DashboardData }) {
                     <th className="px-4 py-3 text-right">Stok</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#ece5d9]">
+                <tbody className="divide-y divide-[#e8ede9]">
                   {filteredRows.map((row) => {
                     const urgent = row.daysLeft <= 3;
                     return (
-                      <tr key={row.id} className="hover:bg-[#f8f4ec]">
+                      <tr key={row.id} className="hover:bg-[#f0f3f0]">
                         <td className="px-4 py-3">
-                          <p className="font-bold text-[#1c1815]">{row.productName}</p>
-                          <p className="text-xs text-[#6b625a]">
+                          <p className="font-bold text-[#11221a]">{row.productName}</p>
+                          <p className="text-xs text-[#55665e]">
                             {row.batchCode} · {row.category}
                           </p>
                         </td>
@@ -153,10 +153,10 @@ export function DashboardClient({ data }: { data: DashboardData }) {
                               row.daysLeft === 0
                                 ? "bg-[#fce8e6] text-[#b3261e]"
                                 : urgent
-                                  ? "bg-[#f8ecd6] text-[#1c1815]"
+                                  ? "bg-[#f8ecd6] text-[#11221a]"
                                   : row.discountPct > 0
-                                    ? "bg-[#f6e7dc] text-[#b85d34]"
-                                    : "bg-[#f4efe6] text-[#6b625a]"
+                                    ? "bg-[#e6f2ec] text-[#066839]"
+                                    : "bg-[#f5f3ee] text-[#55665e]"
                             }`}
                           >
                             {row.statusLabel}
@@ -165,14 +165,14 @@ export function DashboardClient({ data }: { data: DashboardData }) {
                         <td className="px-4 py-3 text-right tabular-nums font-semibold">
                           {row.daysLeft} hari
                         </td>
-                        <td className="px-4 py-3 text-right tabular-nums text-[#6b625a]">
+                        <td className="px-4 py-3 text-right tabular-nums text-[#55665e]">
                           {row.discountPct > 0 ? (
                             <span className="line-through">{formatRupiah(row.basePrice)}</span>
                           ) : (
                             formatRupiah(row.basePrice)
                           )}
                         </td>
-                        <td className="px-4 py-3 text-right tabular-nums font-extrabold text-[#b85d34]">
+                        <td className="px-4 py-3 text-right tabular-nums font-extrabold text-[#066839]">
                           {formatRupiah(row.promoPrice)}
                         </td>
                         <td className="px-4 py-3 text-right tabular-nums font-semibold">
@@ -198,19 +198,19 @@ export function DashboardClient({ data }: { data: DashboardData }) {
         </Link>
 
         <section className="pos-card p-4 space-y-3">
-          <h2 className="text-sm font-extrabold text-[#1c1815] flex items-center gap-2">
+          <h2 className="text-sm font-extrabold text-[#11221a] flex items-center gap-2">
             <Clock className="w-4 h-4 text-[#b3261e]" />
             Paling Mendesak
           </h2>
           {urgentList.length === 0 ? (
-            <p className="text-xs text-[#6b625a]">Tidak ada batch mendesak saat ini.</p>
+            <p className="text-xs text-[#55665e]">Tidak ada batch mendesak saat ini.</p>
           ) : (
-            <div className="divide-y divide-[#ece5d9]">
+            <div className="divide-y divide-[#e8ede9]">
               {urgentList.map((row) => (
                 <div key={row.id} className="py-2.5 flex items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-[#1c1815] truncate">{row.productName}</p>
-                    <p className="text-[11px] text-[#6b625a]">{row.batchCode}</p>
+                    <p className="text-xs font-bold text-[#11221a] truncate">{row.productName}</p>
+                    <p className="text-[11px] text-[#55665e]">{row.batchCode}</p>
                   </div>
                   <span className="shrink-0 text-xs font-bold text-[#b3261e] bg-[#fce8e6] px-2 py-0.5 rounded">
                     {row.daysLeft === 0 ? "Hari ini" : `${row.daysLeft} hari`}
@@ -228,18 +228,18 @@ export function DashboardClient({ data }: { data: DashboardData }) {
         </section>
 
         <section className="pos-card p-4 space-y-3">
-          <h2 className="text-sm font-extrabold text-[#1c1815] flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 text-[#b85d34]" />
+          <h2 className="text-sm font-extrabold text-[#11221a] flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 text-[#066839]" />
             Stok Menipis
           </h2>
-          <div className="divide-y divide-[#ece5d9]">
+          <div className="divide-y divide-[#e8ede9]">
             {lowStockList.map((row) => (
               <div key={row.id} className="py-2.5 flex items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="text-xs font-bold text-[#1c1815] truncate">{row.productName}</p>
-                  <p className="text-[11px] text-[#6b625a]">{row.category}</p>
+                  <p className="text-xs font-bold text-[#11221a] truncate">{row.productName}</p>
+                  <p className="text-[11px] text-[#55665e]">{row.category}</p>
                 </div>
-                <span className="shrink-0 text-xs font-bold text-[#b85d34] tabular-nums">
+                <span className="shrink-0 text-xs font-bold text-[#066839] tabular-nums">
                   {row.qty} {row.unit}
                 </span>
               </div>

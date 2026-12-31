@@ -180,8 +180,8 @@ export function AgentClient({ initial }: { initial: AgentInitialData | null }) {
     <div className="space-y-5">
       <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-2xl font-extrabold text-[#1c1815]">Aturan Diskon &amp; Pindai Harian</h1>
-          <p className="text-sm text-[#6b625a] mt-0.5">
+          <h1 className="text-2xl font-extrabold text-[#11221a]">Aturan Diskon &amp; Pindai Harian</h1>
+          <p className="text-sm text-[#55665e] mt-0.5">
             Pindai stok near-expiry harian untuk menyusun rekomendasi harga promo.
           </p>
         </div>
@@ -226,19 +226,19 @@ export function AgentClient({ initial }: { initial: AgentInitialData | null }) {
 
       <section className="pos-card p-5">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <h2 className="font-bold text-[#1c1815]">1. Log Proses Pindai Bertahap</h2>
+          <h2 className="font-bold text-[#11221a]">1. Log Proses Pindai Bertahap</h2>
           {data && (
             <div className="flex flex-wrap items-center gap-2">
               <span
                 className={`px-2.5 py-1 rounded text-xs font-bold ${
                   data.source === "gemini"
-                    ? "bg-[#f6e7dc] text-[#b85d34]"
-                    : "bg-[#f8ecd6] text-[#1c1815]"
+                    ? "bg-[#e6f2ec] text-[#066839]"
+                    : "bg-[#f8ecd6] text-[#11221a]"
                 }`}
               >
                 {data.source === "gemini" ? "Stokita AI · Gemini 3.5 Flash-Lite" : "Fallback Rule Engine"}
               </span>
-              <span className="font-mono text-xs bg-[#f4efe6] border border-[#e4dccf] px-2.5 py-1 rounded">
+              <span className="font-mono text-xs bg-[#f5f3ee] border border-[#dce3de] px-2.5 py-1 rounded">
                 {data.lockKey}
               </span>
             </div>
@@ -253,27 +253,27 @@ export function AgentClient({ initial }: { initial: AgentInitialData | null }) {
                 key={label}
                 className={`p-3.5 rounded-xl border ${
                   done
-                    ? "bg-[#f6e7dc]/70 border-[#b85d34]/30"
+                    ? "bg-[#e6f2ec]/70 border-[#066839]/30"
                     : current
                       ? "bg-[#f8ecd6] border-[#c99a45]"
-                      : "bg-[#fcfbf8] border-[#ece5d9]"
+                      : "bg-[#fcfbf9] border-[#e8ede9]"
                 }`}
               >
                 <div className="flex items-center gap-2 mb-1.5">
                   {done ? (
-                    <CheckCircle2 className="w-4 h-4 text-[#b85d34] shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-[#066839] shrink-0" />
                   ) : current ? (
-                    <Loader2 className="w-4 h-4 text-[#b85d34] animate-spin shrink-0" />
+                    <Loader2 className="w-4 h-4 text-[#066839] animate-spin shrink-0" />
                   ) : (
-                    <span className="w-5 h-5 rounded-full border border-[#e4dccf] bg-white text-[11px] font-bold text-[#6b625a] flex items-center justify-center shrink-0">
+                    <span className="w-5 h-5 rounded-full border border-[#dce3de] bg-white text-[11px] font-bold text-[#55665e] flex items-center justify-center shrink-0">
                       {index + 1}
                     </span>
                   )}
-                  <span className="text-[11px] font-bold uppercase tracking-wide text-[#b85d34]">
+                  <span className="text-[11px] font-bold uppercase tracking-wide text-[#066839]">
                     Tahap {index + 1}
                   </span>
                 </div>
-                <p className={`text-xs leading-snug ${done || current ? "text-[#1c1815] font-semibold" : "text-[#6b625a]"}`}>
+                <p className={`text-xs leading-snug ${done || current ? "text-[#11221a] font-semibold" : "text-[#55665e]"}`}>
                   {label}
                 </p>
               </div>
@@ -281,22 +281,22 @@ export function AgentClient({ initial }: { initial: AgentInitialData | null }) {
           })}
         </div>
         {data && (
-          <div className="mt-4 pt-4 border-t border-[#e4dccf] grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
-            <div className="p-3 rounded-lg bg-[#fcfbf8] border border-[#ece5d9]">
-              <p className="text-[11px] font-semibold text-[#6b625a]">Batch Dipindai</p>
-              <p className="text-lg font-extrabold text-[#1c1815] tabular-nums">{data.batchCount}</p>
+          <div className="mt-4 pt-4 border-t border-[#dce3de] grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
+            <div className="p-3 rounded-lg bg-[#fcfbf9] border border-[#e8ede9]">
+              <p className="text-[11px] font-semibold text-[#55665e]">Batch Dipindai</p>
+              <p className="text-lg font-extrabold text-[#11221a] tabular-nums">{data.batchCount}</p>
             </div>
-            <div className="p-3 rounded-lg bg-[#fcfbf8] border border-[#ece5d9]">
-              <p className="text-[11px] font-semibold text-[#6b625a]">Rekomendasi</p>
-              <p className="text-lg font-extrabold text-[#1c1815] tabular-nums">{data.items.length} SKU</p>
+            <div className="p-3 rounded-lg bg-[#fcfbf9] border border-[#e8ede9]">
+              <p className="text-[11px] font-semibold text-[#55665e]">Rekomendasi</p>
+              <p className="text-lg font-extrabold text-[#11221a] tabular-nums">{data.items.length} SKU</p>
             </div>
-            <div className="p-3 rounded-lg bg-[#f6e7dc]/60 border border-[#b85d34]/20">
-              <p className="text-[11px] font-semibold text-[#b85d34]">Proyeksi Diselamatkan</p>
-              <p className="text-lg font-extrabold text-[#b85d34] tabular-nums">{formatRupiah(data.summary.writeOffAvoided)}</p>
+            <div className="p-3 rounded-lg bg-[#e6f2ec]/60 border border-[#066839]/20">
+              <p className="text-[11px] font-semibold text-[#066839]">Proyeksi Diselamatkan</p>
+              <p className="text-lg font-extrabold text-[#066839] tabular-nums">{formatRupiah(data.summary.writeOffAvoided)}</p>
             </div>
-            <div className="p-3 rounded-lg bg-[#fcfbf8] border border-[#ece5d9]">
-              <p className="text-[11px] font-semibold text-[#6b625a]">Save Rate</p>
-              <p className="text-lg font-extrabold text-[#1c1815] tabular-nums">{data.summary.saveRate}%</p>
+            <div className="p-3 rounded-lg bg-[#fcfbf9] border border-[#e8ede9]">
+              <p className="text-[11px] font-semibold text-[#55665e]">Save Rate</p>
+              <p className="text-lg font-extrabold text-[#11221a] tabular-nums">{data.summary.saveRate}%</p>
             </div>
           </div>
         )}
@@ -343,17 +343,17 @@ export function AgentClient({ initial }: { initial: AgentInitialData | null }) {
           </section>
 
           <section className="space-y-3">
-            <h2 className="font-bold text-[#1c1815]">2. Kartu Rekomendasi Interaktif</h2>
+            <h2 className="font-bold text-[#11221a]">2. Kartu Rekomendasi Interaktif</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
               {data.items.map((item) => (
                 <div
                   key={item.id}
-                  className={`pos-card p-4 ${item.selected ? "border-[#b85d34]" : "opacity-65"}`}
+                  className={`pos-card p-4 ${item.selected ? "border-[#066839]" : "opacity-65"}`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="font-bold text-[#1c1815] text-sm">{item.productName}</p>
-                      <p className="text-xs text-[#6b625a]">
+                      <p className="font-bold text-[#11221a] text-sm">{item.productName}</p>
+                      <p className="text-xs text-[#55665e]">
                         {CATEGORY_LABELS[item.category]} · {item.batchCode} · Sisa {item.daysToExpiry} hari
                       </p>
                     </div>
@@ -362,16 +362,16 @@ export function AgentClient({ initial }: { initial: AgentInitialData | null }) {
                       checked={item.selected}
                       disabled={!editable || savingId === item.id}
                       onChange={() => handleToggleSelect(item)}
-                      className="w-5 h-5 accent-[#b85d34] cursor-pointer"
+                      className="w-5 h-5 accent-[#066839] cursor-pointer"
                       aria-label={`Pilih ${item.productName}`}
                     />
                   </div>
-                  <p className="text-xs text-[#6b625a] mt-2.5 leading-relaxed">{item.reason}</p>
-                  <div className="mt-3 pt-3 border-t border-[#ece5d9] flex items-center justify-between text-xs">
-                    <span className="font-bold text-[#b85d34]">
+                  <p className="text-xs text-[#55665e] mt-2.5 leading-relaxed">{item.reason}</p>
+                  <div className="mt-3 pt-3 border-t border-[#e8ede9] flex items-center justify-between text-xs">
+                    <span className="font-bold text-[#066839]">
                       -{item.discountPct}% → {formatRupiah(item.finalPrice)}
                     </span>
-                    <span className="font-semibold text-[#1c1815]">
+                    <span className="font-semibold text-[#11221a]">
                       Hemat {formatRupiah(item.writeOffAvoided)}
                     </span>
                   </div>
@@ -381,12 +381,12 @@ export function AgentClient({ initial }: { initial: AgentInitialData | null }) {
           </section>
 
           <section className="pos-card overflow-hidden">
-            <div className="px-4 py-3.5 border-b border-[#e4dccf]">
-              <h2 className="font-bold text-[#1c1815]">3. Tabel Perbandingan Harga</h2>
+            <div className="px-4 py-3.5 border-b border-[#dce3de]">
+              <h2 className="font-bold text-[#11221a]">3. Tabel Perbandingan Harga</h2>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left">
-                <thead className="bg-[#f8f4ec] text-[#6b625a] text-xs font-bold border-b border-[#e4dccf]">
+                <thead className="bg-[#f0f3f0] text-[#55665e] text-xs font-bold border-b border-[#dce3de]">
                   <tr>
                     <th className="px-4 py-3">Nama Produk</th>
                     <th className="px-4 py-3 text-right">Stok</th>
@@ -398,22 +398,22 @@ export function AgentClient({ initial }: { initial: AgentInitialData | null }) {
                     <th className="px-4 py-3">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#ece5d9]">
+                <tbody className="divide-y divide-[#e8ede9]">
                   {data.items.map((item) => (
-                    <tr key={item.id} className="hover:bg-[#f8f4ec]">
-                      <td className="px-4 py-3 font-bold text-[#1c1815]">{item.productName}</td>
+                    <tr key={item.id} className="hover:bg-[#f0f3f0]">
+                      <td className="px-4 py-3 font-bold text-[#11221a]">{item.productName}</td>
                       <td className="px-4 py-3 text-right tabular-nums">{item.qty}</td>
                       <td className="px-4 py-3 text-right tabular-nums">{item.daysToExpiry} hari</td>
-                      <td className="px-4 py-3 text-right tabular-nums text-[#6b625a]">
+                      <td className="px-4 py-3 text-right tabular-nums text-[#55665e]">
                         {formatRupiah(item.hppUnit)}
                       </td>
-                      <td className="px-4 py-3 text-right tabular-nums text-[#6b625a] line-through">
+                      <td className="px-4 py-3 text-right tabular-nums text-[#55665e] line-through">
                         {formatRupiah(item.originalPrice)}
                       </td>
-                      <td className="px-4 py-3 text-right tabular-nums font-extrabold text-[#b85d34]">
+                      <td className="px-4 py-3 text-right tabular-nums font-extrabold text-[#066839]">
                         {formatRupiah(item.finalPrice)} (-{item.discountPct}%)
                       </td>
-                      <td className="px-4 py-3 text-right tabular-nums font-bold text-[#1c1815]">
+                      <td className="px-4 py-3 text-right tabular-nums font-bold text-[#11221a]">
                         {formatRupiah(item.writeOffAvoided)}
                       </td>
                       <td className="px-4 py-3">
@@ -422,8 +422,8 @@ export function AgentClient({ initial }: { initial: AgentInitialData | null }) {
                             item.belowHpp
                               ? "bg-[#fce8e6] text-[#b3261e]"
                               : item.selected
-                                ? "bg-[#f6e7dc] text-[#b85d34]"
-                                : "bg-[#f4efe6] text-[#6b625a]"
+                                ? "bg-[#e6f2ec] text-[#066839]"
+                                : "bg-[#f5f3ee] text-[#55665e]"
                           }`}
                         >
                           {item.belowHpp ? "Di bawah HPP" : item.selected ? "Siap Ajukan" : "Dikecualikan"}

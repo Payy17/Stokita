@@ -94,7 +94,7 @@ export function AgentChatPanel() {
             type="button"
             onClick={() => setOpen(true)}
             aria-label="Buka chat Stokita AI"
-            className="fixed bottom-5 right-5 z-40 h-12 px-4 rounded-full bg-[#241e1a] hover:bg-[#120f0d] text-white shadow-[0_12px_28px_-8px_rgba(8,81,77,0.45)] inline-flex items-center gap-2 text-sm font-semibold cursor-pointer transition-colors"
+            className="fixed bottom-5 right-5 z-40 h-12 px-4 rounded-full bg-[#162e22] hover:bg-[#0a1a13] text-white shadow-[0_12px_28px_-8px_rgba(8,81,77,0.45)] inline-flex items-center gap-2 text-sm font-semibold cursor-pointer transition-colors"
           >
             <MessageSquare className="w-4 h-4 text-[#dfb15b]" />
             <span>Tanya AI</span>
@@ -112,7 +112,7 @@ export function AgentChatPanel() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.18 }}
               aria-label="Tutup panel chat"
-              className="fixed inset-0 bg-[#1c1815]/25 backdrop-blur-[2px]"
+              className="fixed inset-0 bg-[#11221a]/25 backdrop-blur-[2px]"
               onClick={() => setOpen(false)}
             />
 
@@ -123,21 +123,21 @@ export function AgentChatPanel() {
               transition={{ type: "spring", stiffness: 360, damping: 34 }}
               className="relative z-10 w-full max-w-[400px] bg-white h-full sm:rounded-l-2xl shadow-[-16px_0_48px_-16px_rgba(23,32,31,0.22)] flex flex-col overflow-hidden"
             >
-              <header className="px-5 py-4 border-b border-[#ece5d9] flex items-center justify-between gap-3">
+              <header className="px-5 py-4 border-b border-[#e8ede9] flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
-                  <span className="w-9 h-9 rounded-xl bg-[#f6e7dc] text-[#b85d34] flex items-center justify-center shrink-0">
+                  <span className="w-9 h-9 rounded-xl bg-[#e6f2ec] text-[#066839] flex items-center justify-center shrink-0">
                     <MessageSquare className="w-4 h-4" />
                   </span>
                   <div className="min-w-0">
-                    <h2 className="text-sm font-extrabold text-[#1c1815] leading-tight">Stokita AI</h2>
-                    <p className="text-[11px] text-[#6b625a] truncate">Asisten revisi · Gemini 3.5 Flash-Lite</p>
+                    <h2 className="text-sm font-extrabold text-[#11221a] leading-tight">Stokita AI</h2>
+                    <p className="text-[11px] text-[#55665e] truncate">Asisten revisi · Gemini 3.5 Flash-Lite</p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
                   aria-label="Tutup"
-                  className="w-8 h-8 rounded-full hover:bg-[#f4efe6] text-[#6b625a] flex items-center justify-center cursor-pointer transition-colors"
+                  className="w-8 h-8 rounded-full hover:bg-[#f5f3ee] text-[#55665e] flex items-center justify-center cursor-pointer transition-colors"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -155,12 +155,12 @@ export function AgentChatPanel() {
                     <div
                       className={`max-w-[86%] text-[13px] leading-relaxed whitespace-pre-wrap ${
                         msg.role === "user"
-                          ? "bg-[#241e1a] text-white px-4 py-2.5 rounded-2xl rounded-br-sm"
-                          : "bg-[#f7f2ea] text-[#1c1815] px-4 py-2.5 rounded-2xl rounded-bl-sm"
+                          ? "bg-[#162e22] text-white px-4 py-2.5 rounded-2xl rounded-br-sm"
+                          : "bg-[#eef2ef] text-[#11221a] px-4 py-2.5 rounded-2xl rounded-bl-sm"
                       }`}
                     >
                       {msg.appliedCount ? (
-                        <p className="text-[11px] font-bold text-[#b85d34] mb-1.5 inline-flex items-center gap-1">
+                        <p className="text-[11px] font-bold text-[#066839] mb-1.5 inline-flex items-center gap-1">
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           {msg.appliedCount} perubahan diterapkan ke DB
                         </p>
@@ -172,7 +172,7 @@ export function AgentChatPanel() {
 
                 {messages.length === 1 && !sending && (
                   <div className="pt-2 space-y-1.5">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#6b625a] px-1">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#55665e] px-1">
                       Mulai cepat
                     </p>
                     {QUICK_PROMPTS.map((prompt) => (
@@ -180,7 +180,7 @@ export function AgentChatPanel() {
                         key={prompt}
                         type="button"
                         onClick={() => sendMessage(prompt)}
-                        className="w-full text-left px-3.5 py-2.5 rounded-xl bg-white border border-[#e6ddd0] hover:border-[#b85d34] hover:bg-[#f6faf9] text-xs font-medium text-[#1c1815] cursor-pointer transition-colors"
+                        className="w-full text-left px-3.5 py-2.5 rounded-xl bg-white border border-[#dde4df] hover:border-[#066839] hover:bg-[#f6faf9] text-xs font-medium text-[#11221a] cursor-pointer transition-colors"
                       >
                         {prompt}
                       </button>
@@ -190,8 +190,8 @@ export function AgentChatPanel() {
 
                 {sending && (
                   <div className="flex justify-start">
-                    <div className="px-4 py-2.5 rounded-2xl rounded-bl-sm bg-[#f7f2ea] text-xs text-[#6b625a] inline-flex items-center gap-2">
-                      <Loader2 className="w-3.5 h-3.5 animate-spin text-[#b85d34]" />
+                    <div className="px-4 py-2.5 rounded-2xl rounded-bl-sm bg-[#eef2ef] text-xs text-[#55665e] inline-flex items-center gap-2">
+                      <Loader2 className="w-3.5 h-3.5 animate-spin text-[#066839]" />
                       Menganalisis draf...
                     </div>
                   </div>
@@ -206,26 +206,26 @@ export function AgentChatPanel() {
                 </p>
               )}
 
-              <footer className="p-4 border-t border-[#ece5d9] bg-white">
+              <footer className="p-4 border-t border-[#e8ede9] bg-white">
                 <form
                   onSubmit={(event) => {
                     event.preventDefault();
                     sendMessage(input);
                   }}
-                  className="flex items-center gap-2 rounded-full bg-[#f7f2ea] pl-4 pr-1.5 py-1.5 border border-[#e6ddd0] focus-within:border-[#b85d34] focus-within:bg-white transition-colors"
+                  className="flex items-center gap-2 rounded-full bg-[#eef2ef] pl-4 pr-1.5 py-1.5 border border-[#dde4df] focus-within:border-[#066839] focus-within:bg-white transition-colors"
                 >
                   <input
                     ref={inputRef}
                     value={input}
                     onChange={(event) => setInput(event.target.value)}
                     placeholder="Tulis revisi atau ketik setuju..."
-                    className="flex-1 bg-transparent text-sm text-[#1c1815] placeholder:text-[#8a8077] focus:outline-none min-w-0"
+                    className="flex-1 bg-transparent text-sm text-[#11221a] placeholder:text-[#76857d] focus:outline-none min-w-0"
                   />
                   <button
                     type="submit"
                     disabled={sending || !input.trim()}
                     aria-label="Kirim pesan"
-                    className="w-8 h-8 rounded-full bg-[#241e1a] hover:bg-[#120f0d] text-white flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-40 transition-colors"
+                    className="w-8 h-8 rounded-full bg-[#162e22] hover:bg-[#0a1a13] text-white flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-40 transition-colors"
                   >
                     <ArrowUp className="w-4 h-4" />
                   </button>

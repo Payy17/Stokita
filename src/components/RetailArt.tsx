@@ -3,13 +3,13 @@ export function RescueBag3D({ className = "w-64 h-64" }: { className?: string })
     <svg viewBox="0 0 260 260" className={className} role="img" aria-label="Tas belanja ritel Stokita">
       <defs>
         <linearGradient id="bagFront" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#d9875c" />
-          <stop offset="55%" stopColor="#b85d34" />
-          <stop offset="100%" stopColor="#120f0d" />
+          <stop offset="0%" stopColor="#159259" />
+          <stop offset="55%" stopColor="#066839" />
+          <stop offset="100%" stopColor="#0a1a13" />
         </linearGradient>
         <linearGradient id="bagSide" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#120f0d" />
-          <stop offset="100%" stopColor="#120f0d" />
+          <stop offset="0%" stopColor="#0a1a13" />
+          <stop offset="100%" stopColor="#0a1a13" />
         </linearGradient>
         <linearGradient id="cartonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#fef3c7" />
@@ -22,17 +22,17 @@ export function RescueBag3D({ className = "w-64 h-64" }: { className?: string })
           <stop offset="100%" stopColor="#ea580c" />
         </linearGradient>
         <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
-          <feDropShadow dx="0" dy="14" stdDeviation="12" floodColor="#1c1815" floodOpacity="0.32" />
+          <feDropShadow dx="0" dy="14" stdDeviation="12" floodColor="#11221a" floodOpacity="0.32" />
         </filter>
       </defs>
 
-      <ellipse cx="130" cy="226" rx="76" ry="14" fill="#1c1815" opacity="0.22" />
+      <ellipse cx="130" cy="226" rx="76" ry="14" fill="#11221a" opacity="0.22" />
 
       <g filter="url(#softShadow)">
         <path
           d="M90 82C90 50 108 38 130 38C152 38 170 50 170 82"
           fill="none"
-          stroke="#3a2e26"
+          stroke="#064e2b"
           strokeWidth="12"
           strokeLinecap="round"
         />
@@ -55,7 +55,7 @@ export function RescueBag3D({ className = "w-64 h-64" }: { className?: string })
 
         <path
           d="M66 90H182"
-          stroke="#f1d9c6"
+          stroke="#cbe6d8"
           strokeWidth="3"
           strokeLinecap="round"
           opacity="0.6"
@@ -74,7 +74,7 @@ export function RescueBag3D({ className = "w-64 h-64" }: { className?: string })
           x="124"
           y="192"
           textAnchor="middle"
-          fill="#fcfbf8"
+          fill="#fcfbf9"
           fontSize="13"
           fontWeight="800"
           letterSpacing="2.4"
@@ -91,22 +91,22 @@ export function StockBox3D({ className = "w-10 h-10" }: { className?: string }) 
     <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
       <defs>
         <linearGradient id="boxTop" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#e7a57f" />
-          <stop offset="100%" stopColor="#c9734a" />
+          <stop offset="0%" stopColor="#4fb281" />
+          <stop offset="100%" stopColor="#0d7c49" />
         </linearGradient>
         <linearGradient id="boxLeft" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#b85d34" />
-          <stop offset="100%" stopColor="#120f0d" />
+          <stop offset="0%" stopColor="#066839" />
+          <stop offset="100%" stopColor="#0a1a13" />
         </linearGradient>
         <linearGradient id="boxRight" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#c9734a" />
-          <stop offset="100%" stopColor="#8f4526" />
+          <stop offset="0%" stopColor="#0d7c49" />
+          <stop offset="100%" stopColor="#044224" />
         </linearGradient>
       </defs>
       <polygon points="32,8 54,20 32,32 10,20" fill="url(#boxTop)" />
       <polygon points="10,20 32,32 32,56 10,44" fill="url(#boxLeft)" />
       <polygon points="54,20 32,32 32,56 54,44" fill="url(#boxRight)" />
-      <path d="M22 14L42 26" stroke="#fcfbf8" strokeWidth="3" strokeLinecap="round" opacity="0.7" />
+      <path d="M22 14L42 26" stroke="#fcfbf9" strokeWidth="3" strokeLinecap="round" opacity="0.7" />
     </svg>
   );
 }

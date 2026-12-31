@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="id" className={`${plusJakarta.variable} ${fraunces.variable}`}>
-      <body className="min-h-screen antialiased bg-[#f4efe6] text-[#1c1815]">
+      <body className="min-h-screen antialiased bg-[#f5f3ee] text-[#11221a]">
         <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
