@@ -294,8 +294,8 @@ export function StoreClient({
   const sessionDisplay = resolveSessionDisplay(session, nowMs);
 
   return (
-    <div className="paper-grain min-h-screen bg-[#f5f3ee] text-[#11221a]">
-      <header className="sticky top-0 z-30 bg-[#fcfbf9]/95 border-b border-[rgb(17_34_26/0.08)]">
+    <div className="paper-grain sunlit-grid min-h-screen text-[#1c1b18]">
+      <header className="sticky top-0 z-30 bg-[#f5f0e8]/90 backdrop-blur-sm border-b border-black/[0.06]">
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
           <Link href="/" className="flex items-center">
             <StokitaLogo size="md" />
@@ -671,10 +671,10 @@ export function StoreClient({
                     <ProductVisual name={item.productName} category={item.category} />
                     {item.discountPct > 0 && (
                       <span
-                        className={`absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-md text-xs font-extrabold tabular-nums ${
+                        className={`absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full text-xs font-extrabold tabular-nums ${
                           item.discountPct >= 40
-                            ? "bg-[#b85d34] text-[#fcfbf9]"
-                            : "bg-[#066839] text-[#fcfbf9]"
+                            ? "bg-[#fdece4] text-[#b84a24]"
+                            : "bg-[#162c22] text-white"
                         }`}
                       >
                         -{item.discountPct}%
