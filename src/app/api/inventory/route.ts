@@ -8,7 +8,7 @@ const createBatchSchema = z.object({
   productId: z.string().min(1),
   batchCode: z.string().min(3).max(32),
   qty: z.number().int().min(1).max(10000),
-  expiresAt: z.string().min(10),
+  expiresAt: z.string().optional().or(z.literal("")),
 });
 
 const createProductSchema = z.object({
@@ -21,7 +21,7 @@ const createProductSchema = z.object({
   sku: z.string().max(24).optional(),
   batchCode: z.string().max(32).optional(),
   qty: z.number().int().min(1).max(10000),
-  expiresAt: z.string().min(10),
+  expiresAt: z.string().optional().or(z.literal("")),
 });
 
 function buildCode(prefix: string, name: string): string {
@@ -63,8 +63,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Data produk baru tidak valid." }, { status: 422 });
     }
 
-    const expiresDate = new Date(`${parsed.data.expiresAt}T23:59:00+07:00`);
-    if (Number.isNaN(expiresDate.getTime())) {
+    const rawExp = parsed.data.expiresAt?.trim();
+    const expiresDate = rawExp ? new Date(`${rawExp}T23:59:00+07:00`) : null;
+    if (expiresDate && Number.isNaN(expiresDate.getTime())) {
       return NextResponse.json({ error: "Format tanggal kedaluwarsa tidak valid." }, { status: 422 });
     }
 
@@ -113,8 +114,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Data batch tidak valid." }, { status: 422 });
   }
 
-  const expiresDate = new Date(`${parsed.data.expiresAt}T23:59:00+07:00`);
-  if (Number.isNaN(expiresDate.getTime())) {
+  const rawExp = parsed.data.expiresAt?.trim();
+  const expiresDate = rawExp ? new Date(`${rawExp}T23:59:00+07:00`) : null;
+  if (expiresDate && Number.isNaN(expiresDate.getTime())) {
     return NextResponse.json({ error: "Format tanggal kedaluwarsa tidak valid." }, { status: 422 });
   }
 

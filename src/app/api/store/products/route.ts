@@ -6,17 +6,29 @@ export async function GET() {
   const now = new Date();
   const todayKey = wibDateKey(now);
 
-  const draft = await prisma.promoDraft.findFirst({
-    where: { status: "APPROVED", promoDate: todayKey },
-    include: {
-      items: {
-        where: { selected: true },
-        include: { batch: { include: { product: true } } },
-        orderBy: [{ stockLeft: "desc" }, { discountPct: "desc" }],
+  const draft =
+    (await prisma.promoDraft.findFirst({
+      where: { status: "APPROVED", promoDate: todayKey },
+      include: {
+        items: {
+          where: { selected: true },
+          include: { batch: { include: { product: true } } },
+          orderBy: [{ stockLeft: "desc" }, { discountPct: "desc" }],
+        },
       },
-    },
-    orderBy: { decidedAt: "desc" },
-  });
+      orderBy: { decidedAt: "desc" },
+    })) ||
+    (await prisma.promoDraft.findFirst({
+      where: { status: "APPROVED" },
+      include: {
+        items: {
+          where: { selected: true },
+          include: { batch: { include: { product: true } } },
+          orderBy: [{ stockLeft: "desc" }, { discountPct: "desc" }],
+        },
+      },
+      orderBy: { createdAt: "desc" },
+    }));
 
   if (!draft) {
     return NextResponse.json({

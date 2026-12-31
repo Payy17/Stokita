@@ -5,6 +5,7 @@ import { addDays } from "date-fns";
 
 const prisma = new PrismaClient();
 const WIB = "Asia/Jakarta";
+const NO_EXPIRY_DAYS = 999;
 
 function hashPassword(password: string): string {
   const salt = randomBytes(16).toString("hex");
@@ -12,7 +13,8 @@ function hashPassword(password: string): string {
   return `${salt}:${derived}`;
 }
 
-function expiryAtWib(daysFromToday: number): Date {
+function expiryAtWib(daysFromToday: number | null): Date | null {
+  if (daysFromToday === null) return null;
   const now = new TZDate(Date.now(), WIB);
   const target = addDays(new TZDate(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 0, WIB), daysFromToday);
   return new Date(target.getTime());
@@ -30,7 +32,7 @@ function demoSessionWindow(promoDate: string): { releaseAt: Date; endsAt: Date }
   const [y, m, d] = promoDate.split("-").map(Number);
   return {
     releaseAt: new Date(new TZDate(y, m - 1, d, 0, 0, 0, WIB).getTime()),
-    endsAt: new Date(new TZDate(y, m - 1, d, 23, 59, 0, WIB).getTime()),
+    endsAt: new Date(new TZDate(y, m - 1, d, 23, 59, 59, WIB).getTime()),
   };
 }
 
@@ -46,30 +48,38 @@ const CATALOG: Array<{
   basePrice: number;
   hpp: number;
   unitsSold7d: number;
-  batches: Array<{ code: string; qty: number; offsetDays: number }>;
+  batches: Array<{ code: string; qty: number; offsetDays: number | null }>;
 }> = [
-  { sku: "BK-001", name: "Croissant Butter Lokal", category: "MAKANAN_KEMASAN", unit: "pcs", basePrice: 22000, hpp: 11000, unitsSold7d: 40, batches: [{ code: "CB-DEMO1", qty: 18, offsetDays: 0 }] },
-  { sku: "BK-002", name: "Roti Tawar Gandum 10 Lembar", category: "MAKANAN_KEMASAN", unit: "bungkus", basePrice: 20000, hpp: 10500, unitsSold7d: 35, batches: [{ code: "RG-DEMO1", qty: 20, offsetDays: 1 }] },
-  { sku: "BK-003", name: "Pain au Chocolat Kemasan", category: "MAKANAN_KEMASAN", unit: "pcs", basePrice: 25000, hpp: 12500, unitsSold7d: 28, batches: [{ code: "PC-DEMO1", qty: 14, offsetDays: 2 }] },
-  { sku: "BK-004", name: "Bolu Kukus Pandan Box", category: "MAKANAN_KEMASAN", unit: "box", basePrice: 28000, hpp: 14000, unitsSold7d: 22, batches: [{ code: "BP-DEMO1", qty: 15, offsetDays: 3 }] },
-  { sku: "BK-005", name: "Sourdough Country Loaf", category: "MAKANAN_KEMASAN", unit: "loaf", basePrice: 45000, hpp: 22000, unitsSold7d: 14, batches: [{ code: "SD-DEMO1", qty: 10, offsetDays: 3 }] },
-  { sku: "BK-006", name: "Brioche Cinnamon Roll", category: "MAKANAN_KEMASAN", unit: "pcs", basePrice: 18000, hpp: 9000, unitsSold7d: 26, batches: [{ code: "BR-DEMO1", qty: 18, offsetDays: 7 }] },
-  { sku: "BK-007", name: "Cookies Choco Chip Jar 200g", category: "MAKANAN_KEMASAN", unit: "jar", basePrice: 36000, hpp: 19000, unitsSold7d: 12, batches: [{ code: "CC-DEMO1", qty: 16, offsetDays: 14 }] },
-  { sku: "MD-001", name: "Susu Segar Pasteurisasi 1L", category: "MINUMAN_DAIRY", unit: "botol", basePrice: 28000, hpp: 17000, unitsSold7d: 32, batches: [{ code: "SS-DEMO1", qty: 16, offsetDays: 1 }] },
-  { sku: "MD-002", name: "Cold Brew Arabika 250ml", category: "MINUMAN_DAIRY", unit: "botol", basePrice: 26000, hpp: 13000, unitsSold7d: 25, batches: [{ code: "CA-DEMO1", qty: 18, offsetDays: 3 }] },
-  { sku: "MD-003", name: "Yogurt Drink Berry 250ml", category: "MINUMAN_DAIRY", unit: "botol", basePrice: 14000, hpp: 7500, unitsSold7d: 30, batches: [{ code: "YB-DEMO1", qty: 24, offsetDays: 2 }] },
-  { sku: "MD-004", name: "Susu UHT Full Cream 1L", category: "MINUMAN_DAIRY", unit: "kotak", basePrice: 22000, hpp: 15500, unitsSold7d: 20, batches: [{ code: "SU-DEMO1", qty: 20, offsetDays: 7 }] },
-  { sku: "KH-001", name: "Cream Cheese Bakery 250g", category: "KEBUTUHAN_HARIAN", unit: "pack", basePrice: 54000, hpp: 32000, unitsSold7d: 8, batches: [{ code: "CR-DEMO1", qty: 12, offsetDays: 7 }] },
-  { sku: "KH-002", name: "Unsalted Butter Block 250g", category: "KEBUTUHAN_HARIAN", unit: "block", basePrice: 48000, hpp: 29000, unitsSold7d: 10, batches: [{ code: "UB-DEMO1", qty: 14, offsetDays: 14 }] },
-  { sku: "KH-003", name: "Telur Ayam Negeri 10 Butir", category: "KEBUTUHAN_HARIAN", unit: "pack", basePrice: 29000, hpp: 21500, unitsSold7d: 28, batches: [{ code: "TL-DEMO1", qty: 20, offsetDays: 3 }] },
+  { sku: "KH-001", name: "Minyak Goreng Pouch 1L", category: "KEBUTUHAN_HARIAN", unit: "pouch", basePrice: 21500, hpp: 15500, unitsSold7d: 38, batches: [{ code: "MG-RTL01", qty: 24, offsetDays: 21 }] },
+  { sku: "KH-002", name: "Beras Pandan Wangi 5kg", category: "KEBUTUHAN_HARIAN", unit: "karung", basePrice: 78000, hpp: 61000, unitsSold7d: 14, batches: [{ code: "BP-RTL02", qty: 18, offsetDays: 45 }] },
+  { sku: "KH-003", name: "Kopi Bubuk Robusta 200g", category: "KEBUTUHAN_HARIAN", unit: "pack", basePrice: 26000, hpp: 16500, unitsSold7d: 11, batches: [{ code: "KB-RTL03", qty: 22, offsetDays: 30 }] },
+  { sku: "KH-004", name: "Gula Pasir Kristal 1kg", category: "KEBUTUHAN_HARIAN", unit: "pack", basePrice: 18500, hpp: 14000, unitsSold7d: 34, batches: [{ code: "GP-RTL04", qty: 30, offsetDays: 90 }] },
+
+  { sku: "MK-001", name: "Biskuit Mentega Kaleng 350g", category: "MAKANAN_KEMASAN", unit: "kaleng", basePrice: 44000, hpp: 26000, unitsSold7d: 9, batches: [{ code: "BK-RTL05", qty: 16, offsetDays: 14 }] },
+  { sku: "MK-002", name: "Sereal Jagung Madu 300g", category: "MAKANAN_KEMASAN", unit: "box", basePrice: 36000, hpp: 22000, unitsSold7d: 10, batches: [{ code: "SJ-RTL06", qty: 20, offsetDays: 18 }] },
+  { sku: "MK-003", name: "Mie Instan Kuah Pack 5", category: "MAKANAN_KEMASAN", unit: "pack", basePrice: 17500, hpp: 12000, unitsSold7d: 42, batches: [{ code: "MI-RTL07", qty: 28, offsetDays: 25 }] },
+  { sku: "MK-004", name: "Kacang Panggang Gurih 250g", category: "MAKANAN_KEMASAN", unit: "toples", basePrice: 32000, hpp: 19000, unitsSold7d: 8, batches: [{ code: "KP-RTL08", qty: 15, offsetDays: 35 }] },
+
+  { sku: "MD-001", name: "Susu UHT Full Cream 1L", category: "MINUMAN_DAIRY", unit: "kotak", basePrice: 22000, hpp: 15000, unitsSold7d: 36, batches: [{ code: "SU-RTL09", qty: 26, offsetDays: 7 }] },
+  { sku: "MD-002", name: "Teh Melati Botol 450ml (Isi 4)", category: "MINUMAN_DAIRY", unit: "pack", basePrice: 24000, hpp: 14500, unitsSold7d: 24, batches: [{ code: "TM-RTL10", qty: 20, offsetDays: 14 }] },
+  { sku: "MD-003", name: "Yogurt Drink Berry 250ml", category: "MINUMAN_DAIRY", unit: "botol", basePrice: 14000, hpp: 8000, unitsSold7d: 29, batches: [{ code: "YD-RTL11", qty: 22, offsetDays: 4 }] },
+  { sku: "MD-004", name: "Minuman Cokelat Malt 240ml", category: "MINUMAN_DAIRY", unit: "botol", basePrice: 13500, hpp: 8000, unitsSold7d: 19, batches: [{ code: "CM-RTL12", qty: 24, offsetDays: 21 }] },
+
+  { sku: "PR-001", name: "Deterjen Cair Konsentrat 800ml", category: "PERAWATAN_RUMAH", unit: "pouch", basePrice: 28000, hpp: 17000, unitsSold7d: 12, batches: [{ code: "DC-RTL13", qty: 25, offsetDays: null }] },
+  { sku: "PR-002", name: "Sabun Cuci Piring Jeruk 750ml", category: "PERAWATAN_RUMAH", unit: "pouch", basePrice: 19500, hpp: 12000, unitsSold7d: 16, batches: [{ code: "SC-RTL14", qty: 28, offsetDays: null }] },
+  { sku: "PR-003", name: "Tisu Wajah 2-Ply 250 Sheet", category: "PERAWATAN_RUMAH", unit: "pack", basePrice: 16000, hpp: 9500, unitsSold7d: 15, batches: [{ code: "TW-RTL15", qty: 32, offsetDays: null }] },
+  { sku: "PR-004", name: "Pembersih Lantai Pine 780ml", category: "PERAWATAN_RUMAH", unit: "pouch", basePrice: 22000, hpp: 13500, unitsSold7d: 9, batches: [{ code: "PL-RTL16", qty: 20, offsetDays: null }] },
 ];
 
 const FEATURED_PROMO_CODES: Array<{ code: string; discountPct: number; reason: string }> = [
-  { code: "CB-DEMO1", discountPct: 50, reason: "H-0 bakery kritis: paket hemat croissant segar untuk sarapan hari ini." },
-  { code: "RG-DEMO1", discountPct: 45, reason: "H-1 roti tawar gandum: diskon cepat agar terserap sebelum kedaluwarsa." },
-  { code: "SS-DEMO1", discountPct: 40, reason: "H-1 susu pasteurisasi: serasi dipasangkan dengan roti dan croissant." },
-  { code: "PC-DEMO1", discountPct: 40, reason: "H-2 pastry cokelat lokal: promosi bundel kopi dan pastry sejenis." },
-  { code: "BP-DEMO1", discountPct: 35, reason: "H-3 bolu kukus pandan UMKM: dorong perputaran etalase sore." },
+  { code: "YD-RTL11", discountPct: 45, reason: "Sisa 4 hari simpan: percepat rotasi rak dingin dengan potongan 45%." },
+  { code: "BK-RTL05", discountPct: 40, reason: "Slow-moving 14 hari simpan: pangkas harga agar stok biskuit cepat terserap." },
+  { code: "SU-RTL09", discountPct: 35, reason: "Sisa 7 hari simpan: susu UHT favorit harian untuk mempercepat arus kas." },
+  { code: "DC-RTL13", discountPct: 35, reason: "Overstock perawatan rumah: diskon stok berlebih untuk ruang rak baru." },
+  { code: "SJ-RTL06", discountPct: 30, reason: "Slow-moving sereal kemasan: dorong transaksi paket sarapan keluarga." },
+  { code: "MG-RTL01", discountPct: 25, reason: "Overstock minyak goreng 1L: harga hemat untuk menarik kunjungan toko." },
+  { code: "SC-RTL14", discountPct: 30, reason: "Overstock sabun cuci piring: perputaran cepat tanpa masa kedaluwarsa." },
+  { code: "KB-RTL03", discountPct: 30, reason: "Slow-moving kopi bubuk kemasan: kurangi penumpukan rak sembako." },
 ];
 
 async function main() {
@@ -89,7 +99,10 @@ async function main() {
     },
   });
 
-  const batchMap = new Map<string, { id: string; qty: number; basePrice: number; hpp: number; offsetDays: number }>();
+  const validSkus = CATALOG.map((c) => c.sku);
+  await prisma.product.deleteMany({ where: { sku: { notIn: validSkus } } });
+
+  const batchMap = new Map<string, { id: string; qty: number; basePrice: number; hpp: number; offsetDays: number | null }>();
 
   for (const entry of CATALOG) {
     const product = await prisma.product.upsert({
@@ -139,10 +152,17 @@ async function main() {
 
   const now = new Date();
   const promoDate = wibDateStr(now);
-  const lockKey = `scan:demo-${promoDate}`;
+  const lockKey = `scan:retail-${promoDate}`;
   const existingScan = await prisma.scanRun.findUnique({ where: { lockKey } });
 
   if (!existingScan) {
+    await prisma.$transaction([
+      prisma.bossToken.deleteMany(),
+      prisma.promoItem.deleteMany(),
+      prisma.promoDraft.deleteMany(),
+      prisma.scanRun.deleteMany(),
+    ]);
+
     const window = demoSessionWindow(promoDate);
     const scanRun = await prisma.scanRun.create({
       data: { lockKey, finishedAt: now, batchCount: CATALOG.length },
@@ -161,7 +181,7 @@ async function main() {
         discountPct: entry.discountPct,
         finalPrice,
         hppUnit: b.hpp,
-        daysToExpiry: b.offsetDays,
+        daysToExpiry: b.offsetDays === null ? NO_EXPIRY_DAYS : b.offsetDays,
         reason: entry.reason,
         writeOffAvoided: b.qty * b.hpp,
       };
@@ -179,7 +199,7 @@ async function main() {
       },
     });
 
-    const rawToken = randomBytes(24).toString("base64url");
+    const rawToken = randomBytes(24).toString("hex");
     const tokenHash = createHash("sha256").update(rawToken).digest("hex");
     await prisma.bossToken.create({
       data: {
@@ -189,21 +209,25 @@ async function main() {
       },
     });
 
-    const reviewUrl = `${appUrl}/boss-review?token=${encodeURIComponent(rawToken)}`;
-    const html = `<!doctype html><html lang="id"><body style="margin:0;padding:24px;background:#f4f5f3;font-family:sans-serif;color:#17201f;"><div style="max-width:540px;margin:0 auto;background:#fff;border:1px solid #dcdcd6;border-radius:12px;overflow:hidden;"><div style="background:#0b6b66;color:#fff;padding:20px;"><h1 style="margin:0;font-size:18px;">Stokita v3.0 — Simulasi Review Bos</h1><p style="margin:6px 0 0;font-size:13px;">Promo ${promoDate} (${promoItemsData.length} SKU aktif)</p></div><div style="padding:20px;"><p style="font-size:14px;">Draf flash sale demo siap ditinjau oleh bos tanpa perlu akses Gmail asli.</p><a href="${reviewUrl}" style="display:inline-block;background:#ffc94a;color:#17201f;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:8px;margin-top:8px;">Buka Halaman Review Bos</a></div></div></body></html>`;
-
+    const reviewUrl = `${appUrl}/boss-review?token=${rawToken}`;
+    const totalSaved = promoItemsData.reduce((s, i) => s + i.writeOffAvoided, 0);
     await prisma.emailLog.create({
       data: {
-        draftId: draft.id,
         to: process.env.BOSS_EMAIL || "bos@stokita.demo",
-        subject: `[Stokita Demo] Review Promo ${promoDate} (${promoItemsData.length} SKU)`,
-        html,
+        subject: `[Stokita] Review Promo Ritel ${promoDate} (${promoItemsData.length} SKU)`,
+        htmlBody: `<div style="font-family:sans-serif;max-width:600px;margin:0 auto;padding:24px;border:1px solid #dce3de;border-radius:12px;">
+          <h2 style="color:#066839;margin-top:0;">Permintaan Persetujuan Promo Ritel</h2>
+          <p>Draf promo ritel untuk <strong>${promoDate}</strong> mencakup <strong>${promoItemsData.length} SKU</strong> di 4 kategori dengan estimasi penyelamatan modal <strong>Rp ${totalSaved.toLocaleString("id-ID")}</strong>.</p>
+          <p style="margin:24px 0;"><a href="${reviewUrl}" style="background:#066839;color:#ffffff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:700;">Buka Halaman Review Bos</a></p>
+          <p style="font-size:12px;color:#55665e;">Tautan: ${reviewUrl}</p>
+        </div>`,
         status: "SUCCESS",
+        note: "Demo seed retail",
       },
     });
   }
 
-  console.log(`Seed demo selesai: ${CATALOG.length} produk, 5 promo aktif, akun ${staffEmail}`);
+  console.log(`Seed complete: ${CATALOG.length} retail SKUs ready (${staffEmail}).`);
 }
 
 main()

@@ -19,12 +19,13 @@ export interface InventoryProduct {
     id: string;
     batchCode: string;
     qty: number;
-    expiresAt: string;
+    expiresAt: string | null;
     daysToExpiry: number;
   }>;
 }
 
 function expiryBadge(daysLeft: number): { label: string; className: string } {
+  if (daysLeft >= 999) return { label: "Non-Pangan / Overstock", className: "bg-[#f5f3ee] text-[#55665e]" };
   if (daysLeft < 0) return { label: "Kedaluwarsa", className: "bg-[#fce8e6] text-[#b3261e]" };
   if (daysLeft === 0) return { label: "Hari terakhir", className: "bg-[#fce8e6] text-[#b3261e]" };
   if (daysLeft <= 3) return { label: `Mendesak (${daysLeft}h)`, className: "bg-[#f8ecd6] text-[#11221a]" };

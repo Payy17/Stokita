@@ -15,7 +15,7 @@ export default async function InventoryPage() {
       id: batch.id,
       batchCode: batch.batchCode,
       qty: batch.qty,
-      expiresAt: batch.expiresAt.toISOString(),
+      expiresAt: batch.expiresAt ? batch.expiresAt.toISOString() : null,
       daysToExpiry: daysToExpiry(batch.expiresAt, now),
     })),
   }));

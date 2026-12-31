@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { motion } from "framer-motion";
 
-type Phase = "idle" | "loading" | "crack" | "split" | "reduced" | "done";
+type Phase = "boot" | "loading" | "crack" | "split" | "reduced" | "done";
 
 const STORAGE_KEY = "stokita_intro_played";
 const SPLIT_EASE = [0.76, 0, 0.24, 1] as const;
@@ -38,50 +38,18 @@ const SHARDS = [
   { id: "s4", top: "63%", dx: 30, dy: 20, rot: 26, size: 7 },
 ] as const;
 
-function StokitaSealEmblem({ scaleUp }: { scaleUp: boolean }) {
+function StokitaMonogram({ scaleUp }: { scaleUp: boolean }) {
   return (
     <motion.div
       animate={{ scale: scaleUp ? 1.18 : 1 }}
       transition={{ duration: 0.7, ease: SPLIT_EASE }}
-      className="relative flex flex-col items-center justify-center select-none"
+      className="relative flex items-center justify-center select-none"
     >
-      <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-[#066839] shadow-[0_20px_50px_-14px_rgba(0,0,0,0.65)] ring-1 ring-[#fcfbf9]/15 flex items-center justify-center">
-        <svg
-          viewBox="0 0 120 120"
-          className="w-full h-full"
-          fill="none"
-          aria-hidden="true"
-        >
-          <circle
-            cx="60"
-            cy="60"
-            r="52"
-            stroke="#fcfbf9"
-            strokeOpacity="0.22"
-            strokeWidth="1.25"
-            strokeDasharray="3 4"
-          />
-          <rect x="28" y="28" width="64" height="64" rx="20" fill="#fcfbf9" fillOpacity="0.12" />
+      <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-[28px] bg-[#066839] shadow-[0_24px_54px_-16px_rgba(0,0,0,0.7)] ring-1 ring-[#fcfbf9]/18 flex items-center justify-center">
+        <svg viewBox="0 0 96 96" className="w-16 h-16 sm:w-20 sm:h-20" fill="none" aria-hidden="true">
           <path
-            d="M46 42C41.58 42 38 45.58 38 50C38 53 39.6 55.6 42.1 57.1L67.6 72.8C69.9 74.2 71.4 76.7 71.4 79.3C71.4 83.72 67.82 87.3 63.4 87.3H55.4C50.98 87.3 47.4 83.72 47.4 79.3"
-            stroke="#fcfbf9"
-            strokeWidth="7.5"
-            strokeLinecap="round"
-          />
-          <path
-            d="M74 78C78.42 78 82 74.42 82 70C82 67 80.4 64.4 77.9 62.9L52.4 47.2C50.1 45.8 48.6 43.3 48.6 40.7C48.6 36.28 52.18 32.7 56.6 32.7H64.6C69.02 32.7 72.6 36.28 72.6 40.7"
-            stroke="#fcfbf9"
-            strokeWidth="7.5"
-            strokeLinecap="round"
-          />
-          <line
-            x1="60"
-            y1="10"
-            x2="60"
-            y2="110"
-            stroke="#0a1a13"
-            strokeOpacity="0.28"
-            strokeWidth="1"
+            d="M32 28C32 21.37 37.37 16 44 16H64C67.31 16 70 18.69 70 22V26C70 29.31 67.31 32 64 32H46C43.79 32 42 33.79 42 36C42 37.65 43.02 39.13 44.56 39.72L58.44 45.06C65.4 47.74 70 54.42 70 61.88V64C70 72.84 62.84 80 54 80H32C28.69 80 26 77.31 26 74V70C26 66.69 28.69 64 32 64H52C54.21 64 56 62.21 56 60C56 58.35 54.98 56.87 53.44 56.28L39.56 50.94C32.6 48.26 28 41.58 28 34.12V32C28 29.79 29.79 28 32 28Z"
+            fill="#fcfbf9"
           />
         </svg>
       </div>
@@ -90,14 +58,21 @@ function StokitaSealEmblem({ scaleUp }: { scaleUp: boolean }) {
 }
 
 export function IntroSplitLoader({ children }: { children: React.ReactNode }) {
-  const [phase, setPhase] = useState<Phase>("idle");
+  const [phase, setPhase] = useState<Phase>("boot");
+
+  const clearBootFlag = useCallback(() => {
+    try {
+      delete document.documentElement.dataset.introPending;
+    } catch {}
+  }, []);
 
   const finish = useCallback(() => {
+    clearBootFlag();
     try {
       sessionStorage.setItem(STORAGE_KEY, "1");
     } catch {}
     setPhase("done");
-  }, []);
+  }, [clearBootFlag]);
 
   useIsomorphicLayoutEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -108,18 +83,21 @@ export function IntroSplitLoader({ children }: { children: React.ReactNode }) {
     } catch {}
 
     if (played && !forceReplay) {
+      clearBootFlag();
       setPhase("done");
       return;
     }
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reducedMotion) {
+      clearBootFlag();
       setPhase("reduced");
       const timer = window.setTimeout(finish, 140);
       return () => window.clearTimeout(timer);
     }
 
     setPhase("loading");
+    clearBootFlag();
     const tCrack = window.setTimeout(() => setPhase("crack"), 650);
     const tSplit = window.setTimeout(() => setPhase("split"), 900);
     const tDone = window.setTimeout(finish, 1620);
@@ -129,7 +107,7 @@ export function IntroSplitLoader({ children }: { children: React.ReactNode }) {
       window.clearTimeout(tSplit);
       window.clearTimeout(tDone);
     };
-  }, [finish]);
+  }, [clearBootFlag, finish]);
 
   useEffect(() => {
     const active = phase === "loading" || phase === "crack" || phase === "split" || phase === "reduced";
@@ -157,6 +135,17 @@ export function IntroSplitLoader({ children }: { children: React.ReactNode }) {
 
   return (
     <>
+      {phase === "boot" && (
+        <div
+          aria-hidden="true"
+          style={{
+            background:
+              "radial-gradient(circle at 50% 48%, #183628 0%, #10241b 55%, #0a1812 100%)",
+          }}
+          className="intro-curtain-boot fixed inset-0 z-50 items-center justify-center"
+        />
+      )}
+
       <motion.div
         animate={{ scale: heroScale, opacity: heroOpacity }}
         transition={{ duration: 0.65, ease: SPLIT_EASE }}
@@ -189,7 +178,7 @@ export function IntroSplitLoader({ children }: { children: React.ReactNode }) {
               transition={{ duration: 0.14 }}
               className="fixed inset-0 bg-[#0d1e16] flex flex-col items-center justify-center"
             >
-              <StokitaSealEmblem scaleUp={false} />
+              <StokitaMonogram scaleUp={false} />
             </motion.div>
           ) : (
             <>
@@ -217,10 +206,7 @@ export function IntroSplitLoader({ children }: { children: React.ReactNode }) {
                 }}
                 className="fixed inset-0 flex items-center justify-center will-change-transform"
               >
-                <p className="absolute top-8 sm:top-10 inset-x-0 text-center text-[11px] font-bold uppercase tracking-[0.38em] text-[#fcfbf9]/45">
-                  STOKITA
-                </p>
-                <StokitaSealEmblem scaleUp={phase === "split"} />
+                <StokitaMonogram scaleUp={phase === "split"} />
               </motion.div>
 
               <motion.div
@@ -237,10 +223,18 @@ export function IntroSplitLoader({ children }: { children: React.ReactNode }) {
                 }}
                 className="fixed inset-0 flex items-center justify-center will-change-transform"
               >
-                <p className="absolute top-8 sm:top-10 inset-x-0 text-center text-[11px] font-bold uppercase tracking-[0.38em] text-[#fcfbf9]/45">
+                <StokitaMonogram scaleUp={phase === "split"} />
+              </motion.div>
+
+              <motion.div
+                initial={{ opacity: 1 }}
+                animate={{ opacity: phase === "loading" ? 1 : 0 }}
+                transition={{ duration: 0.16 }}
+                className="pointer-events-none fixed inset-x-0 top-8 sm:top-10 flex justify-center"
+              >
+                <p className="text-[11px] font-bold uppercase tracking-[0.38em] text-[#fcfbf9]/50">
                   STOKITA
                 </p>
-                <StokitaSealEmblem scaleUp={phase === "split"} />
               </motion.div>
 
               <motion.div

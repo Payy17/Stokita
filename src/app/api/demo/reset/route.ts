@@ -4,7 +4,7 @@ import { TZDate } from "@date-fns/tz";
 import { getStaffSession } from "@/auth";
 import { prisma } from "@/lib/db";
 import { computeFinalPrice } from "@/lib/pricing";
-import { daysToExpiry, wibDateKey } from "@/lib/wib";
+import { daysToExpiry, NO_EXPIRY_DAYS, wibDateKey } from "@/lib/wib";
 
 const WIB = "Asia/Jakarta";
 
@@ -43,7 +43,7 @@ export async function POST(request: Request) {
   const promoDate = wibDateKey(now);
   const [y, m, d] = promoDate.split("-").map(Number);
   const releaseAt = new Date(new TZDate(y, m - 1, d, 0, 0, 0, WIB).getTime());
-  const endsAt = new Date(new TZDate(y, m - 1, d, 23, 59, 0, WIB).getTime());
+  const endsAt = new Date(new TZDate(y, m - 1, d, 23, 59, 59, WIB).getTime());
   const appUrl = resolveBaseUrl(request);
 
   await prisma.$transaction([
@@ -57,19 +57,28 @@ export async function POST(request: Request) {
     prisma.scanRun.deleteMany(),
   ]);
 
-  const batches = await prisma.batch.findMany({
+  const allBatches = await prisma.batch.findMany({
     where: { qty: { gt: 0 } },
     include: { product: true },
-    orderBy: { expiresAt: "asc" },
-    take: 5,
+    orderBy: [{ expiresAt: "asc" }, { qty: "desc" }],
   });
+
+  const perCategory = new Map<string, typeof allBatches>();
+  for (const batch of allBatches) {
+    const list = perCategory.get(batch.product.category) || [];
+    if (list.length < 2) {
+      list.push(batch);
+      perCategory.set(batch.product.category, list);
+    }
+  }
+  const batches = Array.from(perCategory.values()).flat();
 
   if (batches.length > 0) {
     const scanRun = await prisma.scanRun.create({
       data: {
-        lockKey: `scan:demo-${promoDate}`,
+        lockKey: `scan:retail-${promoDate}`,
         finishedAt: now,
-        batchCount: batches.length,
+        batchCount: allBatches.length,
       },
     });
 
@@ -83,9 +92,13 @@ export async function POST(request: Request) {
         decidedAt: now,
         items: {
           create: batches.map((batch) => {
-            const left = Math.max(0, daysToExpiry(batch.expiresAt, now));
-            const discountPct = left <= 1 ? 50 : left <= 3 ? 40 : 30;
+            const left = daysToExpiry(batch.expiresAt, now);
+            const isNoExpiry = left >= NO_EXPIRY_DAYS;
+            const discountPct = isNoExpiry ? 30 : left <= 7 ? 45 : left <= 20 ? 35 : 25;
             const finalPrice = computeFinalPrice(batch.product.basePrice, discountPct);
+            const reason = isNoExpiry
+              ? "Overstock produk non-pangan: diskon untuk mempercepat perputaran rak."
+              : `Sisa ${left} hari simpan: promo terukur agar stok terserap optimal.`;
             return {
               batchId: batch.id,
               selected: true,
@@ -96,7 +109,7 @@ export async function POST(request: Request) {
               finalPrice,
               hppUnit: batch.product.hpp,
               daysToExpiry: left,
-              reason: `Rescue promo H-${left} kategori ${batch.product.category}.`,
+              reason,
               writeOffAvoided: batch.qty * batch.product.hpp,
             };
           }),
@@ -104,7 +117,7 @@ export async function POST(request: Request) {
       },
     });
 
-    const rawToken = randomBytes(24).toString("base64url");
+    const rawToken = randomBytes(24).toString("hex");
     const tokenHash = createHash("sha256").update(rawToken).digest("hex");
     await prisma.bossToken.create({
       data: {
@@ -114,16 +127,19 @@ export async function POST(request: Request) {
       },
     });
 
-    const reviewUrl = `${appUrl}/boss-review?token=${encodeURIComponent(rawToken)}`;
-    const html = `<!doctype html><html lang="id"><body style="margin:0;padding:24px;background:#f4f5f3;font-family:sans-serif;color:#17201f;"><div style="max-width:540px;margin:0 auto;background:#fff;border:1px solid #dcdcd6;border-radius:12px;overflow:hidden;"><div style="background:#0b6b66;color:#fff;padding:20px;"><h1 style="margin:0;font-size:18px;">Stokita v3.0 — Simulasi Review Bos</h1><p style="margin:6px 0 0;font-size:13px;">Promo ${promoDate} (${batches.length} SKU aktif)</p></div><div style="padding:20px;"><p style="font-size:14px;">Etalase direset dengan ${batches.length} produk aktif dan tautan review bos siap diuji.</p><a href="${reviewUrl}" style="display:inline-block;background:#ffc94a;color:#17201f;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:8px;margin-top:8px;">Buka Halaman Review Bos</a></div></div></body></html>`;
-
+    const reviewUrl = `${appUrl}/boss-review?token=${rawToken}`;
     await prisma.emailLog.create({
       data: {
-        draftId: draft.id,
         to: process.env.BOSS_EMAIL || "bos@stokita.demo",
-        subject: `[Stokita Demo] Review Promo ${promoDate} (${batches.length} SKU)`,
-        html,
+        subject: `[Stokita] Review Promo Ritel ${promoDate} (${batches.length} SKU)`,
+        htmlBody: `<div style="font-family:sans-serif;max-width:600px;margin:0 auto;padding:24px;border:1px solid #dce3de;border-radius:12px;">
+          <h2 style="color:#066839;margin-top:0;">Permintaan Persetujuan Promo Ritel</h2>
+          <p>Draf promo ritel untuk <strong>${promoDate}</strong> mencakup <strong>${batches.length} SKU</strong> di seluruh kategori.</p>
+          <p style="margin:24px 0;"><a href="${reviewUrl}" style="background:#066839;color:#ffffff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:700;">Buka Halaman Review Bos</a></p>
+          <p style="font-size:12px;color:#55665e;">Tautan: ${reviewUrl}</p>
+        </div>`,
         status: "SUCCESS",
+        note: "Demo reset retail",
       },
     });
   }
@@ -131,11 +147,14 @@ export async function POST(request: Request) {
   await prisma.auditLog.create({
     data: {
       actor: session.user.email,
-      action: "DEMO_RESET_STOREFRONT",
-      entityId: "storefront",
-      note: `Etalase direset ulang dengan ${batches.length} promo aktif siap demo.`,
+      action: "DEMO_RESET",
+      note: `Etalase demo di-reset dengan ${batches.length} SKU promo ritel aktif`,
     },
   });
 
-  return NextResponse.json({ ok: true, activePromos: batches.length });
+  return NextResponse.json({
+    ok: true,
+    activeCount: batches.length,
+    message: `Etalase demo aktif kembali dengan ${batches.length} SKU ritel di seluruh kategori.`,
+  });
 }

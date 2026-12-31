@@ -78,7 +78,7 @@ model Batch {
   product    Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
   batchCode  String      @unique
   qty        Int
-  expiresAt  DateTime
+  expiresAt  DateTime?
   receivedAt DateTime    @default(now())
   promoItems PromoItem[]
 

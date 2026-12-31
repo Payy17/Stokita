@@ -132,6 +132,14 @@ table {
   font-variant-numeric: tabular-nums;
 }
 
+.intro-curtain-boot {
+  display: none;
+}
+
+html[data-intro-pending="1"] .intro-curtain-boot {
+  display: flex;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

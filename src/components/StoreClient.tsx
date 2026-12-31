@@ -21,7 +21,8 @@ import {
   X,
 } from "lucide-react";
 import { CATEGORY_LABELS, CATEGORY_OPTIONS, formatRupiah } from "@/lib/format";
-import { formatWibDateTime, formatWibTime } from "@/lib/wib";
+import { formatWibDateTime, NO_EXPIRY_DAYS, resolveSessionDisplay } from "@/lib/wib";
+import { ProductVisual } from "@/components/RetailArt";
 import { StokitaLogo } from "@/components/StokitaLogo";
 import type { Category } from "@prisma/client";
 
@@ -82,13 +83,6 @@ function saveCodeList(codes: string[]) {
   }
 }
 
-const CATEGORY_IMAGE: Record<Category, string> = {
-  KEBUTUHAN_HARIAN: "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=640&q=80",
-  MAKANAN_KEMASAN: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=640&q=80",
-  MINUMAN_DAIRY: "https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=640&q=80",
-  PERAWATAN_RUMAH: "https://images.unsplash.com/photo-1585421514738-01798e348b17?auto=format&fit=crop&w=640&q=80",
-};
-
 const CATEGORY_ICON: Record<"ALL" | Category, React.ComponentType<{ className?: string }>> = {
   ALL: LayoutGrid,
   KEBUTUHAN_HARIAN: ShoppingBag,
@@ -99,20 +93,12 @@ const CATEGORY_ICON: Record<"ALL" | Category, React.ComponentType<{ className?: 
 
 type SortKey = "urgent" | "discount" | "cheapest";
 
-function formatCountdown(targetIso: string, nowMs: number): string {
-  const diff = Math.max(0, new Date(targetIso).getTime() - nowMs);
-  const totalSeconds = Math.floor(diff / 1000);
-  const hours = String(Math.floor(totalSeconds / 3600)).padStart(2, "0");
-  const minutes = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, "0");
-  const seconds = String(totalSeconds % 60).padStart(2, "0");
-  return `${hours}:${minutes}:${seconds}`;
-}
-
 function statusText(daysLeft: number): string {
+  if (daysLeft >= NO_EXPIRY_DAYS) return "Overstock";
   if (daysLeft <= 0) return "Hari terakhir";
-  if (daysLeft <= 3) return "Mendesak";
   if (daysLeft <= 7) return "Segera habiskan";
-  return "Mulai promo";
+  if (daysLeft <= 21) return "Promo stok";
+  return "Slow-moving";
 }
 
 export function StoreClient({
@@ -138,6 +124,15 @@ export function StoreClient({
   const [lookupCode, setLookupCode] = useState("");
   const [lookupError, setLookupError] = useState<string | null>(null);
   const [lookupLoading, setLookupLoading] = useState(false);
+  const [highlightedSku, setHighlightedSku] = useState<string | null>(null);
+
+  useEffect(() => {
+    const sku = new URLSearchParams(window.location.search).get("sku");
+    if (!sku) return;
+    setHighlightedSku(sku);
+    const el = document.getElementById(`sku-${sku}`);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, []);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
 
   const fetchLatest = useCallback(async () => {
@@ -292,8 +287,7 @@ export function StoreClient({
     }
   }
 
-  const countdownTarget =
-    session?.state === "UPCOMING" ? session.releaseAt : session?.state === "LIVE" ? session.endsAt : null;
+  const sessionDisplay = resolveSessionDisplay(session, nowMs);
 
   return (
     <div className="min-h-screen bg-[#f5f3ee] text-[#11221a]">
@@ -334,7 +328,7 @@ export function StoreClient({
               }`}
             >
               <MapPin className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Maps</span>
+              <span className="hidden sm:inline">Lokasi Toko</span>
             </button>
             <Link
               href="/login"
@@ -503,37 +497,27 @@ export function StoreClient({
           </section>
         ) : (
         <>
-        <section className="pos-card-teal p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <section className="pos-card-teal p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold text-white/85 flex items-center gap-1.5">
-              <Clock className="w-4 h-4" />
-              Sesi Flash Sale 16:00 WIB
+            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#dfb15b] flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+              {sessionDisplay.badge}
             </p>
-            <h1 className="text-xl sm:text-2xl font-extrabold mt-1">
-              {!session
-                ? "Belum Ada Sesi Promo Aktif"
-                : session.state === "UPCOMING"
-                  ? "Promo Dibuka Pukul 16:00 WIB"
-                  : session.state === "LIVE"
-                    ? "Promo Sedang Berlangsung"
-                    : "Sesi Promo Hari Ini Ditutup"}
+            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight mt-1.5">
+              {sessionDisplay.headline}
             </h1>
-            {session && (
-              <p className="text-xs text-white/80 mt-1">
-                Pengambilan: {formatWibTime(new Date(session.releaseAt))} – {formatWibTime(new Date(session.endsAt))}
-              </p>
-            )}
+            <p className="text-xs text-[#fcfbf9]/80 mt-1">
+              Pengambilan: {sessionDisplay.windowText}
+            </p>
           </div>
-          {countdownTarget && (
-            <div className="bg-[#0a1a13] border border-white/15 rounded-lg px-4 py-2.5 text-center self-start sm:self-auto">
-              <p className="text-[10px] text-white/80 uppercase tracking-wider font-semibold">
-                {session?.state === "UPCOMING" ? "Buka dalam" : "Tutup dalam"}
-              </p>
-              <p className="text-2xl font-extrabold font-mono tracking-wider tabular-nums">
-                {formatCountdown(countdownTarget, nowMs)}
-              </p>
-            </div>
-          )}
+          <div className="bg-[#0a1a13] border border-[#fcfbf9]/15 rounded-xl px-4 py-3 text-center self-start sm:self-auto min-w-[160px]">
+            <p className="text-[10px] text-[#fcfbf9]/75 uppercase tracking-wider font-semibold">
+              {sessionDisplay.countdownLabel}
+            </p>
+            <p className="text-2xl font-extrabold font-mono tracking-wider tabular-nums mt-0.5" suppressHydrationWarning>
+              {sessionDisplay.countdownText}
+            </p>
+          </div>
         </section>
 
         {receipt && (
@@ -649,49 +633,57 @@ export function StoreClient({
             {filteredItems.map((item) => {
               const inCart = cart[item.id] || 0;
               const status = statusText(item.daysToExpiry);
+              const isNoExpiry = item.daysToExpiry >= NO_EXPIRY_DAYS;
+              const isHighlighted = highlightedSku === item.id;
 
               return (
-                <article key={item.id} className="pos-card overflow-hidden flex flex-col">
-                  <div className="relative h-36 bg-[#e6f2ec]">
-                    <img
-                      src={CATEGORY_IMAGE[item.category]}
-                      alt={item.productName}
-                      className="w-full h-full object-cover"
-                    />
+                <article
+                  id={`sku-${item.id}`}
+                  key={item.id}
+                  className={`pos-card lift overflow-hidden flex flex-col transition-all ${
+                    isHighlighted ? "ring-2 ring-[#066839] ring-offset-2 ring-offset-[#f5f3ee]" : ""
+                  }`}
+                >
+                  <div className="relative aspect-[4/3] overflow-hidden">
+                    <ProductVisual name={item.productName} category={item.category} />
                     {item.discountPct > 0 && (
                       <span
-                        className={`absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded text-xs font-extrabold ${
+                        className={`absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-md text-xs font-extrabold tabular-nums ${
                           item.discountPct >= 40
-                            ? "bg-[#b3261e] text-white"
-                            : "bg-[#dfb15b] text-[#11221a]"
+                            ? "bg-[#b85d34] text-[#fcfbf9]"
+                            : "bg-[#066839] text-[#fcfbf9]"
                         }`}
                       >
                         -{item.discountPct}%
                       </span>
                     )}
                     <span
-                      className={`absolute top-2.5 left-2.5 px-2 py-0.5 rounded text-[11px] font-bold ${
-                        item.daysToExpiry <= 1
-                          ? "bg-[#fce8e6] text-[#b3261e]"
-                          : item.daysToExpiry <= 3
-                            ? "bg-[#f8ecd6] text-[#11221a]"
-                            : "bg-white text-[#066839]"
+                      className={`absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-md text-[11px] font-bold ${
+                        isNoExpiry
+                          ? "bg-[#fcfbf9]/95 text-[#11221a]"
+                          : item.daysToExpiry <= 4
+                            ? "bg-[#fce8e6] text-[#b3261e]"
+                            : item.daysToExpiry <= 14
+                              ? "bg-[#f8ecd6] text-[#11221a]"
+                              : "bg-[#fcfbf9]/95 text-[#066839]"
                       }`}
                     >
-                      H-{item.daysToExpiry} · {status}
+                      {isNoExpiry ? "Non-Pangan · Overstock" : `H-${item.daysToExpiry} · ${status}`}
                     </span>
                   </div>
 
                   <div className="p-4 flex-1 flex flex-col justify-between gap-3">
                     <div>
-                      <p className="text-[11px] font-semibold text-[#55665e]">
+                      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#55665e]">
                         {CATEGORY_LABELS[item.category]}
                       </p>
-                      <h3 className="font-bold text-[#11221a] text-sm mt-0.5 leading-snug">
+                      <h3 className="font-bold text-[#11221a] text-sm mt-1 leading-snug">
                         {item.productName}
                       </h3>
                       <p className="text-xs text-[#55665e] mt-1.5">
-                        Kedaluwarsa: {item.daysToExpiry === 0 ? "Hari ini" : `${item.daysToExpiry} hari lagi`}
+                        {isNoExpiry
+                          ? "Status: Stok berlebih (non-pangan)"
+                          : `Simpan: ${item.daysToExpiry === 0 ? "Hari ini" : `${item.daysToExpiry} hari lagi`}`}
                       </p>
                       <p className="text-xs text-[#55665e]">
                         Sisa stok: <strong className="text-[#11221a]">{item.stockLeft} {item.unit}</strong>
