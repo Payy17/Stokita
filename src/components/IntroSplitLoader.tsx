@@ -45,13 +45,12 @@ function StokitaMonogram({ scaleUp }: { scaleUp: boolean }) {
       transition={{ duration: 0.7, ease: SPLIT_EASE }}
       className="relative flex items-center justify-center select-none"
     >
-      <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-[28px] bg-[#066839] shadow-[0_24px_54px_-16px_rgba(0,0,0,0.7)] ring-1 ring-[#fcfbf9]/18 flex items-center justify-center">
-        <svg viewBox="0 0 96 96" className="w-16 h-16 sm:w-20 sm:h-20" fill="none" aria-hidden="true">
-          <path
-            d="M32 28C32 21.37 37.37 16 44 16H64C67.31 16 70 18.69 70 22V26C70 29.31 67.31 32 64 32H46C43.79 32 42 33.79 42 36C42 37.65 43.02 39.13 44.56 39.72L58.44 45.06C65.4 47.74 70 54.42 70 61.88V64C70 72.84 62.84 80 54 80H32C28.69 80 26 77.31 26 74V70C26 66.69 28.69 64 32 64H52C54.21 64 56 62.21 56 60C56 58.35 54.98 56.87 53.44 56.28L39.56 50.94C32.6 48.26 28 41.58 28 34.12V32C28 29.79 29.79 28 32 28Z"
-            fill="#fcfbf9"
-          />
-        </svg>
+      <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-[28px] bg-[#fcfbf9] shadow-[0_24px_54px_-16px_rgba(0,0,0,0.7)] ring-1 ring-[#fcfbf9]/25 p-2 flex items-center justify-center overflow-hidden">
+        <img
+          src="/images/stokita-mark.png"
+          alt="Stokita"
+          className="w-full h-full object-contain mix-blend-multiply"
+        />
       </div>
     </motion.div>
   );
