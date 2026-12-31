@@ -213,16 +213,16 @@ async function main() {
     const totalSaved = promoItemsData.reduce((s, i) => s + i.writeOffAvoided, 0);
     await prisma.emailLog.create({
       data: {
+        draftId: draft.id,
         to: process.env.BOSS_EMAIL || "bos@stokita.demo",
         subject: `[Stokita] Review Promo Ritel ${promoDate} (${promoItemsData.length} SKU)`,
-        htmlBody: `<div style="font-family:sans-serif;max-width:600px;margin:0 auto;padding:24px;border:1px solid #dce3de;border-radius:12px;">
+        html: `<div style="font-family:sans-serif;max-width:600px;margin:0 auto;padding:24px;border:1px solid #dce3de;border-radius:12px;">
           <h2 style="color:#066839;margin-top:0;">Permintaan Persetujuan Promo Ritel</h2>
           <p>Draf promo ritel untuk <strong>${promoDate}</strong> mencakup <strong>${promoItemsData.length} SKU</strong> di 4 kategori dengan estimasi penyelamatan modal <strong>Rp ${totalSaved.toLocaleString("id-ID")}</strong>.</p>
           <p style="margin:24px 0;"><a href="${reviewUrl}" style="background:#066839;color:#ffffff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:700;">Buka Halaman Review Bos</a></p>
           <p style="font-size:12px;color:#55665e;">Tautan: ${reviewUrl}</p>
         </div>`,
         status: "SUCCESS",
-        note: "Demo seed retail",
       },
     });
   }
