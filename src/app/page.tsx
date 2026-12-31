@@ -1,135 +1,273 @@
 import Link from "next/link";
-import { ArrowRight, Mail, ShoppingBag } from "lucide-react";
+import { ArrowRight, ArrowUpRight, KeyRound, ShoppingBasket, Store } from "lucide-react";
+import type { Category } from "@prisma/client";
 import { HeroSessionCard } from "@/components/HeroSessionCard";
-import { MiniCoin3D, MiniFlame3D, StockBox3D } from "@/components/RetailArt";
+import { ClipReveal, ParallaxWord, ScrollReveal } from "@/components/MotionPrimitives";
+import { RescueBag3D } from "@/components/RetailArt";
 import { StokitaLogo } from "@/components/StokitaLogo";
+import { CATEGORY_LABELS } from "@/lib/format";
 import { prisma } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
-const HERO_IMAGE =
-  "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1600&q=85";
+const CATEGORY_IMAGE: Record<Category, string> = {
+  KEBUTUHAN_HARIAN: "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=640&q=75",
+  MAKANAN_KEMASAN: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=640&q=75",
+  MINUMAN_DAIRY: "https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=640&q=75",
+  PERAWATAN_RUMAH: "https://images.unsplash.com/photo-1585421514738-01798e348b17?auto=format&fit=crop&w=640&q=75",
+};
 
-async function loadHeroMetrics(): Promise<{ activeSkuCount: number; totalUnits: number }> {
+type Featured = {
+  id: string;
+  name: string;
+  category: Category;
+  unit: string;
+  originalPrice: number;
+  finalPrice: number;
+  discountPct: number;
+  stockLeft: number;
+};
+
+const rupiah = (n: number) =>
+  new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n);
+
+async function loadLanding(): Promise<{ activeSkuCount: number; totalUnits: number; featured: Featured[] }> {
   try {
-    const activeDraft = await prisma.promoDraft.findFirst({
+    const draft = await prisma.promoDraft.findFirst({
       where: { status: "APPROVED" },
       orderBy: { createdAt: "desc" },
-      include: { items: { where: { selected: true, stockLeft: { gt: 0 } } } },
+      include: {
+        items: {
+          where: { selected: true, stockLeft: { gt: 0 } },
+          include: { batch: { include: { product: true } } },
+          orderBy: { discountPct: "desc" },
+        },
+      },
     });
-    if (!activeDraft) return { activeSkuCount: 0, totalUnits: 0 };
+    if (!draft) return { activeSkuCount: 0, totalUnits: 0, featured: [] };
     return {
-      activeSkuCount: activeDraft.items.length,
-      totalUnits: activeDraft.items.reduce((sum, item) => sum + item.stockLeft, 0),
+      activeSkuCount: draft.items.length,
+      totalUnits: draft.items.reduce((sum, item) => sum + item.stockLeft, 0),
+      featured: draft.items.slice(0, 4).map((item) => ({
+        id: item.id,
+        name: item.batch.product.name,
+        category: item.batch.product.category,
+        unit: item.batch.product.unit,
+        originalPrice: item.originalPrice,
+        finalPrice: item.finalPrice,
+        discountPct: item.discountPct,
+        stockLeft: item.stockLeft,
+      })),
     };
   } catch {
-    return { activeSkuCount: 0, totalUnits: 0 };
+    return { activeSkuCount: 0, totalUnits: 0, featured: [] };
   }
 }
 
+const STEPS = [
+  {
+    icon: ShoppingBasket,
+    title: "Pilih produk hemat",
+    body: "Stok ritel yang masih layak pakai, dengan harga yang benar-benar dipangkas.",
+  },
+  {
+    icon: KeyRound,
+    title: "Klaim tanpa login",
+    body: "Isi nama, tekan klaim, dan kode ambil unik langsung muncul dalam hitungan detik.",
+  },
+  {
+    icon: Store,
+    title: "Ambil & bayar di kasir",
+    body: "Tunjukkan kode di kasir. Barangmu sudah disisihkan, tinggal bayar dan bawa pulang.",
+  },
+];
+
 export default async function HomePage() {
-  const { activeSkuCount, totalUnits } = await loadHeroMetrics();
+  const { activeSkuCount, totalUnits, featured } = await loadLanding();
+  const topDiscount = featured.reduce((max, item) => Math.max(max, item.discountPct), 0);
 
   return (
-    <main className="min-h-screen bg-[#f1f1ed] text-[#17201f] overflow-x-hidden">
-      <section className="relative min-h-[82vh] flex flex-col justify-between overflow-hidden bg-[#08514d]">
-        <img
-          src={HERO_IMAGE}
-          alt="Rak produk segar dan stok harian Stokita"
-          className="absolute inset-0 w-full h-full object-cover object-center"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#062f2c] via-[#0b6b66]/75 to-[#062f2c]/55"
-        />
-
-        <header className="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-8 h-20 flex items-center justify-between">
-          <Link href="/" className="flex items-center">
-            <StokitaLogo size="md" onDark />
-          </Link>
+    <main className="min-h-screen bg-[#f4efe6] text-[#1c1815] overflow-x-hidden">
+      <header className="w-full max-w-6xl mx-auto px-5 sm:px-8 h-20 flex items-center justify-between">
+        <Link href="/" aria-label="Beranda Stokita" className="inline-flex items-center min-h-11">
+          <StokitaLogo size="md" />
+        </Link>
+        <nav className="flex items-center gap-1 sm:gap-3">
           <Link
-            href="/login"
-            className="px-4 py-2 rounded-lg bg-white/15 backdrop-blur border border-white/25 text-white text-xs font-bold hover:bg-white/25 transition-colors inline-flex items-center gap-1.5"
+            href="/store"
+            className="hidden sm:inline-flex items-center min-h-11 px-3 text-sm font-semibold text-[#1c1815] hover:text-[#b85d34] transition-colors"
           >
-            <Mail className="w-3.5 h-3.5" />
+            Etalase Promo
+          </Link>
+          <Link href="/login" className="pos-btn-primary inline-flex items-center gap-1.5 px-5 text-sm">
             Masuk Gudang
           </Link>
-        </header>
+        </nav>
+      </header>
 
-        <div className="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-8 pb-14 pt-12 grid lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-7 space-y-5">
-            <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#ffc94a]">
-              Sesi Flash Sale 16:00 WIB
+      <section className="relative w-full max-w-6xl mx-auto px-5 sm:px-8 pt-4 pb-16 sm:pb-24">
+        <ParallaxWord
+          word="HEMAT"
+          className="absolute inset-x-0 top-6 sm:top-0 text-center font-display font-bold leading-none tracking-[-0.06em] text-[clamp(6rem,24vw,19rem)] text-[#1c1815]/[0.06]"
+        />
+
+        <div className="relative grid lg:grid-cols-12 gap-10 items-center">
+          <div className="lg:col-span-6 space-y-6">
+            <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#b85d34]">
+              Sesi promo harian · 16:00 WIB
             </p>
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-[1.08]">
-              Selamatkan stok ritel sebelum kedaluwarsa.
-            </h1>
-            <p className="text-sm sm:text-base text-white/85 max-w-xl leading-relaxed">
-              Temukan kebutuhan harian, makanan kemasan, minuman, dan produk rumah berkualitas dengan harga hemat langsung dari rak toko kami. Pesan tanpa login, ambil cepat di kasir.
+            <ClipReveal>
+              <h1 className="font-bold tracking-[-0.035em] leading-[0.98] text-[clamp(2.6rem,7.5vw,5.25rem)]">
+                Belanja harian, harga yang lebih ramah.
+              </h1>
+            </ClipReveal>
+            <p className="text-base sm:text-lg text-[#6b625a] max-w-md leading-relaxed">
+              Kebutuhan rumah, makanan kemasan, dan minuman pilihan dengan potongan nyata. Klaim online, ambil di toko.
             </p>
-            <div className="flex flex-col sm:flex-row gap-3 pt-2">
-              <Link
-                href="/store"
-                className="pos-btn-primary px-8 inline-flex items-center justify-center gap-2 text-sm transition-transform hover:-translate-y-0.5 active:scale-[0.98]"
-              >
-                <ShoppingBag className="w-4 h-4" />
-                Lihat Promo
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-            <p className="text-xs font-semibold text-white/75 pt-1">
-              Diskon hingga 70% · Pesan tanpa login · Verifikasi cepat di kasir
-            </p>
+            <Link
+              href="/store"
+              className="group pos-btn-primary inline-flex items-center gap-2 pl-7 pr-5 text-sm"
+            >
+              Lihat Promo
+              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+            </Link>
           </div>
 
-          <div className="lg:col-span-5">
-            <HeroSessionCard activeSkuCount={activeSkuCount} totalUnits={totalUnits} />
+          <div className="lg:col-span-6 relative">
+            <div className="relative mx-auto max-w-md">
+              <div
+                aria-hidden="true"
+                className="absolute inset-x-6 top-10 bottom-16 rounded-[28px] bg-[#e9dfcf]"
+              />
+              <RescueBag3D className="relative w-full h-auto max-h-[320px] -mb-16" />
+              <div className="relative">
+                <HeroSessionCard activeSkuCount={activeSkuCount} totalUnits={totalUnits} />
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="w-full max-w-6xl mx-auto px-5 sm:px-8 py-14 sm:py-16">
-        <div className="text-center max-w-lg mx-auto mb-10">
-          <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#0b6b66]">
-            Kenapa Stokita
-          </p>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#17201f] mt-1.5">
-            Hemat harian yang rapi dan terpercaya
+      <section className="bg-[#fcfbf8] border-y border-[rgb(28_24_21/0.07)]">
+        <div className="w-full max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-24">
+          <ScrollReveal className="max-w-xl">
+            <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#b85d34]">Cara belanja</p>
+            <h2 className="mt-3 font-bold tracking-[-0.03em] leading-[1.02] text-[clamp(2rem,5vw,3.25rem)]">
+              Tiga langkah, tanpa antre panjang.
+            </h2>
+          </ScrollReveal>
+
+          <ol className="mt-12 grid md:grid-cols-3 gap-8 md:gap-6">
+            {STEPS.map((step, index) => (
+              <li key={step.title} className="border-t border-[#1c1815] pt-6">
+                <ScrollReveal delay={index * 0.1}>
+                  <div className="flex items-center justify-between">
+                    <span className="font-display text-5xl font-semibold text-[#1c1815]/25 tabular-nums">
+                      0{index + 1}
+                    </span>
+                    <step.icon className="w-6 h-6 text-[#b85d34]" strokeWidth={1.5} aria-hidden="true" />
+                  </div>
+                  <h3 className="mt-6 text-xl font-bold">{step.title}</h3>
+                  <p className="mt-2 text-[#6b625a] leading-relaxed">{step.body}</p>
+                </ScrollReveal>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="w-full max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-24">
+        <ScrollReveal className="text-center max-w-2xl mx-auto">
+          <h2 className="font-bold tracking-[-0.035em] leading-[1] text-[clamp(2.25rem,6vw,4rem)]">
+            Temukan hemat harianmu.
           </h2>
-        </div>
+          <Link href="/store" className="mt-7 pos-btn-primary inline-flex items-center gap-2 px-7 text-sm">
+            Buka Etalase
+            <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+          </Link>
+        </ScrollReveal>
 
-        <div className="grid sm:grid-cols-3 gap-5">
-          <div className="pos-card p-6 transition-transform hover:-translate-y-1">
-            <div className="w-14 h-14 rounded-xl bg-[#e3f1ef] flex items-center justify-center mb-4">
-              <StockBox3D className="w-10 h-10" />
-            </div>
-            <h3 className="font-extrabold text-[#17201f] text-base">Diskon Tepat Waktu</h3>
-            <p className="text-xs sm:text-sm text-[#566260] mt-1.5 leading-relaxed">
-              Potongan harga otomatis menyesuaikan sisa hari simpan sehingga produk tetap layak dan terjangkau.
-            </p>
-          </div>
+        {featured.length > 0 ? (
+          <ul className="mt-12 grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            {featured.map((item, index) => (
+              <li key={item.id} className="h-full">
+                <ScrollReveal delay={index * 0.08} className="lift h-full bg-[#fcfbf8] rounded-[18px] border border-[rgb(28_24_21/0.09)] overflow-hidden flex flex-col">
+                  <div className="relative aspect-[4/3] bg-[#ece5d9]">
+                    <img
+                      src={CATEGORY_IMAGE[item.category]}
+                      alt={`Produk ${CATEGORY_LABELS[item.category]}: ${item.name}`}
+                      loading="lazy"
+                      className="absolute inset-0 w-full h-full object-cover"
+                    />
+                    <span className="absolute top-3 left-3 rounded-md bg-[#b85d34] text-[#fcfbf8] text-xs font-bold px-2 py-1 tabular-nums">
+                      -{item.discountPct}%
+                    </span>
+                  </div>
+                  <div className="p-4 flex flex-col flex-1">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#6b625a]">
+                      {CATEGORY_LABELS[item.category]}
+                    </p>
+                    <h3 className="mt-1.5 font-bold leading-snug line-clamp-2">{item.name}</h3>
+                    <div className="mt-auto pt-4 flex items-end justify-between gap-2">
+                      <div>
+                        <p className="text-xs text-[#8a8077] line-through tabular-nums">{rupiah(item.originalPrice)}</p>
+                        <p className="text-lg font-bold tabular-nums">{rupiah(item.finalPrice)}</p>
+                      </div>
+                      <p className="text-xs text-[#6b625a] tabular-nums">Sisa {item.stockLeft} {item.unit}</p>
+                    </div>
+                    <Link
+                      href="/store"
+                      className="mt-4 pos-btn-outline inline-flex items-center justify-center text-sm"
+                    >
+                      Klaim
+                    </Link>
+                  </div>
+                </ScrollReveal>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-12 text-center text-[#6b625a]">
+            Belum ada promo yang tayang hari ini. Daftar promo dibuka setiap pukul 16:00 WIB.
+          </p>
+        )}
+      </section>
 
-          <div className="pos-card p-6 transition-transform hover:-translate-y-1">
-            <div className="w-14 h-14 rounded-xl bg-[#fff4d6] flex items-center justify-center mb-4">
-              <MiniCoin3D className="w-10 h-10" />
-            </div>
-            <h3 className="font-extrabold text-[#17201f] text-base">Harga Terverifikasi</h3>
-            <p className="text-xs sm:text-sm text-[#566260] mt-1.5 leading-relaxed">
-              Setiap daftar promo ditinjau staf dan disetujui pemilik toko sebelum ditayangkan ke etalase.
+      <section className="relative overflow-hidden bg-[#1c1815] text-[#fcfbf8]">
+        <p
+          aria-hidden="true"
+          className="absolute inset-x-0 top-1/2 -translate-y-1/2 whitespace-nowrap text-center font-display font-bold leading-none tracking-[-0.05em] text-[clamp(5rem,18vw,15rem)] text-[#fcfbf8]/[0.05]"
+        >
+          16:00 WIB
+        </p>
+        <div className="relative w-full max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-24 grid md:grid-cols-2 gap-8 items-end">
+          <ScrollReveal>
+            <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#dfb15b]">Sorotan sesi hari ini</p>
+            <h2 className="mt-3 font-bold tracking-[-0.03em] leading-[1.02] text-[clamp(2rem,5vw,3.5rem)]">
+              {topDiscount > 0 ? `Hemat sampai ${topDiscount}% hari ini.` : "Promo baru setiap sore."}
+            </h2>
+          </ScrollReveal>
+          <ScrollReveal delay={0.1} className="md:justify-self-end space-y-5">
+            <p className="text-[#fcfbf8]/70 max-w-sm leading-relaxed">
+              {activeSkuCount > 0
+                ? `${activeSkuCount} produk dengan total ${totalUnits} unit siap diklaim. Stok terbatas, siapa cepat dia dapat.`
+                : "Etalase diperbarui setiap hari pukul 16:00 WIB dengan produk pilihan dari rak toko."}
             </p>
-          </div>
-
-          <div className="pos-card p-6 transition-transform hover:-translate-y-1">
-            <div className="w-14 h-14 rounded-xl bg-[#fce8e6] flex items-center justify-center mb-4">
-              <MiniFlame3D className="w-10 h-10" />
-            </div>
-            <h3 className="font-extrabold text-[#17201f] text-base">Stok Aman &amp; Ambil Cepat</h3>
-            <p className="text-xs sm:text-sm text-[#566260] mt-1.5 leading-relaxed">
-              Jumlah stok selalu diperbarui saat kamu memesan, lalu cukup tunjukkan kode klaim di meja kasir.
-            </p>
-          </div>
+            <Link
+              href="/store"
+              className="inline-flex items-center gap-2 min-h-11 px-6 rounded-full bg-[#fcfbf8] text-[#1c1815] text-sm font-bold hover:bg-[#dfb15b] transition-colors"
+            >
+              Lihat Promo
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </Link>
+          </ScrollReveal>
         </div>
       </section>
+
+      <footer className="w-full max-w-6xl mx-auto px-5 sm:px-8 py-8 flex flex-col sm:flex-row gap-3 justify-between text-sm text-[#6b625a]">
+        <p>Stokita Retail · Waktu Indonesia Barat</p>
+        <Link href="/login" className="hover:text-[#1c1815] transition-colors">Area staf</Link>
+      </footer>
     </main>
   );
 }

@@ -59,11 +59,11 @@ export function LoginForm({ defaultEmail }: { defaultEmail: string }) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <label htmlFor="email" className="block text-xs font-bold text-[#566260] mb-1.5">
+        <label htmlFor="email" className="block text-xs font-bold text-[#6b625a] mb-1.5">
           Email Karyawan
         </label>
         <div className="relative">
-          <Mail className="w-4 h-4 text-[#566260] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Mail className="w-4 h-4 text-[#6b625a] absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
           <input
             id="email"
             type="email"
@@ -71,17 +71,17 @@ export function LoginForm({ defaultEmail }: { defaultEmail: string }) {
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             placeholder="staf@stokita.demo"
-            className="pos-input w-full pl-9 pr-3 text-sm"
+            className="pos-input w-full pl-10 pr-3 text-sm"
           />
         </div>
       </div>
 
       <div>
-        <label htmlFor="password" className="block text-xs font-bold text-[#566260] mb-1.5">
+        <label htmlFor="password" className="block text-xs font-bold text-[#6b625a] mb-1.5">
           Kata Sandi
         </label>
         <div className="relative">
-          <Lock className="w-4 h-4 text-[#566260] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Lock className="w-4 h-4 text-[#6b625a] absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
           <input
             id="password"
             type={showPassword ? "text" : "password"}
@@ -89,13 +89,13 @@ export function LoginForm({ defaultEmail }: { defaultEmail: string }) {
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             placeholder="Masukkan kata sandi"
-            className="pos-input w-full pl-9 pr-11 text-sm"
+            className="pos-input w-full pl-10 pr-12 text-sm"
           />
           <button
             type="button"
             onClick={() => setShowPassword((prev) => !prev)}
-            aria-label="Tampilkan kata sandi"
-            className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[40px] min-h-[40px] flex items-center justify-center text-[#566260] hover:text-[#17201f] cursor-pointer"
+            aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+            className="absolute right-0 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center text-[#6b625a] hover:text-[#1c1815] cursor-pointer"
           >
             {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
@@ -103,7 +103,7 @@ export function LoginForm({ defaultEmail }: { defaultEmail: string }) {
       </div>
 
       {error && (
-        <div className="p-3 rounded-lg bg-[#fce8e6] text-xs font-semibold text-[#b3261e]">
+        <div role="alert" className="p-3 rounded-xl bg-[#fce8e6] text-xs font-semibold text-[#b3261e]">
           {error}
         </div>
       )}
@@ -111,23 +111,23 @@ export function LoginForm({ defaultEmail }: { defaultEmail: string }) {
       <button
         type="submit"
         disabled={loading}
-        className="w-full h-11 rounded-xl bg-[#ffc94a] hover:bg-[#f2bb3a] text-[#17201f] font-bold text-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 transition-colors"
+        className="pos-btn-primary w-full text-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
       >
         {loading && <Loader2 className="w-4 h-4 animate-spin" />}
         Masuk
       </button>
 
       <div className="relative flex items-center py-0.5">
-        <span className="flex-1 h-px bg-[#e6e6e0]" />
-        <span className="px-3 text-[11px] font-medium text-[#7c8785]">atau</span>
-        <span className="flex-1 h-px bg-[#e6e6e0]" />
+        <span className="flex-1 h-px bg-[rgb(28_24_21/0.09)]" />
+        <span className="px-3 text-[11px] font-medium text-[#8a8077]">atau</span>
+        <span className="flex-1 h-px bg-[rgb(28_24_21/0.09)]" />
       </div>
 
       <button
         type="button"
         disabled={loading}
         onClick={handleDemoLogin}
-        className="w-full h-11 rounded-xl border border-[#0b6b66]/35 bg-[#e3f1ef]/70 hover:bg-[#d5ebe7] text-[#0b6b66] font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 transition-colors"
+        className="pos-btn-outline w-full text-xs sm:text-sm text-[#b85d34] border-[#b85d34]/35 bg-[#f6e7dc]/60 hover:bg-[#f6e7dc] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
       >
         Masuk sebagai Akun Demo (1-Klik)
       </button>

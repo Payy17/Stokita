@@ -1,53 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { animate, motion, useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { animate, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 
-export function AmbientBlobs() {
-  const reduced = useReducedMotion();
-  return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden -z-10">
-      <motion.div
-        className="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-[#d1fae5]/60 blur-3xl"
-        animate={reduced ? undefined : { x: [0, 18, 0], y: [0, 14, 0] }}
-        transition={{ duration: 11, repeat: Infinity, ease: "easeInOut" }}
-      />
-      <motion.div
-        className="absolute top-12 -right-24 w-96 h-96 rounded-full bg-[#fde68a]/45 blur-3xl"
-        animate={reduced ? undefined : { x: [0, -16, 0], y: [0, 20, 0] }}
-        transition={{ duration: 13, repeat: Infinity, ease: "easeInOut" }}
-      />
-      <motion.div
-        className="absolute -bottom-24 left-1/3 w-80 h-80 rounded-full bg-[#fed7aa]/40 blur-3xl"
-        animate={reduced ? undefined : { x: [0, 14, 0], y: [0, -16, 0] }}
-        transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
-      />
-    </div>
-  );
-}
-
-export function FloatingArt({
-  children,
-  className = "",
-  amplitude = 6,
-  duration = 4.2,
-}: {
-  children: React.ReactNode;
-  className?: string;
-  amplitude?: number;
-  duration?: number;
-}) {
-  const reduced = useReducedMotion();
-  return (
-    <motion.div
-      className={className}
-      animate={reduced ? undefined : { y: [0, -amplitude, 0] }}
-      transition={{ duration, repeat: Infinity, ease: "easeInOut" }}
-    >
-      {children}
-    </motion.div>
-  );
-}
+const EASE = [0.22, 1, 0.36, 1] as const;
 
 export function CountUpValue({
   value,
@@ -66,7 +22,7 @@ export function CountUpValue({
     }
     const controls = animate(0, value, {
       duration: 0.75,
-      ease: [0.22, 1, 0.36, 1],
+      ease: EASE,
       onUpdate: (latest) => setDisplay(latest),
     });
     return () => controls.stop();
@@ -103,9 +59,60 @@ export function RevealBlock({
       className={className}
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.42, delay, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.42, delay, ease: EASE }}
     >
       {children}
     </motion.div>
+  );
+}
+
+export function ScrollReveal({
+  children,
+  delay = 0,
+  className = "",
+}: {
+  children: React.ReactNode;
+  delay?: number;
+  className?: string;
+}) {
+  const reduced = useReducedMotion();
+  return (
+    <motion.div
+      className={className}
+      initial={reduced ? false : { opacity: 0, y: 28 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.55, delay, ease: EASE }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+export function ClipReveal({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  const reduced = useReducedMotion();
+  return (
+    <motion.div
+      className={className}
+      initial={reduced ? false : { clipPath: "inset(100% 0 0 0)", opacity: 0 }}
+      animate={{ clipPath: "inset(0% 0 0 0)", opacity: 1 }}
+      transition={{ duration: 0.5, ease: EASE }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+export function ParallaxWord({ word, className = "" }: { word: string; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const y = useTransform(scrollYProgress, [0, 1], [0, reduced ? 0 : 120]);
+  return (
+    <div ref={ref} aria-hidden="true" className={`pointer-events-none select-none ${className}`}>
+      <motion.span style={{ y }} className="block">
+        {word}
+      </motion.span>
+    </div>
   );
 }

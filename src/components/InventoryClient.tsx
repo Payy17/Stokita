@@ -27,9 +27,9 @@ export interface InventoryProduct {
 function expiryBadge(daysLeft: number): { label: string; className: string } {
   if (daysLeft < 0) return { label: "Kedaluwarsa", className: "bg-[#fce8e6] text-[#b3261e]" };
   if (daysLeft === 0) return { label: "Hari terakhir", className: "bg-[#fce8e6] text-[#b3261e]" };
-  if (daysLeft <= 3) return { label: `Mendesak (${daysLeft}h)`, className: "bg-[#fff4d6] text-[#17201f]" };
-  if (daysLeft <= 7) return { label: `Segera habiskan (${daysLeft}h)`, className: "bg-[#e3f1ef] text-[#0b6b66]" };
-  return { label: "Normal", className: "bg-[#f1f1ed] text-[#566260]" };
+  if (daysLeft <= 3) return { label: `Mendesak (${daysLeft}h)`, className: "bg-[#f8ecd6] text-[#1c1815]" };
+  if (daysLeft <= 7) return { label: `Segera habiskan (${daysLeft}h)`, className: "bg-[#f6e7dc] text-[#b85d34]" };
+  return { label: "Normal", className: "bg-[#f4efe6] text-[#6b625a]" };
 }
 
 export function InventoryClient({ initialProducts }: { initialProducts: InventoryProduct[] }) {
@@ -205,8 +205,8 @@ export function InventoryClient({ initialProducts }: { initialProducts: Inventor
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-[#17201f]">Produk &amp; Batch Stok</h1>
-          <p className="text-sm text-[#566260] mt-0.5">
+          <h1 className="text-2xl font-extrabold text-[#1c1815]">Produk &amp; Batch Stok</h1>
+          <p className="text-sm text-[#6b625a] mt-0.5">
             {products.length} produk aktif. Klik nama produk untuk edit atau hapus.
           </p>
         </div>
@@ -237,7 +237,7 @@ export function InventoryClient({ initialProducts }: { initialProducts: Inventor
       </div>
 
       <div className="relative max-w-md">
-        <Search className="w-4 h-4 text-[#566260] absolute left-3.5 top-1/2 -translate-y-1/2" />
+        <Search className="w-4 h-4 text-[#6b625a] absolute left-3.5 top-1/2 -translate-y-1/2" />
         <input
           type="search"
           value={query}
@@ -253,41 +253,41 @@ export function InventoryClient({ initialProducts }: { initialProducts: Inventor
             <button
               type="button"
               onClick={() => openEditModal(product)}
-              className="w-full text-left px-4 py-3.5 border-b border-[#dcdcd6] flex flex-wrap items-center justify-between gap-3 bg-[#fafaf8] hover:bg-[#e3f1ef]/50 transition-colors cursor-pointer"
+              className="w-full text-left px-4 py-3.5 border-b border-[#e4dccf] flex flex-wrap items-center justify-between gap-3 bg-[#fcfbf8] hover:bg-[#f6e7dc]/50 transition-colors cursor-pointer"
             >
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-[#0b6b66] text-white font-mono text-xs font-extrabold flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-lg bg-[#241e1a] text-white font-mono text-xs font-extrabold flex items-center justify-center shrink-0">
                   {product.sku.slice(0, 2)}
                 </div>
                 <div>
-                  <p className="font-bold text-[#17201f] inline-flex items-center gap-1.5">
+                  <p className="font-bold text-[#1c1815] inline-flex items-center gap-1.5">
                     {product.name}
-                    <Pencil className="w-3.5 h-3.5 text-[#566260]" />
+                    <Pencil className="w-3.5 h-3.5 text-[#6b625a]" />
                   </p>
-                  <p className="text-xs text-[#566260]">
+                  <p className="text-xs text-[#6b625a]">
                     {product.sku} · {CATEGORY_LABELS[product.category]} · Terjual 7h: {product.unitsSold7d} {product.unit}
                   </p>
                 </div>
               </div>
               <div className="text-right text-xs">
-                <p className="text-[#566260]">HPP: <strong className="text-[#17201f]">{formatRupiah(product.hpp)}</strong></p>
-                <p className="text-[#0b6b66]">Harga Normal: <strong>{formatRupiah(product.basePrice)}</strong></p>
+                <p className="text-[#6b625a]">HPP: <strong className="text-[#1c1815]">{formatRupiah(product.hpp)}</strong></p>
+                <p className="text-[#b85d34]">Harga Normal: <strong>{formatRupiah(product.basePrice)}</strong></p>
               </div>
             </button>
 
-            <div className="divide-y divide-[#ecece8]">
+            <div className="divide-y divide-[#ece5d9]">
               {product.batches.length === 0 ? (
-                <p className="px-4 py-3 text-xs text-[#566260]">Belum ada batch stok.</p>
+                <p className="px-4 py-3 text-xs text-[#6b625a]">Belum ada batch stok.</p>
               ) : (
                 product.batches.map((batch) => {
                   const badge = expiryBadge(batch.daysToExpiry);
                   return (
                     <div
                       key={batch.id}
-                      className="px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-sm hover:bg-[#f7f7f4]"
+                      className="px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-sm hover:bg-[#f8f4ec]"
                     >
                       <div className="flex items-center gap-3">
-                        <span className="font-mono text-xs font-bold bg-[#f1f1ed] px-2.5 py-1 rounded border border-[#dcdcd6]">
+                        <span className="font-mono text-xs font-bold bg-[#f4efe6] px-2.5 py-1 rounded border border-[#e4dccf]">
                           {batch.batchCode}
                         </span>
                         <span className={`px-2.5 py-1 rounded text-xs font-bold ${badge.className}`}>
@@ -298,18 +298,18 @@ export function InventoryClient({ initialProducts }: { initialProducts: Inventor
                         <button
                           type="button"
                           onClick={() => handleQtyChange(batch.id, batch.qty - 1)}
-                          className="w-9 h-9 rounded-lg border border-[#dcdcd6] font-bold hover:border-[#0b6b66] cursor-pointer"
+                          className="w-9 h-9 rounded-lg border border-[#e4dccf] font-bold hover:border-[#b85d34] cursor-pointer"
                           aria-label="Kurangi stok"
                         >
                           -
                         </button>
-                        <span className="w-20 text-center tabular-nums font-bold text-[#17201f]">
+                        <span className="w-20 text-center tabular-nums font-bold text-[#1c1815]">
                           {batch.qty} {product.unit}
                         </span>
                         <button
                           type="button"
                           onClick={() => handleQtyChange(batch.id, batch.qty + 1)}
-                          className="w-9 h-9 rounded-lg border border-[#dcdcd6] font-bold hover:border-[#0b6b66] cursor-pointer"
+                          className="w-9 h-9 rounded-lg border border-[#e4dccf] font-bold hover:border-[#b85d34] cursor-pointer"
                           aria-label="Tambah stok"
                         >
                           +
@@ -333,26 +333,26 @@ export function InventoryClient({ initialProducts }: { initialProducts: Inventor
       </div>
 
       <dialog ref={dialogRef} className="m-auto w-full max-w-md p-0 pos-card">
-        <div className="px-5 py-4 border-b border-[#dcdcd6] flex items-center justify-between">
-          <h2 className="font-extrabold text-[#17201f]">
+        <div className="px-5 py-4 border-b border-[#e4dccf] flex items-center justify-between">
+          <h2 className="font-extrabold text-[#1c1815]">
             {mode === "new" ? "Tambah Produk Baru" : "Tambah Batch ke Produk Ada"}
           </h2>
           <button
             type="button"
             onClick={() => dialogRef.current?.close()}
-            className="min-w-[44px] min-h-[44px] -mr-2 flex items-center justify-center rounded-lg hover:bg-[#f1f1ed] cursor-pointer"
+            className="min-w-[44px] min-h-[44px] -mr-2 flex items-center justify-center rounded-lg hover:bg-[#f4efe6] cursor-pointer"
             aria-label="Tutup"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
-          <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#f1f1ed] rounded-lg">
+          <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#f4efe6] rounded-lg">
             <button
               type="button"
               onClick={() => setMode("new")}
               className={`py-2 rounded-md text-xs font-bold cursor-pointer ${
-                mode === "new" ? "bg-white text-[#0b6b66] shadow-xs" : "text-[#566260]"
+                mode === "new" ? "bg-white text-[#b85d34] shadow-xs" : "text-[#6b625a]"
               }`}
             >
               Produk Baru
@@ -361,7 +361,7 @@ export function InventoryClient({ initialProducts }: { initialProducts: Inventor
               type="button"
               onClick={() => setMode("existing")}
               className={`py-2 rounded-md text-xs font-bold cursor-pointer ${
-                mode === "existing" ? "bg-white text-[#0b6b66] shadow-xs" : "text-[#566260]"
+                mode === "existing" ? "bg-white text-[#b85d34] shadow-xs" : "text-[#6b625a]"
               }`}
             >
               Batch Produk Ada
@@ -371,7 +371,7 @@ export function InventoryClient({ initialProducts }: { initialProducts: Inventor
           {mode === "new" ? (
             <>
               <div>
-                <label className="block text-xs font-bold text-[#566260] mb-1">Nama Produk</label>
+                <label className="block text-xs font-bold text-[#6b625a] mb-1">Nama Produk</label>
                 <input
                   required
                   value={productName}
@@ -382,7 +382,7 @@ export function InventoryClient({ initialProducts }: { initialProducts: Inventor
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-[#566260] mb-1">Kategori</label>
+                  <label className="block text-xs font-bold text-[#6b625a] mb-1">Kategori</label>
                   <select
                     value={category}
                     onChange={(event) => setCategory(event.target.value as Category)}
@@ -396,7 +396,7 @@ export function InventoryClient({ initialProducts }: { initialProducts: Inventor
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-[#566260] mb-1">Satuan</label>
+                  <label className="block text-xs font-bold text-[#6b625a] mb-1">Satuan</label>
                   <input
                     required
                     value={unit}
@@ -408,7 +408,7 @@ export function InventoryClient({ initialProducts }: { initialProducts: Inventor
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-[#566260] mb-1">HPP (Modal)</label>
+                  <label className="block text-xs font-bold text-[#6b625a] mb-1">HPP (Modal)</label>
                   <input
                     type="number"
                     min={100}
@@ -419,7 +419,7 @@ export function InventoryClient({ initialProducts }: { initialProducts: Inventor
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-[#566260] mb-1">Harga Normal</label>
+                  <label className="block text-xs font-bold text-[#6b625a] mb-1">Harga Normal</label>
                   <input
                     type="number"
                     min={500}
@@ -433,7 +433,7 @@ export function InventoryClient({ initialProducts }: { initialProducts: Inventor
             </>
           ) : (
             <div>
-              <label className="block text-xs font-bold text-[#566260] mb-1">Pilih Produk</label>
+              <label className="block text-xs font-bold text-[#6b625a] mb-1">Pilih Produk</label>
               <select
                 value={productId}
                 onChange={(event) => setProductId(event.target.value)}
@@ -449,7 +449,7 @@ export function InventoryClient({ initialProducts }: { initialProducts: Inventor
           )}
 
           <div>
-            <label className="block text-xs font-bold text-[#566260] mb-1">
+            <label className="block text-xs font-bold text-[#6b625a] mb-1">
               Kode Batch {mode === "new" ? "(opsional)" : ""}
             </label>
             <input
@@ -463,7 +463,7 @@ export function InventoryClient({ initialProducts }: { initialProducts: Inventor
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-[#566260] mb-1">Jumlah Stok</label>
+              <label className="block text-xs font-bold text-[#6b625a] mb-1">Jumlah Stok</label>
               <input
                 type="number"
                 min={1}
@@ -474,7 +474,7 @@ export function InventoryClient({ initialProducts }: { initialProducts: Inventor
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#566260] mb-1">Kedaluwarsa</label>
+              <label className="block text-xs font-bold text-[#6b625a] mb-1">Kedaluwarsa</label>
               <input
                 type="date"
                 required
@@ -497,12 +497,12 @@ export function InventoryClient({ initialProducts }: { initialProducts: Inventor
       </dialog>
 
       <dialog ref={editDialogRef} className="m-auto w-full max-w-md p-0 pos-card">
-        <div className="px-5 py-4 border-b border-[#dcdcd6] flex items-center justify-between">
-          <h2 className="font-extrabold text-[#17201f]">Edit Produk</h2>
+        <div className="px-5 py-4 border-b border-[#e4dccf] flex items-center justify-between">
+          <h2 className="font-extrabold text-[#1c1815]">Edit Produk</h2>
           <button
             type="button"
             onClick={() => editDialogRef.current?.close()}
-            className="min-w-[44px] min-h-[44px] -mr-2 flex items-center justify-center rounded-lg hover:bg-[#f1f1ed] cursor-pointer"
+            className="min-w-[44px] min-h-[44px] -mr-2 flex items-center justify-center rounded-lg hover:bg-[#f4efe6] cursor-pointer"
             aria-label="Tutup"
           >
             <X className="w-4 h-4" />
@@ -510,7 +510,7 @@ export function InventoryClient({ initialProducts }: { initialProducts: Inventor
         </div>
         <form onSubmit={handleSaveProduct} className="p-5 space-y-4">
           <div>
-            <label className="block text-xs font-bold text-[#566260] mb-1">Nama Produk</label>
+            <label className="block text-xs font-bold text-[#6b625a] mb-1">Nama Produk</label>
             <input
               required
               value={editName}
@@ -520,7 +520,7 @@ export function InventoryClient({ initialProducts }: { initialProducts: Inventor
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-[#566260] mb-1">Kategori</label>
+              <label className="block text-xs font-bold text-[#6b625a] mb-1">Kategori</label>
               <select
                 value={editCategory}
                 onChange={(event) => setEditCategory(event.target.value as Category)}
@@ -534,7 +534,7 @@ export function InventoryClient({ initialProducts }: { initialProducts: Inventor
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#566260] mb-1">Satuan</label>
+              <label className="block text-xs font-bold text-[#6b625a] mb-1">Satuan</label>
               <input
                 required
                 value={editUnit}
@@ -545,7 +545,7 @@ export function InventoryClient({ initialProducts }: { initialProducts: Inventor
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-[#566260] mb-1">HPP (Modal)</label>
+              <label className="block text-xs font-bold text-[#6b625a] mb-1">HPP (Modal)</label>
               <input
                 type="number"
                 min={100}
@@ -556,7 +556,7 @@ export function InventoryClient({ initialProducts }: { initialProducts: Inventor
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#566260] mb-1">Harga Normal</label>
+              <label className="block text-xs font-bold text-[#6b625a] mb-1">Harga Normal</label>
               <input
                 type="number"
                 min={500}

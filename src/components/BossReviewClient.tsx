@@ -93,22 +93,22 @@ export function BossReviewClient({ token }: { token: string }) {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#f1f1ed]">
-        <Loader2 className="w-6 h-6 animate-spin text-[#0b6b66]" />
+      <div className="min-h-screen flex items-center justify-center bg-[#f4efe6]">
+        <Loader2 className="w-6 h-6 animate-spin text-[#b85d34]" />
       </div>
     );
   }
 
   if (doneStatus) {
     return (
-      <main className="min-h-screen bg-[#f1f1ed] flex items-center justify-center p-4">
+      <main className="min-h-screen bg-[#f4efe6] flex items-center justify-center p-4">
         <div className="w-full max-w-md pos-card p-7 text-center space-y-4">
-          <div className="w-12 h-12 rounded-xl bg-[#e3f1ef] flex items-center justify-center mx-auto">
-            <CheckCircle2 className="w-6 h-6 text-[#0b6b66]" />
+          <div className="w-12 h-12 rounded-xl bg-[#f6e7dc] flex items-center justify-center mx-auto">
+            <CheckCircle2 className="w-6 h-6 text-[#b85d34]" />
           </div>
-          <h1 className="text-2xl font-extrabold text-[#17201f]">Keputusan Tersimpan</h1>
-          <p className="text-sm text-[#566260]">
-            Status draf menjadi <strong className="text-[#17201f]">{doneStatus}</strong>. Tautan ini sudah tidak berlaku.
+          <h1 className="text-2xl font-extrabold text-[#1c1815]">Keputusan Tersimpan</h1>
+          <p className="text-sm text-[#6b625a]">
+            Status draf menjadi <strong className="text-[#1c1815]">{doneStatus}</strong>. Tautan ini sudah tidak berlaku.
           </p>
           <div className="pt-2 flex justify-center gap-2.5">
             <Link href="/store" className="pos-btn-primary px-5 inline-flex items-center text-sm">
@@ -125,14 +125,14 @@ export function BossReviewClient({ token }: { token: string }) {
 
   if (!data) {
     return (
-      <main className="min-h-screen bg-[#f1f1ed] flex items-center justify-center p-4">
+      <main className="min-h-screen bg-[#f4efe6] flex items-center justify-center p-4">
         <div className="w-full max-w-md pos-card p-7 text-center space-y-4">
           <div className="w-12 h-12 rounded-xl bg-[#fce8e6] flex items-center justify-center mx-auto">
             <XCircle className="w-6 h-6 text-[#b3261e]" />
           </div>
-          <h1 className="text-xl font-extrabold text-[#17201f]">Tautan Tidak Aktif</h1>
-          <p className="text-sm text-[#566260]">{error || "Tautan review tidak valid atau sudah digunakan."}</p>
-          <Link href="/" className="inline-block text-sm font-bold text-[#0b6b66] hover:underline">
+          <h1 className="text-xl font-extrabold text-[#1c1815]">Tautan Tidak Aktif</h1>
+          <p className="text-sm text-[#6b625a]">{error || "Tautan review tidak valid atau sudah digunakan."}</p>
+          <Link href="/" className="inline-block text-sm font-bold text-[#b85d34] hover:underline">
             Kembali ke Beranda
           </Link>
         </div>
@@ -141,7 +141,7 @@ export function BossReviewClient({ token }: { token: string }) {
   }
 
   return (
-    <main className="min-h-screen bg-[#f1f1ed] py-8 px-4">
+    <main className="min-h-screen bg-[#f4efe6] py-8 px-4">
       <div className="max-w-4xl mx-auto space-y-5">
         <div className="pos-card-teal p-6">
           <p className="text-xs font-semibold text-white/80">Persetujuan Pemilik · Token Sekali Pakai</p>
@@ -152,17 +152,17 @@ export function BossReviewClient({ token }: { token: string }) {
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="pos-card p-5">
-            <p className="text-xs font-bold text-[#566260]">Potensi Diselamatkan</p>
-            <p className="text-2xl font-extrabold text-[#17201f] mt-1 tabular-nums">
+            <p className="text-xs font-bold text-[#6b625a]">Potensi Diselamatkan</p>
+            <p className="text-2xl font-extrabold text-[#1c1815] mt-1 tabular-nums">
               {formatRupiah(data.summary.writeOffAvoided)}
             </p>
           </div>
           <div className="pos-card p-5">
-            <p className="text-xs font-bold text-[#566260]">Save Rate</p>
-            <p className="text-2xl font-extrabold text-[#0b6b66] mt-1 tabular-nums">{data.summary.saveRate}%</p>
+            <p className="text-xs font-bold text-[#6b625a]">Save Rate</p>
+            <p className="text-2xl font-extrabold text-[#b85d34] mt-1 tabular-nums">{data.summary.saveRate}%</p>
           </div>
           <div className="pos-card p-5">
-            <label htmlFor="bossEndsAt" className="block text-xs font-bold text-[#566260] mb-1">
+            <label htmlFor="bossEndsAt" className="block text-xs font-bold text-[#6b625a] mb-1">
               Jam Tutup Sesi (WIB)
             </label>
             <input
@@ -180,7 +180,7 @@ export function BossReviewClient({ token }: { token: string }) {
         <section className="pos-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">
-              <thead className="bg-[#fafaf8] border-b border-[#dcdcd6] text-[#566260] text-xs font-bold">
+              <thead className="bg-[#fcfbf8] border-b border-[#e4dccf] text-[#6b625a] text-xs font-bold">
                 <tr>
                   <th className="px-4 py-3">Produk</th>
                   <th className="px-4 py-3 text-right">Qty</th>
@@ -190,25 +190,25 @@ export function BossReviewClient({ token }: { token: string }) {
                   <th className="px-4 py-3">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#ecece8]">
+              <tbody className="divide-y divide-[#ece5d9]">
                 {data.items.map((item) => (
-                  <tr key={item.id} className="hover:bg-[#f7f7f4]">
+                  <tr key={item.id} className="hover:bg-[#f8f4ec]">
                     <td className="px-4 py-3">
-                      <p className="font-bold text-[#17201f]">{item.productName}</p>
-                      <p className="text-xs text-[#566260] mt-0.5">{item.reason}</p>
+                      <p className="font-bold text-[#1c1815]">{item.productName}</p>
+                      <p className="text-xs text-[#6b625a] mt-0.5">{item.reason}</p>
                     </td>
                     <td className="px-4 py-3 text-right tabular-nums font-semibold">{item.qty}</td>
-                    <td className="px-4 py-3 text-right tabular-nums text-[#566260]">{formatRupiah(item.hppUnit)}</td>
-                    <td className="px-4 py-3 text-right tabular-nums line-through text-[#566260]">
+                    <td className="px-4 py-3 text-right tabular-nums text-[#6b625a]">{formatRupiah(item.hppUnit)}</td>
+                    <td className="px-4 py-3 text-right tabular-nums line-through text-[#6b625a]">
                       {formatRupiah(item.originalPrice)}
                     </td>
-                    <td className="px-4 py-3 text-right tabular-nums font-extrabold text-[#0b6b66]">
+                    <td className="px-4 py-3 text-right tabular-nums font-extrabold text-[#b85d34]">
                       {formatRupiah(item.finalPrice)} (-{item.discountPct}%)
                     </td>
                     <td className="px-4 py-3">
                       <span
                         className={`inline-block px-2.5 py-1 rounded text-xs font-bold ${
-                          item.belowHpp ? "bg-[#fff4d6] text-[#17201f]" : "bg-[#e3f1ef] text-[#0b6b66]"
+                          item.belowHpp ? "bg-[#f8ecd6] text-[#1c1815]" : "bg-[#f6e7dc] text-[#b85d34]"
                         }`}
                       >
                         {item.belowHpp ? "Di bawah HPP" : "Aman"}
@@ -223,14 +223,14 @@ export function BossReviewClient({ token }: { token: string }) {
 
         <section className="pos-card p-5 space-y-4">
           {data.summary.hasBelowHpp && (
-            <label className="flex items-start gap-3 p-3.5 rounded-xl bg-[#fff4d6] border border-[#e0ab2d] cursor-pointer">
+            <label className="flex items-start gap-3 p-3.5 rounded-xl bg-[#f8ecd6] border border-[#c99a45] cursor-pointer">
               <input
                 type="checkbox"
                 checked={confirmLossOverride}
                 onChange={(event) => setConfirmLossOverride(event.target.checked)}
-                className="w-4 h-4 mt-0.5 accent-[#0b6b66]"
+                className="w-4 h-4 mt-0.5 accent-[#b85d34]"
               />
-              <span className="text-sm text-[#17201f] font-medium">
+              <span className="text-sm text-[#1c1815] font-medium">
                 <AlertTriangle className="w-4 h-4 inline mr-1.5 -mt-0.5" />
                 Saya menyetujui penjualan di bawah HPP untuk SKU yang ditandai.
               </span>
@@ -238,7 +238,7 @@ export function BossReviewClient({ token }: { token: string }) {
           )}
 
           <div>
-            <label htmlFor="bossNote" className="block text-xs font-bold text-[#566260] mb-1">
+            <label htmlFor="bossNote" className="block text-xs font-bold text-[#6b625a] mb-1">
               Catatan Revisi / Alasan Penolakan (wajib untuk Revisi atau Tolak)
             </label>
             <textarea

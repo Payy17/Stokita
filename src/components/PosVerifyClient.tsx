@@ -71,8 +71,8 @@ export function PosVerifyClient() {
   return (
     <div className="max-w-xl mx-auto space-y-5">
       <div>
-        <h1 className="text-2xl font-extrabold text-[#17201f]">Verifikasi Kasir (POS Verify)</h1>
-        <p className="text-sm text-[#566260] mt-0.5">
+        <h1 className="text-2xl font-extrabold text-[#1c1815]">Verifikasi Kasir (POS Verify)</h1>
+        <p className="text-sm text-[#6b625a] mt-0.5">
           Masukkan claimCode dari struk belanja digital pembeli.
         </p>
       </div>
@@ -102,7 +102,7 @@ export function PosVerifyClient() {
       )}
 
       {message && (
-        <div className="pos-card border-2 border-[#0b6b66] p-4 flex items-center gap-3 text-sm font-bold text-[#0b6b66]">
+        <div className="pos-card border-2 border-[#b85d34] p-4 flex items-center gap-3 text-sm font-bold text-[#b85d34]">
           <CheckCircle2 className="w-5 h-5 shrink-0" />
           <span>{message}</span>
         </div>
@@ -110,18 +110,18 @@ export function PosVerifyClient() {
 
       {order && (
         <div className="pos-card p-5 space-y-4">
-          <div className="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-[#dcdcd6]">
+          <div className="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-[#e4dccf]">
             <div>
-              <p className="font-mono text-2xl font-extrabold text-[#0b6b66]">{order.claimCode}</p>
-              <p className="text-sm text-[#566260] mt-0.5">
-                Pembeli: <strong className="text-[#17201f]">{order.buyerName}</strong>
+              <p className="font-mono text-2xl font-extrabold text-[#b85d34]">{order.claimCode}</p>
+              <p className="text-sm text-[#6b625a] mt-0.5">
+                Pembeli: <strong className="text-[#1c1815]">{order.buyerName}</strong>
               </p>
             </div>
             <span
               className={`px-2.5 py-1 rounded text-xs font-bold ${
                 order.status === "PICKED_UP"
-                  ? "bg-[#e3f1ef] text-[#0b6b66]"
-                  : "bg-[#fff4d6] text-[#17201f]"
+                  ? "bg-[#f6e7dc] text-[#b85d34]"
+                  : "bg-[#f8ecd6] text-[#1c1815]"
               }`}
             >
               {ORDER_STATUS_LABELS[order.status]}
@@ -137,12 +137,12 @@ export function PosVerifyClient() {
             ))}
           </div>
 
-          <div className="pt-3 border-t border-[#dcdcd6] flex justify-between text-base font-extrabold text-[#17201f]">
+          <div className="pt-3 border-t border-[#e4dccf] flex justify-between text-base font-extrabold text-[#1c1815]">
             <span>Total Dibayar</span>
             <span>{formatRupiah(order.total)}</span>
           </div>
 
-          <p className="text-xs text-[#566260]">
+          <p className="text-xs text-[#6b625a]">
             Batas ambil: {formatWibDateTime(new Date(order.pickupDeadline))}
           </p>
 

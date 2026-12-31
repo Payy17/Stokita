@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ExternalLink, Mail, Radio, RotateCcw, ShieldCheck, Sparkles } from "lucide-react";
+import { ExternalLink, Mail, Radio, RotateCcw, ScanSearch, ShieldCheck } from "lucide-react";
 import { formatWibDateTime } from "@/lib/wib";
 
 export interface LogsPayload {
@@ -46,7 +46,7 @@ export function LogsClient({ data }: { data: LogsPayload }) {
   }
 
   const tabs: Array<{ id: LogTab; label: string; icon: React.ComponentType<{ className?: string }> }> = [
-    { id: "scans", label: "Riwayat Pindai", icon: Sparkles },
+    { id: "scans", label: "Riwayat Pindai", icon: ScanSearch },
     { id: "audits", label: "Keputusan & Audit", icon: ShieldCheck },
     { id: "broadcasts", label: "Broadcast Telegram", icon: Radio },
     { id: "emails", label: "Preview Email", icon: Mail },
@@ -56,8 +56,8 @@ export function LogsClient({ data }: { data: LogsPayload }) {
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-[#17201f]">Logs &amp; Preview</h1>
-          <p className="text-sm text-[#566260] mt-0.5">
+          <h1 className="text-2xl font-extrabold text-[#1c1815]">Logs &amp; Preview</h1>
+          <p className="text-sm text-[#6b625a] mt-0.5">
             Riwayat pindai harian, keputusan bos, status Telegram, dan tautan review.
           </p>
         </div>
@@ -73,7 +73,7 @@ export function LogsClient({ data }: { data: LogsPayload }) {
       </div>
 
       {resetMsg && (
-        <div className="p-3.5 rounded-xl bg-[#e3f1ef] text-sm font-bold text-[#0b6b66]">{resetMsg}</div>
+        <div className="p-3.5 rounded-xl bg-[#f6e7dc] text-sm font-bold text-[#b85d34]">{resetMsg}</div>
       )}
 
       <div className="flex gap-2 overflow-x-auto pb-1">
@@ -99,7 +99,7 @@ export function LogsClient({ data }: { data: LogsPayload }) {
       {tab === "scans" && (
         <div className="pos-card overflow-x-auto">
           <table className="w-full text-sm text-left">
-            <thead className="bg-[#fafaf8] border-b border-[#dcdcd6] text-xs font-bold text-[#566260]">
+            <thead className="bg-[#fcfbf8] border-b border-[#e4dccf] text-xs font-bold text-[#6b625a]">
               <tr>
                 <th className="px-4 py-3">Lock Key</th>
                 <th className="px-4 py-3 text-right">Batch</th>
@@ -107,13 +107,13 @@ export function LogsClient({ data }: { data: LogsPayload }) {
                 <th className="px-4 py-3">Selesai</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#ecece8]">
+            <tbody className="divide-y divide-[#ece5d9]">
               {data.scans.map((scan) => (
-                <tr key={scan.id} className="hover:bg-[#f7f7f4]">
-                  <td className="px-4 py-3 font-mono text-xs font-semibold text-[#17201f]">{scan.lockKey}</td>
+                <tr key={scan.id} className="hover:bg-[#f8f4ec]">
+                  <td className="px-4 py-3 font-mono text-xs font-semibold text-[#1c1815]">{scan.lockKey}</td>
                   <td className="px-4 py-3 text-right tabular-nums font-bold">{scan.batchCount}</td>
-                  <td className="px-4 py-3 text-xs text-[#566260]">{formatWibDateTime(new Date(scan.startedAt))}</td>
-                  <td className="px-4 py-3 text-xs text-[#566260]">
+                  <td className="px-4 py-3 text-xs text-[#6b625a]">{formatWibDateTime(new Date(scan.startedAt))}</td>
+                  <td className="px-4 py-3 text-xs text-[#6b625a]">
                     {scan.finishedAt ? formatWibDateTime(new Date(scan.finishedAt)) : "Berjalan"}
                   </td>
                 </tr>
@@ -124,18 +124,18 @@ export function LogsClient({ data }: { data: LogsPayload }) {
       )}
 
       {tab === "audits" && (
-        <div className="pos-card divide-y divide-[#ecece8]">
+        <div className="pos-card divide-y divide-[#ece5d9]">
           {data.audits.length === 0 ? (
-            <p className="p-8 text-sm text-[#566260] text-center">Belum ada catatan audit.</p>
+            <p className="p-8 text-sm text-[#6b625a] text-center">Belum ada catatan audit.</p>
           ) : (
             data.audits.map((audit) => (
               <div key={audit.id} className="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-sm">
                 <div>
-                  <p className="font-bold text-[#17201f]">{audit.action}</p>
-                  <p className="text-xs text-[#566260] mt-0.5">{audit.note || audit.entityId}</p>
-                  <p className="text-[11px] text-[#566260] mt-0.5">Oleh: {audit.actor}</p>
+                  <p className="font-bold text-[#1c1815]">{audit.action}</p>
+                  <p className="text-xs text-[#6b625a] mt-0.5">{audit.note || audit.entityId}</p>
+                  <p className="text-[11px] text-[#6b625a] mt-0.5">Oleh: {audit.actor}</p>
                 </div>
-                <span className="text-xs font-semibold text-[#566260] shrink-0">
+                <span className="text-xs font-semibold text-[#6b625a] shrink-0">
                   {formatWibDateTime(new Date(audit.createdAt))}
                 </span>
               </div>
@@ -145,31 +145,31 @@ export function LogsClient({ data }: { data: LogsPayload }) {
       )}
 
       {tab === "broadcasts" && (
-        <div className="pos-card divide-y divide-[#ecece8]">
+        <div className="pos-card divide-y divide-[#ece5d9]">
           {data.broadcasts.length === 0 ? (
-            <p className="p-8 text-sm text-[#566260] text-center">Belum ada log broadcast Telegram.</p>
+            <p className="p-8 text-sm text-[#6b625a] text-center">Belum ada log broadcast Telegram.</p>
           ) : (
             data.broadcasts.map((log) => (
               <div key={log.id} className="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-sm">
                 <div>
-                  <p className="font-bold text-[#17201f]">
+                  <p className="font-bold text-[#1c1815]">
                     {log.channel} · Percobaan #{log.attempt}
                   </p>
-                  <p className="text-xs text-[#566260] mt-0.5">{log.detail}</p>
+                  <p className="text-xs text-[#6b625a] mt-0.5">{log.detail}</p>
                 </div>
                 <div className="flex items-center gap-2.5 shrink-0">
                   <span
                     className={`px-2.5 py-1 rounded text-xs font-bold ${
                       log.status === "SUCCESS"
-                        ? "bg-[#e3f1ef] text-[#0b6b66]"
+                        ? "bg-[#f6e7dc] text-[#b85d34]"
                         : log.status === "RETRY"
-                          ? "bg-[#fff4d6] text-[#17201f]"
+                          ? "bg-[#f8ecd6] text-[#1c1815]"
                           : "bg-[#fce8e6] text-[#b3261e]"
                     }`}
                   >
                     {log.status}
                   </span>
-                  <span className="text-xs text-[#566260]">{formatWibDateTime(new Date(log.createdAt))}</span>
+                  <span className="text-xs text-[#6b625a]">{formatWibDateTime(new Date(log.createdAt))}</span>
                 </div>
               </div>
             ))
@@ -179,9 +179,9 @@ export function LogsClient({ data }: { data: LogsPayload }) {
 
       {tab === "emails" && (
         <div className="grid lg:grid-cols-3 gap-4">
-          <div className="pos-card divide-y divide-[#ecece8] max-h-[560px] overflow-y-auto">
+          <div className="pos-card divide-y divide-[#ece5d9] max-h-[560px] overflow-y-auto">
             {data.emails.length === 0 ? (
-              <p className="p-8 text-sm text-[#566260] text-center">Belum ada email yang tercatat.</p>
+              <p className="p-8 text-sm text-[#6b625a] text-center">Belum ada email yang tercatat.</p>
             ) : (
               data.emails.map((email) => (
                 <button
@@ -189,12 +189,12 @@ export function LogsClient({ data }: { data: LogsPayload }) {
                   type="button"
                   onClick={() => setSelectedEmailId(email.id)}
                   className={`w-full text-left p-4 transition-colors cursor-pointer ${
-                    activeEmail?.id === email.id ? "bg-[#e3f1ef]" : "hover:bg-[#f7f7f4]"
+                    activeEmail?.id === email.id ? "bg-[#f6e7dc]" : "hover:bg-[#f8f4ec]"
                   }`}
                 >
-                  <p className="text-xs font-bold text-[#17201f] truncate">{email.subject}</p>
-                  <p className="text-[11px] text-[#566260] truncate mt-0.5">Ke: {email.to}</p>
-                  <p className="text-[11px] text-[#566260] mt-1">{formatWibDateTime(new Date(email.createdAt))}</p>
+                  <p className="text-xs font-bold text-[#1c1815] truncate">{email.subject}</p>
+                  <p className="text-[11px] text-[#6b625a] truncate mt-0.5">Ke: {email.to}</p>
+                  <p className="text-[11px] text-[#6b625a] mt-1">{formatWibDateTime(new Date(email.createdAt))}</p>
                 </button>
               ))
             )}
@@ -203,8 +203,8 @@ export function LogsClient({ data }: { data: LogsPayload }) {
             {activeEmail ? (
               <>
                 {activeReviewPath && (
-                  <div className="px-4 py-3 border-b border-[#dcdcd6] bg-[#e3f1ef] flex flex-wrap items-center justify-between gap-3">
-                    <p className="text-xs font-bold text-[#0b6b66]">
+                  <div className="px-4 py-3 border-b border-[#e4dccf] bg-[#f6e7dc] flex flex-wrap items-center justify-between gap-3">
+                    <p className="text-xs font-bold text-[#b85d34]">
                       Tautan review bos siap dibuka langsung di domain ini.
                     </p>
                     <a
@@ -224,7 +224,7 @@ export function LogsClient({ data }: { data: LogsPayload }) {
                 />
               </>
             ) : (
-              <div className="p-8 text-sm text-[#566260] text-center">Pilih email untuk melihat pratinjau.</div>
+              <div className="p-8 text-sm text-[#6b625a] text-center">Pilih email untuk melihat pratinjau.</div>
             )}
           </div>
         </div>

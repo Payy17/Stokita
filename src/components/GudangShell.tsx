@@ -12,7 +12,7 @@ import {
   Package,
   QrCode,
   ShoppingBag,
-  Sparkles,
+  SlidersHorizontal,
   X,
 } from "lucide-react";
 import { AgentChatPanel } from "@/components/AgentChatPanel";
@@ -22,7 +22,7 @@ import { StokitaLogo } from "@/components/StokitaLogo";
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Ringkasan", icon: LayoutDashboard },
   { href: "/inventory", label: "Produk", icon: Package },
-  { href: "/agent", label: "Aturan Diskon", icon: Sparkles },
+  { href: "/agent", label: "Aturan Diskon", icon: SlidersHorizontal },
   { href: "/approvals", label: "Approvals", icon: CheckSquare },
   { href: "/pos-verify", label: "POS Verify", icon: QrCode },
   { href: "/logs", label: "Logs", icon: ClipboardList },
@@ -75,9 +75,9 @@ export function GudangShell({
   }
 
   return (
-    <div className="min-h-screen bg-[#f1f1ed] text-[#17201f] flex flex-col md:flex-row">
-      <aside className="hidden md:flex md:w-60 md:flex-col md:sticky md:top-0 md:h-screen md:overflow-y-auto bg-white border-r border-[#dcdcd6] shrink-0">
-        <div className="h-16 px-4 flex items-center border-b border-[#dcdcd6]">
+    <div className="min-h-screen bg-[#f4efe6] text-[#1c1815] flex flex-col md:flex-row">
+      <aside className="hidden md:flex md:w-60 md:flex-col md:sticky md:top-0 md:h-screen md:overflow-y-auto bg-white border-r border-[#e4dccf] shrink-0">
+        <div className="h-16 px-4 flex items-center border-b border-[#e4dccf]">
           <Link href="/dashboard" className="flex items-center">
             <StokitaLogo size="md" />
           </Link>
@@ -93,8 +93,8 @@ export function GudangShell({
                 href={item.href}
                 className={`flex items-center gap-3 px-3 min-h-[44px] rounded-lg text-sm transition-colors ${
                   active
-                    ? "bg-[#ffc94a] text-[#17201f] font-bold"
-                    : "text-[#566260] font-medium hover:bg-[#f1f1ed] hover:text-[#17201f]"
+                    ? "bg-[#dfb15b] text-[#1c1815] font-bold"
+                    : "text-[#6b625a] font-medium hover:bg-[#f4efe6] hover:text-[#1c1815]"
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
@@ -103,10 +103,10 @@ export function GudangShell({
             );
           })}
 
-          <div className="pt-3 mt-3 border-t border-[#dcdcd6]">
+          <div className="pt-3 mt-3 border-t border-[#e4dccf]">
             <Link
               href="/store"
-              className="flex items-center gap-3 px-3 min-h-[44px] rounded-lg text-sm font-semibold text-[#0b6b66] border border-[#0b6b66]/30 hover:bg-[#e3f1ef] transition-colors"
+              className="flex items-center gap-3 px-3 min-h-[44px] rounded-lg text-sm font-semibold text-[#b85d34] border border-[#b85d34]/30 hover:bg-[#f6e7dc] transition-colors"
             >
               <ShoppingBag className="w-4 h-4 shrink-0" />
               Katalog Pembeli
@@ -114,10 +114,10 @@ export function GudangShell({
           </div>
         </nav>
 
-        <div className="p-3 border-t border-[#dcdcd6] space-y-2.5">
+        <div className="p-3 border-t border-[#e4dccf] space-y-2.5">
           <div className="px-1">
-            <p className="text-xs font-bold text-[#17201f] truncate">{userName}</p>
-            <p className="text-[11px] text-[#566260] truncate">{userEmail}</p>
+            <p className="text-xs font-bold text-[#1c1815] truncate">{userName}</p>
+            <p className="text-[11px] text-[#6b625a] truncate">{userEmail}</p>
           </div>
           <button
             type="button"
@@ -130,11 +130,11 @@ export function GudangShell({
         </div>
       </aside>
 
-      <header className="md:hidden sticky top-0 z-30 h-14 bg-white border-b border-[#dcdcd6] px-4 flex items-center justify-between">
+      <header className="md:hidden sticky top-0 z-30 h-14 bg-white border-b border-[#e4dccf] px-4 flex items-center justify-between">
         <button
           type="button"
           onClick={() => setDrawerOpen(true)}
-          className="min-w-[44px] min-h-[44px] -ml-2 flex items-center justify-center rounded-lg text-[#17201f] hover:bg-[#f1f1ed]"
+          className="min-w-[44px] min-h-[44px] -ml-2 flex items-center justify-center rounded-lg text-[#1c1815] hover:bg-[#f4efe6]"
           aria-label="Buka menu navigasi"
         >
           <Menu className="w-5 h-5" />
@@ -144,7 +144,7 @@ export function GudangShell({
           <NotificationBell />
           <Link
             href="/store"
-            className="px-3 min-h-[36px] flex items-center rounded-lg border border-[#0b6b66] text-[#0b6b66] text-xs font-bold"
+            className="px-3 min-h-[36px] flex items-center rounded-lg border border-[#b85d34] text-[#b85d34] text-xs font-bold"
           >
             Katalog
           </Link>
@@ -156,19 +156,19 @@ export function GudangShell({
           <button
             type="button"
             aria-label="Tutup menu"
-            className="fixed inset-0 bg-[#17201f]/40"
+            className="fixed inset-0 bg-[#1c1815]/40"
             onClick={() => setDrawerOpen(false)}
           />
-          <div className="relative z-10 w-64 max-w-[82vw] bg-white flex flex-col h-full border-r border-[#dcdcd6]">
-            <div className="h-14 px-4 flex items-center justify-between border-b border-[#dcdcd6]">
+          <div className="relative z-10 w-64 max-w-[82vw] bg-white flex flex-col h-full border-r border-[#e4dccf]">
+            <div className="h-14 px-4 flex items-center justify-between border-b border-[#e4dccf]">
               <StokitaLogo size="sm" />
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}
-                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg hover:bg-[#f1f1ed]"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg hover:bg-[#f4efe6]"
                 aria-label="Tutup"
               >
-                <X className="w-5 h-5 text-[#17201f]" />
+                <X className="w-5 h-5 text-[#1c1815]" />
               </button>
             </div>
             <nav className="flex-1 p-3 space-y-1">
@@ -182,8 +182,8 @@ export function GudangShell({
                     onClick={() => setDrawerOpen(false)}
                     className={`flex items-center gap-3 px-3 min-h-[44px] rounded-lg text-sm ${
                       active
-                        ? "bg-[#ffc94a] text-[#17201f] font-bold"
-                        : "text-[#566260] font-medium hover:bg-[#f1f1ed]"
+                        ? "bg-[#dfb15b] text-[#1c1815] font-bold"
+                        : "text-[#6b625a] font-medium hover:bg-[#f4efe6]"
                     }`}
                   >
                     <Icon className="w-4 h-4" />
@@ -194,15 +194,15 @@ export function GudangShell({
               <Link
                 href="/store"
                 onClick={() => setDrawerOpen(false)}
-                className="flex items-center gap-3 px-3 min-h-[44px] rounded-lg text-sm font-semibold text-[#0b6b66] border border-[#0b6b66]/30 mt-2"
+                className="flex items-center gap-3 px-3 min-h-[44px] rounded-lg text-sm font-semibold text-[#b85d34] border border-[#b85d34]/30 mt-2"
               >
                 <ShoppingBag className="w-4 h-4" />
                 Katalog Pembeli
               </Link>
             </nav>
-            <div className="p-3 border-t border-[#dcdcd6] space-y-2">
-              <p className="text-xs font-bold text-[#17201f] truncate">{userName}</p>
-              <p className="text-[11px] text-[#566260] truncate">{userEmail}</p>
+            <div className="p-3 border-t border-[#e4dccf] space-y-2">
+              <p className="text-xs font-bold text-[#1c1815] truncate">{userName}</p>
+              <p className="text-[11px] text-[#6b625a] truncate">{userEmail}</p>
               <button
                 type="button"
                 onClick={handleLogout}
@@ -217,8 +217,8 @@ export function GudangShell({
       )}
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <div className="hidden md:flex h-14 px-6 items-center justify-end gap-3 border-b border-[#dcdcd6] bg-white/80">
-          <span className="text-xs font-semibold text-[#566260] tabular-nums">
+        <div className="hidden md:flex h-14 px-6 items-center justify-end gap-3 border-b border-[#e4dccf] bg-white/80">
+          <span className="text-xs font-semibold text-[#6b625a] tabular-nums">
             {wibClock || "Asia/Jakarta (WIB)"}
           </span>
           <NotificationBell />

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { AlertTriangle, Bell, Package, ShoppingBag, Sparkles, X } from "lucide-react";
+import { AlertTriangle, Bell, Package, ScanSearch, ShoppingBag, X } from "lucide-react";
 
 interface NotificationEntry {
   id: string;
@@ -56,7 +56,7 @@ export function NotificationBell() {
           if (next) loadNotifications();
         }}
         aria-label="Notifikasi dan reminder"
-        className="relative min-w-[40px] min-h-[40px] rounded-lg border border-[#dcdcd6] bg-white flex items-center justify-center text-[#17201f] hover:border-[#0b6b66] cursor-pointer"
+        className="relative min-w-[40px] min-h-[40px] rounded-lg border border-[#e4dccf] bg-white flex items-center justify-center text-[#1c1815] hover:border-[#b85d34] cursor-pointer"
       >
         <Bell className="w-4 h-4" />
         {badgeCount > 0 && (
@@ -75,22 +75,22 @@ export function NotificationBell() {
             onClick={() => setOpen(false)}
           />
           <div className="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] pos-card shadow-lg z-50 overflow-hidden">
-            <div className="px-4 py-3 border-b border-[#dcdcd6] bg-[#fafaf8] flex items-center justify-between">
-              <p className="text-xs font-extrabold text-[#17201f]">
+            <div className="px-4 py-3 border-b border-[#e4dccf] bg-[#fcfbf8] flex items-center justify-between">
+              <p className="text-xs font-extrabold text-[#1c1815]">
                 Notifikasi &amp; Reminder
               </p>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="p-1 rounded hover:bg-[#f1f1ed] cursor-pointer"
+                className="p-1 rounded hover:bg-[#f4efe6] cursor-pointer"
                 aria-label="Tutup"
               >
-                <X className="w-3.5 h-3.5 text-[#566260]" />
+                <X className="w-3.5 h-3.5 text-[#6b625a]" />
               </button>
             </div>
-            <div className="max-h-80 overflow-y-auto divide-y divide-[#ecece8]">
+            <div className="max-h-80 overflow-y-auto divide-y divide-[#ece5d9]">
               {payload.items.length === 0 ? (
-                <p className="p-6 text-xs text-[#566260] text-center">Belum ada notifikasi baru.</p>
+                <p className="p-6 text-xs text-[#6b625a] text-center">Belum ada notifikasi baru.</p>
               ) : (
                 payload.items.map((item) => {
                   const Icon =
@@ -100,23 +100,23 @@ export function NotificationBell() {
                         ? Package
                         : item.kind === "reminder"
                           ? AlertTriangle
-                          : Sparkles;
+                          : ScanSearch;
                   const tone =
                     item.kind === "reminder"
                       ? "bg-[#fce8e6] text-[#b3261e]"
                       : item.kind === "order"
-                        ? "bg-[#e3f1ef] text-[#0b6b66]"
+                        ? "bg-[#f6e7dc] text-[#b85d34]"
                         : item.kind === "stock"
-                          ? "bg-[#fff4d6] text-[#17201f]"
-                          : "bg-[#f1f1ed] text-[#566260]";
+                          ? "bg-[#f8ecd6] text-[#1c1815]"
+                          : "bg-[#f4efe6] text-[#6b625a]";
                   return (
                     <div key={item.id} className="px-4 py-3 flex items-start gap-3">
                       <span className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${tone}`}>
                         <Icon className="w-3.5 h-3.5" />
                       </span>
                       <div className="min-w-0">
-                        <p className="text-xs font-bold text-[#17201f] leading-snug">{item.title}</p>
-                        <p className="text-[11px] text-[#566260] mt-0.5 break-words">{item.detail}</p>
+                        <p className="text-xs font-bold text-[#1c1815] leading-snug">{item.title}</p>
+                        <p className="text-[11px] text-[#6b625a] mt-0.5 break-words">{item.detail}</p>
                       </div>
                     </div>
                   );
