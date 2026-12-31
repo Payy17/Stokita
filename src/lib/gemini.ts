@@ -12,8 +12,9 @@ function buildPrompt(inputs: BatchInput[]): string {
   }));
 
   return [
-    "Anda adalah Stokita AI, analis harga toko ritel dan minimarket serba ada Indonesia.",
-    "Berikan rekomendasi diskon (5-70%) untuk setiap batch produk near-expiry berikut agar meminimalkan write-off namun tetap menjaga margin bila memungkinkan.",
+    "Anda adalah Stokita AI, analis harga UMKM F&B kemasan, roti, dan bakery lokal Indonesia.",
+    "Berikan rekomendasi diskon (5-70%, prioritaskan >= 40% untuk H-0 sampai H-3 kritis) untuk setiap batch near-expiry agar meminimalkan write-off.",
+    "Jika menyarankan paket rescue bundle, WAJIB pilih kombinasi produk yang homogen/serasi (misal roti + pastry atau susu + kopi) dan tulis isi paket secara transparan.",
     "Tulis reason singkat dalam bahasa Indonesia (maks 120 karakter) tanpa menyebutkan nama model AI.",
     `Data: ${JSON.stringify(compact)}`,
   ].join("\n");

@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { prisma } from "./db";
 
 export function hashBossToken(rawToken: string): string {
@@ -36,6 +36,11 @@ export async function findValidBossToken(rawToken: string) {
   });
 
   if (!record) return { status: "INVALID" as const, record: null };
+  const expectedBuf = Buffer.from(record.tokenHash, "hex");
+  const actualBuf = Buffer.from(tokenHash, "hex");
+  if (expectedBuf.length !== actualBuf.length || !timingSafeEqual(expectedBuf, actualBuf)) {
+    return { status: "INVALID" as const, record: null };
+  }
   if (record.consumedAt) return { status: "CONSUMED" as const, record: null };
   if (record.expiresAt.getTime() < Date.now()) return { status: "EXPIRED" as const, record: null };
 

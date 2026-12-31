@@ -271,7 +271,11 @@ export function StoreClient({
       });
       const payload = (await response.json()) as { error?: string; order?: ReceiptData };
       if (!response.ok || !payload.order) {
-        setError(payload.error || "Checkout gagal. Periksa kembali sisa stok.");
+        const message =
+          response.status === 409
+            ? "Stok keburu diklaim pembeli lain saat checkout berlangsung. Silakan sesuaikan jumlah lalu coba lagi."
+            : payload.error || "Checkout gagal. Periksa kembali sisa stok.";
+        setError(message);
         await fetchLatest();
         return;
       }
@@ -653,20 +657,26 @@ export function StoreClient({
                       className="w-full h-full object-cover"
                     />
                     {item.discountPct > 0 && (
-                      <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded bg-[#ffc94a] text-[#17201f] text-xs font-extrabold">
+                      <span
+                        className={`absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded text-xs font-extrabold ${
+                          item.discountPct >= 40
+                            ? "bg-[#b3261e] text-white"
+                            : "bg-[#ffc94a] text-[#17201f]"
+                        }`}
+                      >
                         -{item.discountPct}%
                       </span>
                     )}
                     <span
                       className={`absolute top-2.5 left-2.5 px-2 py-0.5 rounded text-[11px] font-bold ${
-                        item.daysToExpiry === 0
+                        item.daysToExpiry <= 1
                           ? "bg-[#fce8e6] text-[#b3261e]"
                           : item.daysToExpiry <= 3
                             ? "bg-[#fff4d6] text-[#17201f]"
                             : "bg-white text-[#0b6b66]"
                       }`}
                     >
-                      {status}
+                      H-{item.daysToExpiry} · {status}
                     </span>
                   </div>
 

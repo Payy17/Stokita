@@ -27,7 +27,7 @@ class CheckoutError extends Error {
 }
 
 export async function POST(request: Request) {
-  if (!allowRequest(`checkout:${clientIp(request)}`, 40, 60_000)) {
+  if (!allowRequest(`checkout:${clientIp(request)}`, 20, 60_000)) {
     return NextResponse.json({ error: "Terlalu banyak transaksi dalam waktu singkat." }, { status: 429 });
   }
 
@@ -43,6 +43,10 @@ export async function POST(request: Request) {
     merged.set(line.promoItemId, (merged.get(line.promoItemId) || 0) + line.qty);
   }
   const normalizedLines = Array.from(merged.entries()).map(([promoItemId, qty]) => ({ promoItemId, qty }));
+  const totalRequestedQty = normalizedLines.reduce((sum, line) => sum + line.qty, 0);
+  if (totalRequestedQty > 30) {
+    return NextResponse.json({ error: "Maksimal 30 unit per pesanan agar stok merata untuk pembeli lain." }, { status: 422 });
+  }
 
   try {
     const order = await prisma.$transaction(async (tx) => {

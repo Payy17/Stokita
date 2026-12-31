@@ -64,6 +64,10 @@ export async function POST(request: Request) {
   const session = await getStaffSession();
   if (!session) return NextResponse.json({ error: "Autentikasi diperlukan." }, { status: 401 });
 
+  if (!allowRequest(`pos-confirm:${clientIp(request)}`, 20, 60_000)) {
+    return NextResponse.json({ error: "Terlalu banyak percobaan konfirmasi. Coba lagi sebentar." }, { status: 429 });
+  }
+
   const body = await request.json().catch(() => null);
   const parsed = confirmSchema.safeParse(body);
   if (!parsed.success) {
