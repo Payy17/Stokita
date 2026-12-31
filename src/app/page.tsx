@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, KeyRound, ShoppingBasket, Store } from "lucide-react";
 import type { Category } from "@prisma/client";
 import { HeroSessionCard } from "@/components/HeroSessionCard";
+import { IntroSplitLoader } from "@/components/IntroSplitLoader";
 import { ClipReveal, ParallaxWord, ScrollReveal } from "@/components/MotionPrimitives";
 import { RescueBag3D } from "@/components/RetailArt";
 import { StokitaLogo } from "@/components/StokitaLogo";
@@ -87,6 +88,7 @@ export default async function HomePage() {
   const topDiscount = featured.reduce((max, item) => Math.max(max, item.discountPct), 0);
 
   return (
+    <IntroSplitLoader>
     <main className="min-h-screen bg-[#f5f3ee] text-[#11221a] overflow-x-hidden">
       <header className="w-full max-w-6xl mx-auto px-5 sm:px-8 h-20 flex items-center justify-between">
         <Link href="/" aria-label="Beranda Stokita" className="inline-flex items-center min-h-11">
@@ -269,5 +271,6 @@ export default async function HomePage() {
         <Link href="/login" className="hover:text-[#11221a] transition-colors">Area staf</Link>
       </footer>
     </main>
+    </IntroSplitLoader>
   );
 }
