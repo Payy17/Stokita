@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ExternalLink, Loader2, Send, Share2 } from "lucide-react";
+import { Check, Copy, ExternalLink, Loader2, RefreshCw, Send, Share2, ShieldAlert, ShieldCheck, X } from "lucide-react";
 import { APPROVAL_LABELS, formatRupiah } from "@/lib/format";
+import { NO_EXPIRY_DAYS } from "@/lib/wib";
 import type { ApprovalStatus } from "@prisma/client";
 
 export interface ApprovalDraftData {
@@ -39,6 +40,7 @@ export interface ApprovalDraftData {
 
 export function ApprovalsClient({ initialDraft }: { initialDraft: ApprovalDraftData | null }) {
   const router = useRouter();
+  const linkDialogRef = useRef<HTMLDialogElement>(null);
   const [draft, setDraft] = useState(initialDraft);
   const [endsAtTime, setEndsAtTime] = useState(initialDraft?.endsAtTime || "21:00");
   const [saving, setSaving] = useState(false);
@@ -46,11 +48,12 @@ export function ApprovalsClient({ initialDraft }: { initialDraft: ApprovalDraftD
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reviewUrl, setReviewUrl] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
 
   if (!draft) {
     return (
       <div className="pos-card p-10 text-center space-y-4">
-        <h1 className="text-2xl font-extrabold text-[#11221a]">Belum Ada Draf Promo</h1>
+        <h1 className="font-display text-2xl font-bold text-[#11221a]">Belum Ada Draf Promo</h1>
         <p className="text-sm text-[#55665e]">Jalankan pindai harian di Aturan Diskon untuk membuat draf pertama.</p>
         <Link
           href="/agent"
@@ -63,6 +66,16 @@ export function ApprovalsClient({ initialDraft }: { initialDraft: ApprovalDraftD
   }
 
   const editable = draft.status === "DRAFT" || draft.status === "REVISION_REQUESTED";
+
+  async function copyReviewLink(url: string) {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
+    } catch {
+      setError("Gagal menyalin tautan otomatis. Salin manual dari kotak tautan.");
+    }
+  }
 
   async function saveDraftChanges() {
     if (!draft) return;
@@ -101,43 +114,60 @@ export function ApprovalsClient({ initialDraft }: { initialDraft: ApprovalDraftD
     }
   }
 
-  async function handleSubmitToBoss() {
+  async function handleSubmitOrRegenerate() {
     if (!draft) return;
     setError(null);
     setMessage(null);
+    setCopied(false);
     setSubmitting(true);
     try {
-      await fetch(`/api/approvals/${draft.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          endsAtTime,
-          items: draft.items.map((item) => ({
-            id: item.id,
-            selected: item.selected,
-            qty: item.qty,
-            discountPct: item.discountPct,
-          })),
-        }),
-      });
+      if (editable) {
+        await fetch(`/api/approvals/${draft.id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            endsAtTime,
+            items: draft.items.map((item) => ({
+              id: item.id,
+              selected: item.selected,
+              qty: item.qty,
+              discountPct: item.discountPct,
+            })),
+          }),
+        });
+      }
 
       const response = await fetch(`/api/approvals/${draft.id}/submit`, { method: "POST" });
       const payload = (await response.json().catch(() => ({}))) as {
         error?: string;
         reviewUrl?: string;
         status?: ApprovalStatus;
+        regenerated?: boolean;
       };
       if (!response.ok) {
-        setError(payload.error || "Gagal mengirim draf ke bos.");
+        setError(payload.error || "Gagal membuat tautan persetujuan bos.");
         return;
       }
       setDraft({ ...draft, status: payload.status || "PENDING_BOSS" });
       setReviewUrl(payload.reviewUrl || null);
-      setMessage("Draf dikirim ke bos. Klik tautan di bawah untuk menyetujui dan menayangkan ke etalase pembeli.");
+      setMessage(
+        payload.regenerated
+          ? "Tautan persetujuan baru diterbitkan (tautan lama otomatis tidak berlaku)."
+          : "Draf dikirim ke bos. Salin atau buka tautan persetujuan sekali pakai."
+      );
+      if (payload.reviewUrl) {
+        linkDialogRef.current?.showModal();
+      }
       router.refresh();
     } finally {
       setSubmitting(false);
     }
+  }
+
+  function closeLinkDialog() {
+    linkDialogRef.current?.close();
+    setReviewUrl(null);
+    setCopied(false);
   }
 
   function updateItem(id: string, patch: Partial<ApprovalDraftData["items"][number]>) {
@@ -145,17 +175,31 @@ export function ApprovalsClient({ initialDraft }: { initialDraft: ApprovalDraftD
       prev
         ? {
             ...prev,
-            items: prev.items.map((item) => (item.id === id ? { ...item, ...patch } : item)),
+            items: prev.items.map((item) => {
+              if (item.id !== id) return item;
+              const next = { ...item, ...patch };
+              if (patch.discountPct !== undefined) {
+                next.finalPrice = Math.max(500, Math.round((next.originalPrice * (1 - next.discountPct / 100)) / 500) * 500);
+              }
+              return next;
+            }),
           }
         : prev
     );
   }
 
+  const belowHppCount = draft.items.filter((i) => i.selected && i.finalPrice < i.hppUnit).length;
+
   return (
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-[#11221a]">Approvals &amp; Pengajuan Bos</h1>
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#066839]">
+            Guardrail HPP &amp; Persetujuan
+          </p>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#11221a] tracking-tight mt-0.5">
+            Approvals &amp; Pengajuan Bos
+          </h1>
           <p className="text-sm text-[#55665e] mt-0.5">
             Tanggal promo {draft.promoDate} · Status:{" "}
             <strong className="text-[#066839]">{APPROVAL_LABELS[draft.status]}</strong>
@@ -182,6 +226,17 @@ export function ApprovalsClient({ initialDraft }: { initialDraft: ApprovalDraftD
               </a>
             </>
           )}
+          {draft.status === "PENDING_BOSS" && (
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={handleSubmitOrRegenerate}
+              className="pos-btn-outline px-4 inline-flex items-center gap-2 text-sm cursor-pointer disabled:opacity-60"
+            >
+              {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
+              Buat Ulang Tautan Bos
+            </button>
+          )}
           {editable && (
             <>
               <button
@@ -195,7 +250,7 @@ export function ApprovalsClient({ initialDraft }: { initialDraft: ApprovalDraftD
               <button
                 type="button"
                 disabled={submitting}
-                onClick={handleSubmitToBoss}
+                onClick={handleSubmitOrRegenerate}
                 className="pos-btn-primary px-4 inline-flex items-center gap-2 text-sm disabled:opacity-60 cursor-pointer"
               >
                 {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
@@ -221,20 +276,34 @@ export function ApprovalsClient({ initialDraft }: { initialDraft: ApprovalDraftD
       )}
 
       {error && (
-        <div className="p-3.5 rounded-xl bg-[#fce8e6] text-sm font-semibold text-[#b3261e]">{error}</div>
+        <div role="alert" className="p-3.5 rounded-xl bg-[#fce8e6] text-sm font-semibold text-[#b3261e]">
+          {error}
+        </div>
       )}
 
       {message && (
-        <div className="p-4 rounded-xl bg-[#e6f2ec] border border-[#066839]/20 text-sm text-[#066839] space-y-2.5">
+        <div className="p-4 rounded-xl bg-[#e6f2ec] border border-[#066839]/20 text-sm text-[#066839] flex flex-wrap items-center justify-between gap-3">
           <p className="font-bold">{message}</p>
           {reviewUrl && (
-            <a
-              href={reviewUrl}
-              className="pos-btn-teal px-4 inline-flex items-center gap-1.5 text-xs"
-            >
-              Buka Halaman Review Bos
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => copyReviewLink(reviewUrl)}
+                className="pos-btn-outline px-4 inline-flex items-center gap-1.5 text-xs cursor-pointer"
+              >
+                {copied ? <Check className="w-3.5 h-3.5 text-[#066839]" /> : <Copy className="w-3.5 h-3.5" />}
+                {copied ? "Tersalin" : "Salin Tautan Persetujuan"}
+              </button>
+              <a
+                href={reviewUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="pos-btn-teal px-4 inline-flex items-center gap-1.5 text-xs"
+              >
+                Buka di Tab Baru
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </div>
           )}
         </div>
       )}
@@ -245,10 +314,22 @@ export function ApprovalsClient({ initialDraft }: { initialDraft: ApprovalDraftD
           <p className="text-2xl font-extrabold mt-1 tabular-nums">
             {formatRupiah(draft.summary.writeOffAvoided)}
           </p>
+          <p className="text-xs text-white/75 mt-1.5 tabular-nums">
+            Save rate {draft.summary.saveRate}%
+          </p>
         </div>
         <div className="pos-card p-5">
-          <p className="text-xs font-bold text-[#55665e]">Save Rate</p>
-          <p className="text-2xl font-extrabold text-[#066839] mt-1 tabular-nums">{draft.summary.saveRate}%</p>
+          <p className="text-xs font-bold text-[#55665e]">Status Guardrail HPP</p>
+          <p
+            className={`text-xl font-extrabold mt-1.5 ${
+              belowHppCount > 0 ? "text-[#b85d34]" : "text-[#066839]"
+            }`}
+          >
+            {belowHppCount > 0 ? `${belowHppCount} SKU Di Bawah HPP` : "Semua Aman di Atas HPP"}
+          </p>
+          <p className="text-xs text-[#55665e] mt-1">
+            {belowHppCount > 0 ? "Wajib konfirmasi override pemilik toko" : "Margin terlindungi di server"}
+          </p>
         </div>
         <div className="pos-card p-5">
           <label htmlFor="endsAtTime" className="block text-xs font-bold text-[#55665e] mb-1">
@@ -270,20 +351,21 @@ export function ApprovalsClient({ initialDraft }: { initialDraft: ApprovalDraftD
       <section className="pos-card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
-            <thead className="bg-[#fcfbf9] border-b border-[#dce3de] text-[#55665e] text-xs font-bold">
+            <thead className="bg-[#f0f3f0] border-b border-[#dce3de] text-[#55665e] text-xs font-bold">
               <tr>
                 <th className="px-4 py-3">Ikut</th>
                 <th className="px-4 py-3">Produk</th>
-                <th className="px-4 py-3 text-right">Qty Promo</th>
-                <th className="px-4 py-3 text-right">Diskon (%)</th>
-                <th className="px-4 py-3 text-right">HPP</th>
-                <th className="px-4 py-3 text-right">Harga Diskon</th>
-                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3 text-right">Qty</th>
+                <th className="px-4 py-3 text-right">Diskon</th>
+                <th className="px-4 py-3">Normal &rarr; Promo vs Batas HPP</th>
+                <th className="px-4 py-3">Guardrail</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#e8ede9]">
               {draft.items.map((item) => {
                 const belowHpp = item.finalPrice < item.hppUnit;
+                const diffVsHpp = item.finalPrice - item.hppUnit;
+                const isNoExpiry = item.daysToExpiry >= NO_EXPIRY_DAYS;
                 return (
                   <tr key={item.id} className="hover:bg-[#f0f3f0]">
                     <td className="px-4 py-3">
@@ -293,11 +375,14 @@ export function ApprovalsClient({ initialDraft }: { initialDraft: ApprovalDraftD
                         disabled={!editable}
                         onChange={(event) => updateItem(item.id, { selected: event.target.checked })}
                         className="w-4 h-4 accent-[#066839]"
+                        aria-label={`Sertakan ${item.productName}`}
                       />
                     </td>
                     <td className="px-4 py-3">
                       <p className="font-bold text-[#11221a]">{item.productName}</p>
-                      <p className="text-xs text-[#55665e]">{item.batchCode} · H-{item.daysToExpiry}</p>
+                      <p className="text-xs text-[#55665e]">
+                        {item.batchCode} · {isNoExpiry ? "Non-Pangan" : `H-${item.daysToExpiry}`}
+                      </p>
                     </td>
                     <td className="px-4 py-3 text-right">
                       <input
@@ -321,19 +406,35 @@ export function ApprovalsClient({ initialDraft }: { initialDraft: ApprovalDraftD
                         className="pos-input w-16 px-2 text-right tabular-nums font-semibold"
                       />
                     </td>
-                    <td className="px-4 py-3 text-right tabular-nums text-[#55665e]">
-                      {formatRupiah(item.hppUnit)}
-                    </td>
-                    <td className="px-4 py-3 text-right tabular-nums font-extrabold text-[#066839]">
-                      {formatRupiah(item.finalPrice)}
+                    <td className="px-4 py-3 tabular-nums">
+                      <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                        <span className="text-[#55665e] line-through">{formatRupiah(item.originalPrice)}</span>
+                        <span className="text-[#55665e]">&rarr;</span>
+                        <span className="font-extrabold text-[#11221a] text-sm">
+                          {formatRupiah(item.finalPrice)}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-[#55665e] mt-0.5">
+                        Batas HPP: <strong className="text-[#11221a]">{formatRupiah(item.hppUnit)}</strong>{" "}
+                        <span className={belowHpp ? "text-[#b3261e] font-bold" : "text-[#066839] font-semibold"}>
+                          ({diffVsHpp >= 0 ? `+${formatRupiah(diffVsHpp)}` : formatRupiah(diffVsHpp)})
+                        </span>
+                      </p>
                     </td>
                     <td className="px-4 py-3">
                       <span
-                        className={`inline-block px-2.5 py-1 rounded text-xs font-bold ${
-                          belowHpp ? "bg-[#f8ecd6] text-[#11221a]" : "bg-[#e6f2ec] text-[#066839]"
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-bold whitespace-nowrap ${
+                          belowHpp
+                            ? "bg-[#fce8e6] text-[#b3261e]"
+                            : "bg-[#e6f2ec] text-[#066839]"
                         }`}
                       >
-                        {belowHpp ? "Di bawah HPP" : "Aman"}
+                        {belowHpp ? (
+                          <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
+                        ) : (
+                          <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                        )}
+                        {belowHpp ? "Butuh Persetujuan Bos" : "Aman di atas HPP"}
                       </span>
                     </td>
                   </tr>
@@ -343,6 +444,67 @@ export function ApprovalsClient({ initialDraft }: { initialDraft: ApprovalDraftD
           </table>
         </div>
       </section>
+
+      <dialog
+        ref={linkDialogRef}
+        onCancel={closeLinkDialog}
+        className="m-auto w-[min(92vw,520px)] rounded-[18px] bg-[#fcfbf9] text-[#11221a] border border-[rgb(17_34_26/0.12)] p-0 shadow-2xl"
+      >
+        <div className="p-6 space-y-4">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#066839]">
+                Tautan Sekali Pakai · SHA-256
+              </p>
+              <h2 className="font-display text-xl font-bold text-[#11221a] mt-1">
+                Tautan Review Bos Siap Dibagikan
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={closeLinkDialog}
+              aria-label="Tutup modal tautan"
+              className="min-w-[44px] min-h-[44px] rounded-full hover:bg-[#f0f3f0] flex items-center justify-center cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          <p className="text-xs text-[#55665e] leading-relaxed">
+            Token mentah hanya ditampilkan sekali ini dan tidak disimpan di database (database hanya menyimpan hash SHA-256). Jika ditutup, gunakan tombol <strong>Buat Ulang Tautan Bos</strong> untuk menerbitkan token baru.
+          </p>
+
+          {reviewUrl && (
+            <div className="p-3 rounded-xl bg-[#f5f3ee] border border-[#dce3de] font-mono text-xs break-all text-[#11221a]">
+              {reviewUrl}
+            </div>
+          )}
+
+          <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
+            {reviewUrl && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => copyReviewLink(reviewUrl)}
+                  className="pos-btn-primary flex-1 px-4 inline-flex items-center justify-center gap-2 text-sm cursor-pointer"
+                >
+                  {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                  {copied ? "Tersalin" : "Salin Tautan Persetujuan"}
+                </button>
+                <a
+                  href={reviewUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="pos-btn-outline flex-1 px-4 inline-flex items-center justify-center gap-2 text-sm"
+                >
+                  Buka di Tab Baru
+                  <ExternalLink className="w-4 h-4" />
+                </a>
+              </>
+            )}
+          </div>
+        </div>
+      </dialog>
     </div>
   );
 }

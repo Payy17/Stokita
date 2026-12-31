@@ -19,7 +19,8 @@ export async function POST(
   });
 
   if (!draft) return NextResponse.json({ error: "Draf tidak ditemukan." }, { status: 404 });
-  if (draft.status !== "DRAFT" && draft.status !== "REVISION_REQUESTED") {
+  const isRegenerate = draft.status === "PENDING_BOSS";
+  if (draft.status !== "DRAFT" && draft.status !== "REVISION_REQUESTED" && !isRegenerate) {
     return NextResponse.json({ error: "Draf tidak dapat dikirim pada status saat ini." }, { status: 409 });
   }
 
@@ -29,6 +30,12 @@ export async function POST(
   }
 
   const summary = computeSummary(selectedItems);
+
+  await prisma.bossToken.updateMany({
+    where: { draftId: draft.id, consumedAt: null },
+    data: { consumedAt: new Date() },
+  });
+
   const { rawToken } = await createBossToken(draft.id);
   const host = request.headers.get("x-forwarded-host") || request.headers.get("host");
   const proto = request.headers.get("x-forwarded-proto") || "https";
@@ -36,10 +43,12 @@ export async function POST(
   const reviewUrl = `${baseUrl}/boss-review?token=${encodeURIComponent(rawToken)}`;
   const bossEmail = process.env.BOSS_EMAIL || "bos@stokita.demo";
 
-  await prisma.promoDraft.update({
-    where: { id: draft.id },
-    data: { status: "PENDING_BOSS" },
-  });
+  if (!isRegenerate) {
+    await prisma.promoDraft.update({
+      where: { id: draft.id },
+      data: { status: "PENDING_BOSS" },
+    });
+  }
 
   const emailLog = await sendBossReviewEmail({
     draftId: draft.id,
@@ -57,15 +66,18 @@ export async function POST(
   await prisma.auditLog.create({
     data: {
       actor: session.user.email,
-      action: "DRAFT_SUBMITTED_TO_BOSS",
+      action: isRegenerate ? "BOSS_TOKEN_REGENERATED" : "DRAFT_SUBMITTED_TO_BOSS",
       entityId: draft.id,
-      note: `Dikirim ke ${bossEmail} (${selectedItems.length} SKU).`,
+      note: isRegenerate
+        ? `Tautan persetujuan baru dibuat ulang untuk ${bossEmail} (token lama dibatalkan).`
+        : `Dikirim ke ${bossEmail} (${selectedItems.length} SKU).`,
     },
   });
 
   return NextResponse.json({
     ok: true,
     status: "PENDING_BOSS",
+    regenerated: isRegenerate,
     emailStatus: emailLog.status,
     reviewUrl,
   });

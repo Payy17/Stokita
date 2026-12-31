@@ -18,6 +18,25 @@ export async function GET(request: Request) {
   }
 
   const { searchParams } = new URL(request.url);
+  if (searchParams.get("recent") === "1") {
+    const recentOrders = await prisma.order.findMany({
+      where: { status: "CLAIMED" },
+      orderBy: { createdAt: "desc" },
+      take: 8,
+      include: { items: true },
+    });
+    return NextResponse.json({
+      orders: recentOrders.map((order) => ({
+        id: order.id,
+        claimCode: order.claimCode,
+        buyerName: order.buyerName,
+        total: order.total,
+        itemCount: order.items.reduce((sum, i) => sum + i.qty, 0),
+        pickupDeadline: order.pickupDeadline,
+      })),
+    });
+  }
+
   const rawCode = searchParams.get("claimCode") || "";
   const claimCode = normalizeClaimCode(rawCode);
   if (!claimCode) {

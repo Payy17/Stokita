@@ -3,8 +3,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
+  Check,
   CheckCircle2,
   Clock,
+  Copy,
   ExternalLink,
   Home,
   LayoutGrid,
@@ -125,6 +127,15 @@ export function StoreClient({
   const [lookupError, setLookupError] = useState<string | null>(null);
   const [lookupLoading, setLookupLoading] = useState(false);
   const [highlightedSku, setHighlightedSku] = useState<string | null>(null);
+  const [copiedCode, setCopiedCode] = useState<string | null>(null);
+
+  async function copyClaimCode(codeToCopy: string) {
+    try {
+      await navigator.clipboard.writeText(codeToCopy);
+      setCopiedCode(codeToCopy);
+      setTimeout(() => setCopiedCode(null), 2000);
+    } catch {}
+  }
 
   useEffect(() => {
     const sku = new URLSearchParams(window.location.search).get("sku");
@@ -429,9 +440,19 @@ export function StoreClient({
                     <p className="text-xs font-bold text-[#066839]">Detail Struk Digital</p>
                     <p className="text-base font-extrabold text-[#11221a]">{receipt.buyerName}</p>
                   </div>
-                  <div className="text-left sm:text-right">
-                    <p className="text-[11px] text-[#55665e] font-semibold">claimCode Kasir</p>
-                    <p className="text-2xl sm:text-3xl font-extrabold font-mono text-[#066839]">{receipt.claimCode}</p>
+                  <div className="text-left sm:text-right space-y-1.5">
+                    <p className="text-[11px] text-[#55665e] font-semibold">Kode Ambil Kasir</p>
+                    <div className="flex items-center sm:justify-end gap-2">
+                      <p className="text-2xl sm:text-3xl font-extrabold font-mono text-[#066839]">{receipt.claimCode}</p>
+                      <button
+                        type="button"
+                        onClick={() => copyClaimCode(receipt.claimCode)}
+                        className="pos-btn-outline px-3 min-h-[38px] inline-flex items-center gap-1.5 text-xs cursor-pointer"
+                      >
+                        {copiedCode === receipt.claimCode ? <Check className="w-3.5 h-3.5 text-[#066839]" /> : <Copy className="w-3.5 h-3.5" />}
+                        {copiedCode === receipt.claimCode ? "Tersalin" : "Salin"}
+                      </button>
+                    </div>
                   </div>
                 </div>
                 <div className="space-y-1.5 text-sm">
@@ -530,11 +551,21 @@ export function StoreClient({
                   <p className="text-base font-extrabold text-[#11221a]">{receipt.buyerName}</p>
                 </div>
               </div>
-              <div className="text-left sm:text-right">
-                <p className="text-[11px] text-[#55665e] font-semibold">claimCode Kasir</p>
-                <p className="text-3xl font-extrabold font-mono tracking-widest text-[#066839]">
-                  {receipt.claimCode}
-                </p>
+              <div className="text-left sm:text-right space-y-1.5">
+                <p className="text-[11px] text-[#55665e] font-semibold">Kode Ambil Kasir</p>
+                <div className="flex items-center sm:justify-end gap-2">
+                  <p className="text-3xl font-extrabold font-mono tracking-widest text-[#066839]">
+                    {receipt.claimCode}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => copyClaimCode(receipt.claimCode)}
+                    className="pos-btn-outline px-3 min-h-[38px] inline-flex items-center gap-1.5 text-xs cursor-pointer"
+                  >
+                    {copiedCode === receipt.claimCode ? <Check className="w-3.5 h-3.5 text-[#066839]" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copiedCode === receipt.claimCode ? "Tersalin" : "Salin"}
+                  </button>
+                </div>
               </div>
             </div>
             <div className="space-y-1.5 text-sm">

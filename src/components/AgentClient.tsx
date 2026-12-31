@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, ExternalLink, Loader2, RotateCcw, ScanSearch, Send } from "lucide-react";
+import { ArrowRight, Check, CheckCircle2, Copy, ExternalLink, Loader2, RotateCcw, ScanSearch, Send, ShieldAlert, ShieldCheck } from "lucide-react";
 import { CATEGORY_LABELS, formatRupiah } from "@/lib/format";
+import { NO_EXPIRY_DAYS } from "@/lib/wib";
 import type { Category } from "@prisma/client";
 
 export interface AgentDraftItem {
@@ -58,6 +59,7 @@ export function AgentClient({ initial }: { initial: AgentInitialData | null }) {
   const [submitting, setSubmitting] = useState(false);
   const [resetting, setResetting] = useState(false);
   const [reviewUrl, setReviewUrl] = useState<string | null>(null);
+  const [copiedLink, setCopiedLink] = useState(false);
 
   async function handleRunScan() {
     setError(null);
@@ -319,13 +321,29 @@ export function AgentClient({ initial }: { initial: AgentInitialData | null }) {
             </div>
             <div className="flex flex-wrap gap-2 shrink-0">
               {reviewUrl ? (
-                <a
-                  href={reviewUrl}
-                  className="pos-btn-primary px-5 inline-flex items-center gap-2 text-sm"
-                >
-                  Buka Review Bos
-                  <ExternalLink className="w-4 h-4" />
-                </a>
+                <>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await navigator.clipboard.writeText(reviewUrl).catch(() => {});
+                      setCopiedLink(true);
+                      setTimeout(() => setCopiedLink(false), 2000);
+                    }}
+                    className="pos-btn-outline px-4 inline-flex items-center gap-2 text-sm cursor-pointer"
+                  >
+                    {copiedLink ? <Check className="w-4 h-4 text-[#066839]" /> : <Copy className="w-4 h-4" />}
+                    {copiedLink ? "Tersalin" : "Salin Tautan"}
+                  </button>
+                  <a
+                    href={reviewUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="pos-btn-primary px-5 inline-flex items-center gap-2 text-sm"
+                  >
+                    Buka Review Bos
+                    <ExternalLink className="w-4 h-4" />
+                  </a>
+                </>
               ) : (
                 editable && (
                   <button
@@ -343,46 +361,78 @@ export function AgentClient({ initial }: { initial: AgentInitialData | null }) {
           </section>
 
           <section className="space-y-3">
-            <h2 className="font-bold text-[#11221a]">2. Kartu Rekomendasi Interaktif</h2>
+            <h2 className="font-bold text-[#11221a]">2. Kartu Rekomendasi &amp; Guardrail HPP</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-              {data.items.map((item) => (
-                <div
-                  key={item.id}
-                  className={`pos-card p-4 ${item.selected ? "border-[#066839]" : "opacity-65"}`}
-                >
-                  <div className="flex items-start justify-between gap-3">
+              {data.items.map((item) => {
+                const isNoExpiry = item.daysToExpiry >= NO_EXPIRY_DAYS;
+                return (
+                  <div
+                    key={item.id}
+                    className={`pos-card p-4 flex flex-col justify-between ${item.selected ? "border-[#066839]" : "opacity-65"}`}
+                  >
                     <div>
-                      <p className="font-bold text-[#11221a] text-sm">{item.productName}</p>
-                      <p className="text-xs text-[#55665e]">
-                        {CATEGORY_LABELS[item.category]} · {item.batchCode} · Sisa {item.daysToExpiry} hari
-                      </p>
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <p className="font-bold text-[#11221a] text-sm">{item.productName}</p>
+                          <p className="text-xs text-[#55665e]">
+                            {CATEGORY_LABELS[item.category]} · {item.batchCode} ·{" "}
+                            {isNoExpiry ? "Non-Pangan" : `Sisa ${item.daysToExpiry} hari`}
+                          </p>
+                        </div>
+                        <input
+                          type="checkbox"
+                          checked={item.selected}
+                          disabled={!editable || savingId === item.id}
+                          onChange={() => handleToggleSelect(item)}
+                          className="w-5 h-5 accent-[#066839] cursor-pointer"
+                          aria-label={`Pilih ${item.productName}`}
+                        />
+                      </div>
+                      <p className="text-xs text-[#55665e] mt-2.5 leading-relaxed">{item.reason}</p>
                     </div>
-                    <input
-                      type="checkbox"
-                      checked={item.selected}
-                      disabled={!editable || savingId === item.id}
-                      onChange={() => handleToggleSelect(item)}
-                      className="w-5 h-5 accent-[#066839] cursor-pointer"
-                      aria-label={`Pilih ${item.productName}`}
-                    />
+
+                    <div className="mt-3 pt-3 border-t border-[#e8ede9] space-y-2 text-xs tabular-nums">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[#55665e]">Normal &rarr; Promo</span>
+                        <span>
+                          <span className="line-through text-[#76857d] mr-1.5">{formatRupiah(item.originalPrice)}</span>
+                          <strong className="text-[#066839] text-sm">{formatRupiah(item.finalPrice)}</strong>{" "}
+                          <span className="font-bold text-[#11221a]">(-{item.discountPct}%)</span>
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[#55665e]">Batas Aman HPP</span>
+                        <span className="font-bold text-[#11221a]">{formatRupiah(item.hppUnit)}</span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 pt-1">
+                        <span
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded font-bold ${
+                            item.belowHpp
+                              ? "bg-[#fce8e6] text-[#b3261e]"
+                              : "bg-[#e6f2ec] text-[#066839]"
+                          }`}
+                        >
+                          {item.belowHpp ? (
+                            <ShieldAlert className="w-3.5 h-3.5" />
+                          ) : (
+                            <ShieldCheck className="w-3.5 h-3.5" />
+                          )}
+                          {item.belowHpp ? "Butuh Persetujuan Bos" : "Aman di atas HPP"}
+                        </span>
+                        <span className="font-semibold text-[#55665e]">
+                          Selamat {formatRupiah(item.writeOffAvoided)}
+                        </span>
+                      </div>
+                    </div>
                   </div>
-                  <p className="text-xs text-[#55665e] mt-2.5 leading-relaxed">{item.reason}</p>
-                  <div className="mt-3 pt-3 border-t border-[#e8ede9] flex items-center justify-between text-xs">
-                    <span className="font-bold text-[#066839]">
-                      -{item.discountPct}% → {formatRupiah(item.finalPrice)}
-                    </span>
-                    <span className="font-semibold text-[#11221a]">
-                      Hemat {formatRupiah(item.writeOffAvoided)}
-                    </span>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </section>
 
           <section className="pos-card overflow-hidden">
             <div className="px-4 py-3.5 border-b border-[#dce3de]">
-              <h2 className="font-bold text-[#11221a]">3. Tabel Perbandingan Harga</h2>
+              <h2 className="font-bold text-[#11221a]">3. Tabel Perbandingan Harga &amp; Guardrail HPP</h2>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left">
@@ -390,47 +440,56 @@ export function AgentClient({ initial }: { initial: AgentInitialData | null }) {
                   <tr>
                     <th className="px-4 py-3">Nama Produk</th>
                     <th className="px-4 py-3 text-right">Stok</th>
-                    <th className="px-4 py-3 text-right">Sisa Hari</th>
-                    <th className="px-4 py-3 text-right">HPP</th>
-                    <th className="px-4 py-3 text-right">Harga Awal</th>
-                    <th className="px-4 py-3 text-right">Harga Diskon</th>
-                    <th className="px-4 py-3 text-right">Potensi Diselamatkan</th>
-                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3 text-right">Masa Simpan</th>
+                    <th className="px-4 py-3 text-right">Batas HPP</th>
+                    <th className="px-4 py-3 text-right">Harga Normal</th>
+                    <th className="px-4 py-3 text-right">Usulan Promo</th>
+                    <th className="px-4 py-3 text-right">Potensi Selamat</th>
+                    <th className="px-4 py-3">Status Guardrail</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#e8ede9]">
-                  {data.items.map((item) => (
-                    <tr key={item.id} className="hover:bg-[#f0f3f0]">
-                      <td className="px-4 py-3 font-bold text-[#11221a]">{item.productName}</td>
-                      <td className="px-4 py-3 text-right tabular-nums">{item.qty}</td>
-                      <td className="px-4 py-3 text-right tabular-nums">{item.daysToExpiry} hari</td>
-                      <td className="px-4 py-3 text-right tabular-nums text-[#55665e]">
-                        {formatRupiah(item.hppUnit)}
-                      </td>
-                      <td className="px-4 py-3 text-right tabular-nums text-[#55665e] line-through">
-                        {formatRupiah(item.originalPrice)}
-                      </td>
-                      <td className="px-4 py-3 text-right tabular-nums font-extrabold text-[#066839]">
-                        {formatRupiah(item.finalPrice)} (-{item.discountPct}%)
-                      </td>
-                      <td className="px-4 py-3 text-right tabular-nums font-bold text-[#11221a]">
-                        {formatRupiah(item.writeOffAvoided)}
-                      </td>
-                      <td className="px-4 py-3">
-                        <span
-                          className={`inline-block px-2 py-0.5 rounded text-xs font-bold ${
-                            item.belowHpp
-                              ? "bg-[#fce8e6] text-[#b3261e]"
+                  {data.items.map((item) => {
+                    const isNoExpiry = item.daysToExpiry >= NO_EXPIRY_DAYS;
+                    return (
+                      <tr key={item.id} className="hover:bg-[#f0f3f0]">
+                        <td className="px-4 py-3 font-bold text-[#11221a]">{item.productName}</td>
+                        <td className="px-4 py-3 text-right tabular-nums">{item.qty}</td>
+                        <td className="px-4 py-3 text-right tabular-nums">
+                          {isNoExpiry ? "Non-Pangan" : `${item.daysToExpiry} hari`}
+                        </td>
+                        <td className="px-4 py-3 text-right tabular-nums font-semibold text-[#11221a]">
+                          {formatRupiah(item.hppUnit)}
+                        </td>
+                        <td className="px-4 py-3 text-right tabular-nums text-[#55665e] line-through">
+                          {formatRupiah(item.originalPrice)}
+                        </td>
+                        <td className="px-4 py-3 text-right tabular-nums font-extrabold text-[#066839]">
+                          {formatRupiah(item.finalPrice)} (-{item.discountPct}%)
+                        </td>
+                        <td className="px-4 py-3 text-right tabular-nums font-bold text-[#11221a]">
+                          {formatRupiah(item.writeOffAvoided)}
+                        </td>
+                        <td className="px-4 py-3">
+                          <span
+                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-xs font-bold whitespace-nowrap ${
+                              item.belowHpp
+                                ? "bg-[#fce8e6] text-[#b3261e]"
+                                : item.selected
+                                  ? "bg-[#e6f2ec] text-[#066839]"
+                                  : "bg-[#f5f3ee] text-[#55665e]"
+                            }`}
+                          >
+                            {item.belowHpp
+                              ? "Butuh Persetujuan Bos"
                               : item.selected
-                                ? "bg-[#e6f2ec] text-[#066839]"
-                                : "bg-[#f5f3ee] text-[#55665e]"
-                          }`}
-                        >
-                          {item.belowHpp ? "Di bawah HPP" : item.selected ? "Siap Ajukan" : "Dikecualikan"}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
+                                ? "Aman di atas HPP"
+                                : "Dikecualikan"}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
