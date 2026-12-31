@@ -3,7 +3,7 @@ import { z } from "zod";
 import { generateClaimCode } from "@/lib/claim-code";
 import { prisma } from "@/lib/db";
 import { allowRequest, clientIp } from "@/lib/rate-limit";
-import { sessionState } from "@/lib/wib";
+import { normalizeActiveSessionWindow, sessionState } from "@/lib/wib";
 
 const checkoutSchema = z.object({
   buyerName: z.string().trim().min(2).max(80),
@@ -68,7 +68,11 @@ export async function POST(request: Request) {
         throw new CheckoutError("Promo belum disetujui untuk dijual.", 423);
       }
 
-      const currentState = sessionState(now, { releaseAt: activeDraft.releaseAt, endsAt: activeDraft.endsAt });
+      const normalizedWindow = normalizeActiveSessionWindow(
+        { releaseAt: activeDraft.releaseAt, endsAt: activeDraft.endsAt },
+        now
+      );
+      const currentState = sessionState(now, normalizedWindow);
       if (currentState !== "LIVE") {
         throw new CheckoutError(
           currentState === "UPCOMING"
@@ -123,7 +127,7 @@ export async function POST(request: Request) {
           status: "CLAIMED",
           total,
           totalSaved,
-          pickupDeadline: activeDraft.endsAt,
+          pickupDeadline: normalizedWindow.endsAt,
           items: {
             create: receiptItems.map((line) => ({
               promoItemId: line.promoItemId,

@@ -9,7 +9,7 @@ import { ProductVisual } from "@/components/RetailArt";
 import { StokitaLogo } from "@/components/StokitaLogo";
 import { CATEGORY_LABELS } from "@/lib/format";
 import { prisma } from "@/lib/db";
-import { formatWibTime, wibDateKey } from "@/lib/wib";
+import { formatWibTime, isFullDayDailyWindow, normalizeActiveSessionWindow, wibDateKey } from "@/lib/wib";
 
 export const dynamic = "force-dynamic";
 
@@ -31,12 +31,13 @@ async function loadLanding(): Promise<{
   activeSkuCount: number;
   totalUnits: number;
   topDiscount: number;
-  eyebrowTime: string;
+  eyebrowLabel: string;
   session: { releaseAt: string; endsAt: string } | null;
   featured: Featured[];
 }> {
   try {
-    const todayKey = wibDateKey();
+    const now = new Date();
+    const todayKey = wibDateKey(now);
     const draft =
       (await prisma.promoDraft.findFirst({
         where: { status: "APPROVED", promoDate: todayKey },
@@ -66,7 +67,7 @@ async function loadLanding(): Promise<{
         activeSkuCount: 0,
         totalUnits: 0,
         topDiscount: 0,
-        eyebrowTime: "16:00 WIB",
+        eyebrowLabel: "SESI 16:00 WIB",
         session: null,
         featured: [],
       };
@@ -85,14 +86,20 @@ async function loadLanding(): Promise<{
       if (!picked.some((p) => p.id === item.id)) picked.push(item);
     }
 
+    const rawWindow = { releaseAt: draft.releaseAt, endsAt: draft.endsAt };
+    const normalized = normalizeActiveSessionWindow(rawWindow, now);
+    const eyebrowLabel = isFullDayDailyWindow(rawWindow)
+      ? "SESI WIB"
+      : formatWibTime(normalized.releaseAt);
+
     return {
       activeSkuCount: draft.items.length,
       totalUnits: draft.items.reduce((sum, item) => sum + item.stockLeft, 0),
       topDiscount: draft.items.reduce((max, item) => Math.max(max, item.discountPct), 0),
-      eyebrowTime: `${formatWibTime(draft.releaseAt)} – ${formatWibTime(draft.endsAt)}`,
+      eyebrowLabel,
       session: {
-        releaseAt: draft.releaseAt.toISOString(),
-        endsAt: draft.endsAt.toISOString(),
+        releaseAt: normalized.releaseAt.toISOString(),
+        endsAt: normalized.endsAt.toISOString(),
       },
       featured: picked.map((item) => ({
         id: item.id,
@@ -110,7 +117,7 @@ async function loadLanding(): Promise<{
       activeSkuCount: 0,
       totalUnits: 0,
       topDiscount: 0,
-      eyebrowTime: "16:00 WIB",
+      eyebrowLabel: "SESI WIB",
       session: null,
       featured: [],
     };
@@ -136,12 +143,12 @@ const STEPS = [
 ];
 
 export default async function HomePage() {
-  const { activeSkuCount, totalUnits, topDiscount, eyebrowTime, session, featured } = await loadLanding();
+  const { activeSkuCount, totalUnits, topDiscount, eyebrowLabel, session, featured } = await loadLanding();
 
   return (
     <IntroSplitLoader>
       <main className="paper-grain sunlit-grid min-h-screen text-[#1c1b18] overflow-x-hidden">
-        <div className="relative z-20 border-b border-black/[0.06] bg-[#f5f0e8]/85 backdrop-blur-sm">
+        <div className="relative z-20 border-b border-black/[0.06] bg-[#f5f0e8]/90 backdrop-blur-sm">
           <header className="w-full max-w-6xl mx-auto px-5 sm:px-8 h-18 flex items-center justify-between gap-4">
             <Link href="/" aria-label="Beranda Stokita" className="inline-flex items-center min-h-11">
               <StokitaLogo size="md" />
@@ -166,32 +173,32 @@ export default async function HomePage() {
         <section className="relative overflow-hidden border-b border-black/[0.06]">
           <div
             aria-hidden="true"
-            className="hidden lg:block absolute inset-y-0 right-0 w-[54%] bg-[#ebe3d6] hero-photo-fade pointer-events-none"
+            className="hidden lg:block absolute inset-y-0 right-0 w-[58%] bg-[#ebe3d6] hero-photo-fade pointer-events-none"
           >
             <Image
               src="/images/hero-retail-warm.jpg"
-              alt="Rak kayu toko ritel modern bernuansa hangat dengan produk kemasan harian"
+              alt="Rak kayu toko ritel modern bernuansa hangat berisi produk kemasan harian dan minuman"
               fill
               priority
-              sizes="55vw"
+              sizes="58vw"
               className="object-cover object-center"
             />
-            <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#f5f0e8] via-[#f5f0e8]/70 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 h-[34%] bg-gradient-to-t from-[#f5f0e8] via-[#f5f0e8]/92 to-transparent" />
           </div>
 
-          <p
-            aria-hidden="true"
-            className="pointer-events-none select-none hidden sm:block absolute left-6 lg:left-10 bottom-20 font-display font-bold leading-none tracking-[-0.06em] text-[clamp(5rem,12vw,10.5rem)] text-[#1c1b18]/[0.045]"
-          >
-            HEMAT
-          </p>
-
           <div className="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-8 pt-8 pb-8 lg:pt-12 lg:pb-10">
-            <div className="grid lg:grid-cols-12 gap-7 lg:gap-8 items-end">
-              <div className="lg:col-span-7 space-y-5 lg:pb-4">
+            <div className="relative grid lg:grid-cols-12 gap-7 lg:gap-8 items-end">
+              <p
+                aria-hidden="true"
+                className="pointer-events-none select-none hidden sm:block absolute left-0 bottom-0 font-display font-bold leading-none tracking-[-0.06em] text-[clamp(4.5rem,10vw,9rem)] text-[#1c1b18]/[0.04]"
+              >
+                HEMAT
+              </p>
+
+              <div className="relative z-10 lg:col-span-7 space-y-5 lg:pb-6">
                 <div className="inline-flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-[#066839]">
                   <span className="w-6 h-px bg-[#066839]" aria-hidden="true" />
-                  Katalog Hemat Harian · {eyebrowTime}
+                  Katalog Hemat Harian · {eyebrowLabel}
                 </div>
                 <ClipReveal>
                   <h1 className="font-bold text-[#1c1b18] tracking-tight leading-[1.02] text-[clamp(2.35rem,5.4vw,4.3rem)] max-w-xl">
@@ -215,7 +222,7 @@ export default async function HomePage() {
                 </div>
               </div>
 
-              <div className="lg:col-span-5 space-y-4">
+              <div className="relative z-10 lg:col-span-5 space-y-4">
                 <div className="lg:hidden relative h-36 rounded-2xl overflow-hidden bg-[#ebe3d6] border border-black/[0.06]">
                   <Image
                     src="/images/hero-retail-warm.jpg"
@@ -225,49 +232,49 @@ export default async function HomePage() {
                     sizes="100vw"
                     className="object-cover object-center"
                   />
-                  <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#f5f0e8]/90 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#f5f0e8]/95 to-transparent" />
                 </div>
                 <HeroSessionCard activeSkuCount={activeSkuCount} totalUnits={totalUnits} session={session} />
               </div>
             </div>
 
             {featured.length > 0 && (
-              <div className="mt-7 lg:mt-9 pt-5 border-t border-black/[0.06]">
-                <div className="flex items-center justify-between gap-2 mb-3">
+              <div className="relative z-20 mt-8 lg:mt-10 pt-5 border-t border-black/[0.07]">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3.5">
                   <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#5c584f]">
                     Pratinjau Promo Aktif Hari Ini
                   </p>
                   <Link
                     href="/store"
-                    className="text-xs font-bold text-[#066839] hover:underline inline-flex items-center gap-1"
+                    className="inline-flex items-center gap-1 min-h-[34px] px-3.5 py-1 rounded-full bg-[#f5f0e8]/95 border border-black/10 text-xs font-bold text-[#162c22] hover:border-[#066839] hover:text-[#066839] transition-colors shadow-xs"
                   >
                     Lihat semua ({activeSkuCount})
                     <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </Link>
                 </div>
-                <ul className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-4 gap-3">
+                <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                   {featured.map((item) => (
-                    <li key={item.id}>
+                    <li key={item.id} className="h-full">
                       <Link
                         href={`/store?sku=${encodeURIComponent(item.id)}`}
-                        className="lift group flex items-center gap-3 p-2.5 rounded-2xl border border-black/[0.06] bg-white shadow-sm hover:border-[#066839]/40 transition-colors"
+                        className="lift group h-full flex items-center gap-3.5 p-3 rounded-2xl border border-black/[0.07] bg-white shadow-sm hover:border-[#066839]/45 transition-colors"
                       >
-                        <div className="w-16 h-14 rounded-xl overflow-hidden shrink-0 border border-black/[0.05]">
-                          <ProductVisual name={item.name} category={item.category} />
+                        <div className="w-[72px] h-[72px] rounded-xl overflow-hidden shrink-0 bg-[#f7f3ec] border border-black/[0.06]">
+                          <ProductVisual name={item.name} category={item.category} compact />
                         </div>
-                        <div className="min-w-0 flex-1">
+                        <div className="min-w-0 flex-1 flex flex-col justify-between gap-1">
                           <div className="flex items-center justify-between gap-1.5">
                             <span className="px-2 py-0.5 rounded-full bg-[#fdece4] text-[#b84a24] text-[11px] font-extrabold tabular-nums">
                               -{item.discountPct}%
                             </span>
-                            <span className="text-[11px] text-[#6d685e] tabular-nums">
+                            <span className="text-[11px] font-medium text-[#6d685e] tabular-nums">
                               Sisa {item.stockLeft}
                             </span>
                           </div>
-                          <p className="text-xs font-bold text-[#1c1b18] truncate mt-1 group-hover:text-[#066839] transition-colors">
+                          <p className="text-[13px] font-bold text-[#1c1b18] leading-snug line-clamp-2 group-hover:text-[#066839] transition-colors">
                             {item.name}
                           </p>
-                          <p className="text-xs font-extrabold text-[#162c22] tabular-nums mt-0.5">
+                          <p className="text-sm font-extrabold text-[#162c22] tabular-nums">
                             {rupiah(item.finalPrice)}
                           </p>
                         </div>

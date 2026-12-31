@@ -44,6 +44,27 @@ export function isValidEndsAtTime(value: string): boolean {
   return totalMinutes >= 16 * 60 + 30 && totalMinutes <= 23 * 60 + 59;
 }
 
+export function isFullDayDailyWindow(window: { releaseAt: Date; endsAt: Date }): boolean {
+  const rel = nowWib(window.releaseAt);
+  const end = nowWib(window.endsAt);
+  return rel.getHours() === 0 && rel.getMinutes() === 0 && end.getHours() === 23 && end.getMinutes() === 59;
+}
+
+export function normalizeActiveSessionWindow(
+  window: { releaseAt: Date; endsAt: Date },
+  now: Date = new Date()
+): { releaseAt: Date; endsAt: Date } {
+  if (!isFullDayDailyWindow(window)) return window;
+  const today = nowWib(now);
+  const y = today.getFullYear();
+  const m = today.getMonth();
+  const d = today.getDate();
+  return {
+    releaseAt: new Date(new TZDate(y, m, d, 0, 0, 0, WIB_ZONE).getTime()),
+    endsAt: new Date(new TZDate(y, m, d, 23, 59, 59, WIB_ZONE).getTime()),
+  };
+}
+
 export function sessionWindow(
   promoDate: string,
   endsAtTime: string = DEFAULT_ENDS_AT_TIME
@@ -63,9 +84,10 @@ export function sessionState(
   now: Date,
   window: { releaseAt: Date; endsAt: Date }
 ): SessionState {
+  const normalized = normalizeActiveSessionWindow(window, now);
   const current = now.getTime();
-  if (current < window.releaseAt.getTime()) return "UPCOMING";
-  if (current <= window.endsAt.getTime()) return "LIVE";
+  if (current < normalized.releaseAt.getTime()) return "UPCOMING";
+  if (current <= normalized.endsAt.getTime()) return "LIVE";
   return "CLOSED";
 }
 
@@ -108,18 +130,21 @@ export function resolveSessionDisplay(
     };
   }
 
-  const releaseDate = new Date(session.releaseAt);
-  const endsDate = new Date(session.endsAt);
-  const st = sessionState(new Date(nowMs), { releaseAt: releaseDate, endsAt: endsDate });
-  const windowText = `${formatWibTime(releaseDate)} – ${formatWibTime(endsDate)}`;
+  const now = new Date(nowMs);
+  const normalized = normalizeActiveSessionWindow(
+    { releaseAt: new Date(session.releaseAt), endsAt: new Date(session.endsAt) },
+    now
+  );
+  const st = sessionState(now, normalized);
+  const windowText = `${formatWibTime(normalized.releaseAt)} – ${formatWibTime(normalized.endsAt)}`;
 
   if (st === "UPCOMING") {
     return {
       state: "UPCOMING",
       badge: "Segera dibuka",
-      headline: `Promo Dibuka ${formatWibTime(releaseDate)}`,
+      headline: `Promo Dibuka ${formatWibTime(normalized.releaseAt)}`,
       countdownLabel: "Sesi dibuka dalam",
-      countdownText: formatCountdownMs(session.releaseAt, nowMs),
+      countdownText: formatCountdownMs(normalized.releaseAt.toISOString(), nowMs),
       windowText,
     };
   }
@@ -129,7 +154,7 @@ export function resolveSessionDisplay(
       badge: "Sedang berlangsung",
       headline: "Promo Sedang Berlangsung",
       countdownLabel: "Sesi aktif, ditutup dalam",
-      countdownText: formatCountdownMs(session.endsAt, nowMs),
+      countdownText: formatCountdownMs(normalized.endsAt.toISOString(), nowMs),
       windowText,
     };
   }

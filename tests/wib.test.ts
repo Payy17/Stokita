@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { daysToExpiry, isValidEndsAtTime, sessionState, sessionWindow, wibDateKey } from "../src/lib/wib";
+import {
+  daysToExpiry,
+  isValidEndsAtTime,
+  resolveSessionDisplay,
+  sessionState,
+  sessionWindow,
+  wibDateKey,
+} from "../src/lib/wib";
 
 describe("Asia/Jakarta time helpers", () => {
   it("converts UTC boundary accurately to WIB date key", () => {
@@ -18,6 +25,24 @@ describe("Asia/Jakarta time helpers", () => {
     expect(sessionState(new Date("2026-12-30T08:59:59Z"), window)).toBe("UPCOMING");
     expect(sessionState(new Date("2026-12-30T09:00:00Z"), window)).toBe("LIVE");
     expect(sessionState(new Date("2026-12-30T14:31:00Z"), window)).toBe("CLOSED");
+  });
+
+  it("keeps full-day 00:00-23:59 WIB session LIVE across midnight boundaries", () => {
+    const prevDayDemoSession = {
+      releaseAt: "2026-12-30T17:00:00.000Z",
+      endsAt: "2026-12-31T16:59:59.000Z",
+    };
+
+    const at0030WibNextDay = new Date("2026-12-31T17:30:00.000Z").getTime();
+    const earlyDisplay = resolveSessionDisplay(prevDayDemoSession, at0030WibNextDay);
+    expect(earlyDisplay.state).toBe("LIVE");
+    expect(earlyDisplay.badge).toBe("Sedang berlangsung");
+    expect(earlyDisplay.countdownText).toBe("23:29:59");
+
+    const at2359WibNextDay = new Date("2027-01-01T16:59:00.000Z").getTime();
+    const lateDisplay = resolveSessionDisplay(prevDayDemoSession, at2359WibNextDay);
+    expect(lateDisplay.state).toBe("LIVE");
+    expect(lateDisplay.countdownText).toBe("00:00:59");
   });
 
   it("validates endsAt time range", () => {

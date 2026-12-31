@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { sessionState, wibDateKey } from "@/lib/wib";
+import { normalizeActiveSessionWindow, sessionState, wibDateKey } from "@/lib/wib";
 
 export async function GET() {
   const now = new Date();
@@ -37,14 +37,18 @@ export async function GET() {
     });
   }
 
-  const state = sessionState(now, { releaseAt: draft.releaseAt, endsAt: draft.endsAt });
+  const normalizedWindow = normalizeActiveSessionWindow(
+    { releaseAt: draft.releaseAt, endsAt: draft.endsAt },
+    now
+  );
+  const state = sessionState(now, normalizedWindow);
 
   return NextResponse.json({
     session: {
       draftId: draft.id,
-      promoDate: draft.promoDate,
-      releaseAt: draft.releaseAt,
-      endsAt: draft.endsAt,
+      promoDate: todayKey,
+      releaseAt: normalizedWindow.releaseAt,
+      endsAt: normalizedWindow.endsAt,
       state,
     },
     items: draft.items.map((item) => ({

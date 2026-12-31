@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/db";
-import { sessionState, wibDateKey } from "@/lib/wib";
+import { normalizeActiveSessionWindow, sessionState, wibDateKey } from "@/lib/wib";
 import { StoreClient } from "@/components/StoreClient";
 
 export const dynamic = "force-dynamic";
@@ -32,15 +32,20 @@ export default async function StorePage() {
       orderBy: { createdAt: "desc" },
     }));
 
-  const initialSession = draft
-    ? {
-        draftId: draft.id,
-        promoDate: draft.promoDate,
-        releaseAt: draft.releaseAt.toISOString(),
-        endsAt: draft.endsAt.toISOString(),
-        state: sessionState(now, { releaseAt: draft.releaseAt, endsAt: draft.endsAt }),
-      }
+  const normalizedWindow = draft
+    ? normalizeActiveSessionWindow({ releaseAt: draft.releaseAt, endsAt: draft.endsAt }, now)
     : null;
+
+  const initialSession =
+    draft && normalizedWindow
+      ? {
+          draftId: draft.id,
+          promoDate: todayKey,
+          releaseAt: normalizedWindow.releaseAt.toISOString(),
+          endsAt: normalizedWindow.endsAt.toISOString(),
+          state: sessionState(now, normalizedWindow),
+        }
+      : null;
 
   const initialItems = draft
     ? draft.items.map((item) => ({
