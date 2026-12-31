@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Check,
@@ -95,14 +95,6 @@ const CATEGORY_ICON: Record<"ALL" | Category, React.ComponentType<{ className?: 
 
 type SortKey = "urgent" | "discount" | "cheapest";
 
-function statusText(daysLeft: number): string {
-  if (daysLeft >= NO_EXPIRY_DAYS) return "Overstock";
-  if (daysLeft <= 0) return "Hari terakhir";
-  if (daysLeft <= 7) return "Segera habiskan";
-  if (daysLeft <= 21) return "Promo stok";
-  return "Slow-moving";
-}
-
 export function StoreClient({
   initialSession,
   initialItems,
@@ -126,6 +118,7 @@ export function StoreClient({
   const [lookupCode, setLookupCode] = useState("");
   const [lookupError, setLookupError] = useState<string | null>(null);
   const [lookupLoading, setLookupLoading] = useState(false);
+  const pinDialogRef = useRef<HTMLDialogElement>(null);
   const [highlightedSku, setHighlightedSku] = useState<string | null>(null);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
 
@@ -290,7 +283,7 @@ export function StoreClient({
       setCart({});
       setCartOpen(false);
       setBuyerName("");
-      setActiveView("history");
+      pinDialogRef.current?.showModal();
       await syncHistory(payload.order.claimCode);
       await fetchLatest();
     } finally {
@@ -301,8 +294,8 @@ export function StoreClient({
   const sessionDisplay = resolveSessionDisplay(session, nowMs);
 
   return (
-    <div className="min-h-screen bg-[#f5f3ee] text-[#11221a]">
-      <header className="sticky top-0 z-30 bg-[#fcfbf9] border-b border-[rgb(28_24_21/0.09)]">
+    <div className="paper-grain min-h-screen bg-[#f5f3ee] text-[#11221a]">
+      <header className="sticky top-0 z-30 bg-[#fcfbf9]/95 border-b border-[rgb(17_34_26/0.08)]">
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
           <Link href="/" className="flex items-center">
             <StokitaLogo size="md" />
@@ -359,7 +352,7 @@ export function StoreClient({
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 py-6 flex flex-col lg:flex-row gap-6 items-start">
+      <main className="max-w-7xl mx-auto px-4 pt-6 pb-28 lg:pb-10 flex flex-col lg:flex-row gap-6 items-start">
         <div className="flex-1 min-w-0 w-full space-y-5">
         {activeView === "maps" ? (
           <section className="space-y-4">
@@ -663,7 +656,6 @@ export function StoreClient({
           >
             {filteredItems.map((item) => {
               const inCart = cart[item.id] || 0;
-              const status = statusText(item.daysToExpiry);
               const isNoExpiry = item.daysToExpiry >= NO_EXPIRY_DAYS;
               const isHighlighted = highlightedSku === item.id;
 
@@ -699,7 +691,13 @@ export function StoreClient({
                               : "bg-[#fcfbf9]/95 text-[#066839]"
                       }`}
                     >
-                      {isNoExpiry ? "Non-Pangan · Overstock" : `H-${item.daysToExpiry} · ${status}`}
+                      {isNoExpiry
+                        ? item.discountPct >= 35
+                          ? "Cuci rak"
+                          : "Stok berlebih"
+                        : item.daysToExpiry === 0
+                          ? "Exp hari ini"
+                          : `Exp ${item.daysToExpiry} hari`}
                     </span>
                   </div>
 
@@ -713,7 +711,7 @@ export function StoreClient({
                       </h3>
                       <p className="text-xs text-[#55665e] mt-1.5">
                         {isNoExpiry
-                          ? "Status: Stok berlebih (non-pangan)"
+                          ? "Cuci rak · Stok berlebih"
                           : `Simpan: ${item.daysToExpiry === 0 ? "Hari ini" : `${item.daysToExpiry} hari lagi`}`}
                       </p>
                       <p className="text-xs text-[#55665e]">
@@ -731,13 +729,13 @@ export function StoreClient({
                       </div>
                     </div>
 
-                    <div className="pt-3 border-t border-[#e8ede9] space-y-2.5">
+                    <div className="pt-3 border-t border-[rgb(17_34_26/0.08)] space-y-2.5">
                       <div>
-                        <p className="text-xl font-extrabold text-[#066839] tabular-nums leading-none">
+                        <p className="text-2xl font-extrabold text-[#11221a] tabular-nums leading-none">
                           {formatRupiah(item.finalPrice)}
                         </p>
                         {item.discountPct > 0 && (
-                          <p className="text-xs text-[#55665e] line-through tabular-nums mt-1">
+                          <p className="text-xs text-[#55665e] opacity-55 line-through tabular-nums mt-1">
                             {formatRupiah(item.originalPrice)}
                           </p>
                         )}
@@ -962,6 +960,97 @@ export function StoreClient({
           </div>
         </div>
       )}
+
+      {totalCount > 0 && activeView === "catalog" && !cartOpen && (
+        <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#fcfbf9] border-t border-[rgb(17_34_26/0.12)] px-4 py-3 shadow-[0_-12px_30px_-18px_rgb(17_34_26/0.35)]">
+          <div className="max-w-xl mx-auto flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-[#55665e] tabular-nums">
+                {totalCount} item · Hemat {formatRupiah(totalSaved)}
+              </p>
+              <p className="text-lg font-extrabold text-[#11221a] tabular-nums leading-tight">
+                {formatRupiah(totalPay)}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setCartOpen(true)}
+              className="pos-btn-primary px-6 text-sm shrink-0 cursor-pointer"
+            >
+              Klaim
+            </button>
+          </div>
+        </div>
+      )}
+
+      <dialog
+        ref={pinDialogRef}
+        className="m-auto w-[min(92vw,460px)] rounded-[20px] bg-[#fcfbf9] text-[#11221a] border border-[rgb(17_34_26/0.12)] p-0 shadow-2xl"
+      >
+        {receipt && (
+          <div className="p-6 space-y-5">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <CheckCircle2 className="w-6 h-6 text-[#066839] shrink-0" />
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#066839]">
+                    Klaim Berhasil
+                  </p>
+                  <h2 className="font-display text-xl font-bold text-[#11221a]">
+                    PIN Pengambilan Kasir
+                  </h2>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => pinDialogRef.current?.close()}
+                aria-label="Tutup modal PIN"
+                className="min-w-[44px] min-h-[44px] -mr-2 -mt-2 rounded-full hover:bg-[#f0f3f0] flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-[#11221a] text-[#fcfbf9] text-center space-y-2">
+              <p className="text-[11px] uppercase tracking-[0.22em] text-[#dfb15b] font-bold">
+                Tunjukkan di Kasir · {receipt.buyerName}
+              </p>
+              <p className="text-3xl sm:text-4xl font-extrabold font-mono tracking-widest tabular-nums">
+                {receipt.claimCode}
+              </p>
+              <p className="text-xs text-[#fcfbf9]/75 tabular-nums">
+                Batas ambil: {formatWibDateTime(new Date(receipt.pickupDeadline))}
+              </p>
+            </div>
+
+            <div className="flex justify-between text-sm pt-1 border-t border-[rgb(17_34_26/0.08)] tabular-nums">
+              <span className="font-bold text-[#066839]">Hemat {formatRupiah(receipt.totalSaved)}</span>
+              <span className="font-extrabold text-[#11221a]">Bayar {formatRupiah(receipt.total)}</span>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-2.5">
+              <button
+                type="button"
+                onClick={() => copyClaimCode(receipt.claimCode)}
+                className="pos-btn-primary flex-1 px-4 inline-flex items-center justify-center gap-2 text-sm cursor-pointer"
+              >
+                {copiedCode === receipt.claimCode ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                {copiedCode === receipt.claimCode ? "PIN Tersalin" : "Salin PIN"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  pinDialogRef.current?.close();
+                  setActiveView("history");
+                }}
+                className="pos-btn-outline flex-1 px-4 text-sm cursor-pointer"
+              >
+                Lihat Struk
+              </button>
+            </div>
+          </div>
+        )}
+      </dialog>
     </div>
   );
 }
