@@ -159,7 +159,7 @@ export function ProductVisual({
   const gradId = `pv-${v.shape}-${v.tag.replace(/\s+/g, "")}`;
   return (
     <svg
-      viewBox="0 0 320 220"
+      viewBox="36 18 248 184"
       className={className}
       role="img"
       aria-label={`Ilustrasi kemasan ${name}`}
@@ -273,8 +273,8 @@ export function ProductVisual({
 
       {!compact && (
         <>
-          <rect x="16" y="178" width="64" height="24" rx="12" fill="#fcfbf9" opacity="0.92" />
-          <text x="48" y="194" textAnchor="middle" fill="#1c1b18" fontSize="10" fontWeight="700" letterSpacing="0.8">
+          <rect x="48" y="170" width="64" height="22" rx="11" fill="#fcfbf9" opacity="0.94" />
+          <text x="80" y="185" textAnchor="middle" fill="#1c1b18" fontSize="10" fontWeight="700" letterSpacing="0.8">
             {v.tag}
           </text>
         </>
