@@ -67,7 +67,7 @@ async function loadLanding(): Promise<{
         activeSkuCount: 0,
         totalUnits: 0,
         topDiscount: 0,
-        eyebrowLabel: "SESI 16:00 WIB",
+        eyebrowLabel: "SESI WIB",
         session: null,
         featured: [],
       };
@@ -147,8 +147,8 @@ export default async function HomePage() {
 
   return (
     <IntroSplitLoader>
-      <main className="paper-grain sunlit-grid min-h-screen text-[#1c1b18] overflow-x-hidden">
-        <div className="relative z-20 border-b border-black/[0.06] bg-[#f5f0e8]/90 backdrop-blur-sm">
+      <main className="min-h-screen bg-[#f6f3ec] text-[#191815] overflow-x-hidden">
+        <div className="border-b border-black/[0.07] bg-[#f6f3ec]">
           <header className="w-full max-w-6xl mx-auto px-5 sm:px-8 h-18 flex items-center justify-between gap-4">
             <Link href="/" aria-label="Beranda Stokita" className="inline-flex items-center min-h-11">
               <StokitaLogo size="md" />
@@ -156,13 +156,13 @@ export default async function HomePage() {
             <nav className="flex items-center gap-2 sm:gap-5">
               <Link
                 href="/store"
-                className="hidden sm:inline-flex items-center min-h-11 px-2 text-sm font-semibold text-[#1c1b18] hover:text-[#066839] transition-colors"
+                className="hidden sm:inline-flex items-center min-h-11 px-2 text-sm font-semibold text-[#191815] hover:text-[#066839] transition-colors"
               >
                 Etalase Promo
               </Link>
               <Link
                 href="/login"
-                className="min-h-[44px] px-5 py-2.5 rounded-full bg-[#162c22] hover:bg-[#066839] text-white text-sm font-bold inline-flex items-center justify-center transition-colors"
+                className="min-h-[44px] px-5 py-2.5 rounded-full bg-[#152a20] hover:bg-[#066839] text-white text-sm font-bold inline-flex items-center justify-center transition-colors"
               >
                 Masuk Gudang
               </Link>
@@ -170,133 +170,129 @@ export default async function HomePage() {
           </header>
         </div>
 
-        <section className="relative overflow-hidden border-b border-black/[0.06]">
-          <div
-            aria-hidden="true"
-            className="hidden lg:block absolute inset-y-0 right-0 w-[58%] bg-[#ebe3d6] hero-photo-fade pointer-events-none"
-          >
-            <Image
-              src="/images/hero-retail-warm.jpg"
-              alt="Rak kayu toko ritel modern bernuansa hangat berisi produk kemasan harian dan minuman"
-              fill
-              priority
-              sizes="58vw"
-              className="object-cover object-center"
-            />
-            <div className="absolute inset-x-0 bottom-0 h-[34%] bg-gradient-to-t from-[#f5f0e8] via-[#f5f0e8]/92 to-transparent" />
-          </div>
-
-          <div className="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-8 pt-8 pb-8 lg:pt-12 lg:pb-10">
-            <div className="relative grid lg:grid-cols-12 gap-7 lg:gap-8 items-end">
-              <p
-                aria-hidden="true"
-                className="pointer-events-none select-none hidden sm:block absolute left-0 bottom-0 font-display font-bold leading-none tracking-[-0.06em] text-[clamp(4.5rem,10vw,9rem)] text-[#1c1b18]/[0.04]"
-              >
-                HEMAT
-              </p>
-
-              <div className="relative z-10 lg:col-span-7 space-y-5 lg:pb-6">
-                <div className="inline-flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-[#066839]">
-                  <span className="w-6 h-px bg-[#066839]" aria-hidden="true" />
-                  Katalog Hemat Harian · {eyebrowLabel}
-                </div>
-                <ClipReveal>
-                  <h1 className="font-bold text-[#1c1b18] tracking-tight leading-[1.02] text-[clamp(2.35rem,5.4vw,4.3rem)] max-w-xl">
-                    Belanja harian, harga yang lebih ramah.
-                  </h1>
-                </ClipReveal>
-                <p className="text-base text-[#5c584f] max-w-md leading-relaxed">
-                  Kebutuhan rumah, makanan kemasan, dan minuman pilihan dengan potongan nyata. Klaim online, ambil di toko.
-                </p>
-                <div className="pt-1 flex flex-wrap items-center gap-4">
-                  <Link
-                    href="/store"
-                    className="group min-h-[46px] px-7 rounded-full bg-[#162c22] hover:bg-[#066839] text-white font-bold text-sm inline-flex items-center justify-center gap-2 shadow-sm transition-all active:scale-[0.98]"
-                  >
-                    Lihat Promo
-                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-                  </Link>
-                  <span className="text-xs font-semibold text-[#5c584f]">
-                    Tanpa akun · Bayar langsung di kasir
-                  </span>
-                </div>
+        <section className="w-full max-w-6xl mx-auto px-5 sm:px-8 py-8 lg:py-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            <div className="lg:col-span-6 space-y-5">
+              <div className="inline-flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-[#066839]">
+                <span className="w-6 h-px bg-[#066839]" aria-hidden="true" />
+                Katalog Hemat Harian · {eyebrowLabel}
               </div>
-
-              <div className="relative z-10 lg:col-span-5 space-y-4">
-                <div className="lg:hidden relative h-36 rounded-2xl overflow-hidden bg-[#ebe3d6] border border-black/[0.06]">
-                  <Image
-                    src="/images/hero-retail-warm.jpg"
-                    alt="Rak toko ritel modern Stokita"
-                    fill
-                    priority
-                    sizes="100vw"
-                    className="object-cover object-center"
-                  />
-                  <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#f5f0e8]/95 to-transparent" />
-                </div>
-                <HeroSessionCard activeSkuCount={activeSkuCount} totalUnits={totalUnits} session={session} />
+              <ClipReveal>
+                <h1 className="font-bold text-[#191815] tracking-tight leading-[1.03] text-[clamp(2.25rem,4.7vw,3.9rem)]">
+                  Belanja harian, harga yang lebih ramah.
+                </h1>
+              </ClipReveal>
+              <p className="text-base text-[#4b4842] max-w-md leading-relaxed">
+                Kebutuhan rumah, makanan kemasan, dan minuman pilihan dengan potongan nyata. Klaim online, ambil di toko.
+              </p>
+              <div className="pt-1 flex flex-wrap items-center gap-4">
+                <Link
+                  href="/store"
+                  className="group min-h-[46px] px-7 rounded-full bg-[#152a20] hover:bg-[#066839] text-white font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors active:scale-[0.98]"
+                >
+                  Lihat Promo
+                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                </Link>
+                <span className="text-xs font-semibold text-[#4b4842]">
+                  Tanpa akun · Bayar langsung di kasir
+                </span>
               </div>
             </div>
 
-            {featured.length > 0 && (
-              <div className="relative z-20 mt-8 lg:mt-10 pt-5 border-t border-black/[0.07]">
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-3.5">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#5c584f]">
-                    Pratinjau Promo Aktif Hari Ini
+            <div className="lg:col-span-6">
+              <div className="relative rounded-[28px] overflow-hidden border border-black/[0.08] dark-stage-grid p-4 sm:p-6 shadow-[0_24px_60px_-28px_rgba(21,42,32,0.45)]">
+                <div className="relative h-28 sm:h-32 rounded-2xl overflow-hidden border border-white/12 mb-4 bg-[#1c3629]">
+                  <Image
+                    src="/images/hero-retail-warm.jpg"
+                    alt="Rak toko ritel Stokita berisi produk kemasan kebutuhan harian dan minuman"
+                    fill
+                    priority
+                    sizes="(max-width: 1024px) 100vw, 48vw"
+                    className="object-cover object-center"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-black/45 to-transparent"
+                  />
+                  <p className="absolute left-3.5 bottom-2.5 text-[11px] font-bold uppercase tracking-[0.18em] text-white/95">
+                    Rak Ritel · Stok Terkurasi Hari Ini
                   </p>
-                  <Link
-                    href="/store"
-                    className="inline-flex items-center gap-1 min-h-[34px] px-3.5 py-1 rounded-full bg-[#f5f0e8]/95 border border-black/10 text-xs font-bold text-[#162c22] hover:border-[#066839] hover:text-[#066839] transition-colors shadow-xs"
-                  >
-                    Lihat semua ({activeSkuCount})
-                    <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-                  </Link>
                 </div>
-                <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-                  {featured.map((item) => (
-                    <li key={item.id} className="h-full">
-                      <Link
-                        href={`/store?sku=${encodeURIComponent(item.id)}`}
-                        className="lift group h-full flex items-center gap-3.5 p-3 rounded-2xl border border-black/[0.07] bg-white shadow-sm hover:border-[#066839]/45 transition-colors"
-                      >
-                        <div className="w-[72px] h-[72px] rounded-xl overflow-hidden shrink-0 bg-[#f7f3ec] border border-black/[0.06]">
-                          <ProductVisual name={item.name} category={item.category} compact />
-                        </div>
-                        <div className="min-w-0 flex-1 flex flex-col justify-between gap-1">
-                          <div className="flex items-center justify-between gap-1.5">
-                            <span className="px-2 py-0.5 rounded-full bg-[#fdece4] text-[#b84a24] text-[11px] font-extrabold tabular-nums">
-                              -{item.discountPct}%
-                            </span>
-                            <span className="text-[11px] font-medium text-[#6d685e] tabular-nums">
-                              Sisa {item.stockLeft}
-                            </span>
-                          </div>
-                          <p className="text-[13px] font-bold text-[#1c1b18] leading-snug line-clamp-2 group-hover:text-[#066839] transition-colors">
-                            {item.name}
-                          </p>
-                          <p className="text-sm font-extrabold text-[#162c22] tabular-nums">
-                            {rupiah(item.finalPrice)}
-                          </p>
-                        </div>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+
+                <HeroSessionCard activeSkuCount={activeSkuCount} totalUnits={totalUnits} session={session} />
               </div>
-            )}
+            </div>
           </div>
         </section>
 
-        <section className="bg-[#fcfbf9] border-b border-black/[0.06]">
+        {featured.length > 0 && (
+          <section className="border-t border-black/[0.08] bg-[#f6f3ec]">
+            <div className="w-full max-w-6xl mx-auto px-5 sm:px-8 py-8 sm:py-10">
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#4b4842]">
+                  Pratinjau Promo Aktif Hari Ini
+                </p>
+                <Link
+                  href="/store"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-bold text-[#152a20] underline underline-offset-4 decoration-black/25 hover:text-[#066839] hover:decoration-[#066839] transition-colors"
+                >
+                  Lihat semua ({activeSkuCount})
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </Link>
+              </div>
+
+              <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {featured.map((item) => (
+                  <li key={item.id} className="h-full">
+                    <Link
+                      href={`/store?sku=${encodeURIComponent(item.id)}`}
+                      className="lift group h-full bg-white rounded-2xl border border-black/[0.07] overflow-hidden flex flex-col hover:border-[#066839]/50 transition-colors"
+                    >
+                      <div className="relative h-28 sm:h-32 bg-[#efeae0] overflow-hidden border-b border-black/[0.05]">
+                        <ProductVisual name={item.name} category={item.category} compact />
+                        <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-[#b84a24] text-white text-xs font-extrabold tabular-nums">
+                          -{item.discountPct}%
+                        </span>
+                        <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-white/95 border border-black/[0.06] text-[11px] font-bold text-[#191815] tabular-nums">
+                          Sisa {item.stockLeft}
+                        </span>
+                      </div>
+                      <div className="p-3.5 flex flex-col flex-1 justify-between gap-2.5">
+                        <div>
+                          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#5e5a52]">
+                            {CATEGORY_LABELS[item.category]}
+                          </p>
+                          <h3 className="text-sm font-bold text-[#191815] leading-snug line-clamp-2 mt-1 group-hover:text-[#066839] transition-colors">
+                            {item.name}
+                          </h3>
+                        </div>
+                        <div className="flex items-baseline gap-2 tabular-nums">
+                          <span className="text-base font-extrabold text-[#152a20]">
+                            {rupiah(item.finalPrice)}
+                          </span>
+                          <span className="text-xs text-[#5e5a52] opacity-60 line-through">
+                            {rupiah(item.originalPrice)}
+                          </span>
+                        </div>
+                      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )}
+
+        <section className="bg-[#fcfbf9] border-y border-black/[0.07]">
           <div className="w-full max-w-6xl mx-auto px-5 sm:px-8 py-14 sm:py-20">
             <ScrollReveal className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 border-b border-black/[0.07]">
               <div className="max-w-xl">
                 <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#b84a24]">Cara belanja</p>
-                <h2 className="mt-2.5 font-bold text-[#1c1b18] tracking-[-0.03em] leading-[1.02] text-[clamp(1.9rem,4.6vw,3rem)]">
+                <h2 className="mt-2.5 font-bold text-[#191815] tracking-[-0.03em] leading-[1.02] text-[clamp(1.9rem,4.6vw,3rem)]">
                   Tiga langkah, tanpa antre panjang.
                 </h2>
               </div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#5c584f]">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#4b4842]">
                 01 &mdash; 03 · Alur O2O
               </p>
             </ScrollReveal>
@@ -309,15 +305,15 @@ export default async function HomePage() {
                 >
                   <ScrollReveal delay={index * 0.09}>
                     <div className="flex items-center justify-between">
-                      <span className="font-display text-4xl font-semibold text-[#1c1b18]/20 tabular-nums">
+                      <span className="font-display text-4xl font-semibold text-[#191815]/20 tabular-nums">
                         0{index + 1}
                       </span>
-                      <span className="w-10 h-10 rounded-full border border-black/[0.08] bg-[#f5f0e8] flex items-center justify-center">
-                        <step.icon className="w-5 h-5 text-[#162c22]" strokeWidth={1.6} aria-hidden="true" />
+                      <span className="w-10 h-10 rounded-full border border-black/[0.08] bg-[#f6f3ec] flex items-center justify-center">
+                        <step.icon className="w-5 h-5 text-[#152a20]" strokeWidth={1.6} aria-hidden="true" />
                       </span>
                     </div>
-                    <h3 className="mt-6 text-xl font-bold text-[#1c1b18]">{step.title}</h3>
-                    <p className="mt-2 text-sm sm:text-base text-[#5c584f] leading-relaxed">{step.body}</p>
+                    <h3 className="mt-6 text-xl font-bold text-[#191815]">{step.title}</h3>
+                    <p className="mt-2 text-sm sm:text-base text-[#4b4842] leading-relaxed">{step.body}</p>
                   </ScrollReveal>
                 </li>
               ))}
@@ -325,17 +321,17 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <section className="w-full max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-22">
+        <section className="w-full max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-20">
           <ScrollReveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-5 pb-8 border-b border-black/[0.07]">
             <div>
               <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#066839]">Etalase Kurasi</p>
-              <h2 className="mt-2 font-bold text-[#1c1b18] tracking-[-0.035em] leading-[1.02] text-[clamp(2rem,5.2vw,3.5rem)]">
+              <h2 className="mt-2 font-bold text-[#191815] tracking-[-0.035em] leading-[1.02] text-[clamp(2rem,5.2vw,3.5rem)]">
                 Temukan hemat harianmu.
               </h2>
             </div>
             <Link
               href="/store"
-              className="min-h-[46px] px-6 rounded-full bg-[#162c22] hover:bg-[#066839] text-white font-bold text-sm inline-flex items-center justify-center gap-2 shrink-0 transition-colors"
+              className="min-h-[46px] px-6 rounded-full bg-[#152a20] hover:bg-[#066839] text-white font-bold text-sm inline-flex items-center justify-center gap-2 shrink-0 transition-colors"
             >
               Buka Etalase
               <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
@@ -346,24 +342,24 @@ export default async function HomePage() {
             <ul className="mt-10 grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
               {featured.map((item, index) => (
                 <li key={item.id} className="h-full">
-                  <ScrollReveal delay={index * 0.08} className="lift h-full bg-white rounded-2xl border border-black/[0.06] shadow-sm overflow-hidden flex flex-col">
-                    <div className="relative aspect-[4/3] overflow-hidden border-b border-black/[0.05]">
+                  <ScrollReveal delay={index * 0.08} className="lift h-full bg-white rounded-2xl border border-black/[0.07] shadow-sm overflow-hidden flex flex-col">
+                    <div className="relative aspect-[4/3] bg-[#efeae0] overflow-hidden border-b border-black/[0.05]">
                       <ProductVisual name={item.name} category={item.category} />
-                      <span className="absolute top-3 left-3 rounded-full bg-[#fdece4] text-[#b84a24] text-xs font-extrabold px-2.5 py-1 tabular-nums">
+                      <span className="absolute top-3 left-3 rounded-full bg-[#b84a24] text-white text-xs font-extrabold px-2.5 py-1 tabular-nums">
                         -{item.discountPct}%
                       </span>
                     </div>
                     <div className="p-4 flex flex-col flex-1">
-                      <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#6d685e]">
+                      <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#5e5a52]">
                         {CATEGORY_LABELS[item.category]}
                       </p>
-                      <h3 className="mt-1.5 font-bold text-[#1c1b18] leading-snug line-clamp-2">{item.name}</h3>
+                      <h3 className="mt-1.5 font-bold text-[#191815] leading-snug line-clamp-2">{item.name}</h3>
                       <div className="mt-auto pt-4 flex items-end justify-between gap-2">
                         <div>
-                          <p className="text-xs text-[#6d685e] opacity-60 line-through tabular-nums">{rupiah(item.originalPrice)}</p>
-                          <p className="text-xl font-extrabold text-[#162c22] tabular-nums">{rupiah(item.finalPrice)}</p>
+                          <p className="text-xs text-[#5e5a52] opacity-60 line-through tabular-nums">{rupiah(item.originalPrice)}</p>
+                          <p className="text-xl font-extrabold text-[#152a20] tabular-nums">{rupiah(item.finalPrice)}</p>
                         </div>
-                        <p className="text-xs text-[#6d685e] tabular-nums">Sisa {item.stockLeft} {item.unit}</p>
+                        <p className="text-xs text-[#5e5a52] tabular-nums">Sisa {item.stockLeft} {item.unit}</p>
                       </div>
                       <Link
                         href={`/store?sku=${encodeURIComponent(item.id)}`}
@@ -377,20 +373,14 @@ export default async function HomePage() {
               ))}
             </ul>
           ) : (
-            <p className="mt-12 text-center text-[#5c584f]">
+            <p className="mt-12 text-center text-[#4b4842]">
               Belum ada promo yang tayang hari ini. Daftar promo dibuka setiap hari untuk etalase ritel.
             </p>
           )}
         </section>
 
-        <section className="relative overflow-hidden bg-[#162c22] text-[#fcfbf9] border-t border-black/[0.12]">
-          <p
-            aria-hidden="true"
-            className="absolute inset-x-0 top-1/2 -translate-y-1/2 whitespace-nowrap text-center font-display font-bold leading-none tracking-[-0.05em] text-[clamp(5rem,18vw,15rem)] text-white/[0.04]"
-          >
-            STOKITA
-          </p>
-          <div className="relative w-full max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-22 grid md:grid-cols-2 gap-8 items-end">
+        <section className="relative overflow-hidden bg-[#152a20] text-[#fcfbf9] border-t border-black/[0.12]">
+          <div className="relative w-full max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-20 grid md:grid-cols-2 gap-8 items-end">
             <ScrollReveal>
               <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#f3b699]">
                 Sorotan sesi hari ini
@@ -407,7 +397,7 @@ export default async function HomePage() {
               </p>
               <Link
                 href="/store"
-                className="inline-flex items-center gap-2 min-h-[46px] px-6 rounded-full bg-[#fcfbf9] text-[#162c22] text-sm font-extrabold hover:bg-[#fdece4] hover:text-[#b84a24] transition-colors"
+                className="inline-flex items-center gap-2 min-h-[46px] px-6 rounded-full bg-[#fcfbf9] text-[#152a20] text-sm font-extrabold hover:bg-[#fdece4] hover:text-[#b84a24] transition-colors"
               >
                 Lihat Promo
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -416,10 +406,10 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <footer className="border-t border-black/[0.06] bg-[#f5f0e8]">
-          <div className="w-full max-w-6xl mx-auto px-5 sm:px-8 py-7 flex flex-col sm:flex-row gap-3 justify-between text-sm text-[#5c584f]">
+        <footer className="border-t border-black/[0.07] bg-[#f6f3ec]">
+          <div className="w-full max-w-6xl mx-auto px-5 sm:px-8 py-7 flex flex-col sm:flex-row gap-3 justify-between text-sm text-[#4b4842]">
             <p>Stokita Retail · Waktu Indonesia Barat</p>
-            <Link href="/login" className="hover:text-[#162c22] font-semibold transition-colors">
+            <Link href="/login" className="hover:text-[#152a20] font-semibold transition-colors">
               Area staf
             </Link>
           </div>

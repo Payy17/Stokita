@@ -148,37 +148,19 @@ table {
 }
 
 .sunlit-grid {
-  background-color: #f5f0e8;
+  background-color: #f6f3ec;
   background-image:
-    linear-gradient(to right, rgba(28, 24, 21, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(28, 24, 21, 0.055) 1px, transparent 1px);
+    linear-gradient(to right, rgba(28, 24, 21, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(28, 24, 21, 0.04) 1px, transparent 1px);
   background-size: 80px 80px;
 }
 
-.hero-photo-fade {
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    rgba(0, 0, 0, 0.2) 18%,
-    rgba(0, 0, 0, 0.85) 48%,
-    black 100%
-  );
-  mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    rgba(0, 0, 0, 0.2) 18%,
-    rgba(0, 0, 0, 0.85) 48%,
-    black 100%
-  );
-}
-
-.hero-warm-wash {
-  background: radial-gradient(
-    ellipse 70% 62% at 68% 42%,
-    rgb(6 104 57 / 0.07) 0%,
-    rgb(194 100 58 / 0.05) 45%,
-    transparent 76%
-  );
+.dark-stage-grid {
+  background-color: #152a20;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
 }
 
 .hero-retail-scrim {

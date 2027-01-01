@@ -157,6 +157,7 @@ export function ProductVisual({
 }) {
   const v = resolveVisual(name, category);
   const gradId = `pv-${v.shape}-${v.tag.replace(/\s+/g, "")}`;
+  const frameBg = compact ? "#efeae0" : v.bg;
   return (
     <svg
       viewBox="0 0 320 220"
@@ -171,9 +172,9 @@ export function ProductVisual({
         </linearGradient>
       </defs>
 
-      <rect width="320" height="220" fill={v.bg} />
-      <rect x="0" y="176" width="320" height="44" fill="#1c1b18" opacity="0.035" />
-      <ellipse cx="160" cy="184" rx="64" ry="9" fill="#1c1b18" opacity="0.14" />
+      <rect width="320" height="220" fill={frameBg} />
+      <rect x="0" y="176" width="320" height="44" fill="#191815" opacity="0.04" />
+      <ellipse cx="160" cy="184" rx="64" ry="9" fill="#191815" opacity="0.16" />
 
       {v.shape === "pouch" && (
         <g>
@@ -255,7 +256,7 @@ export function ProductVisual({
         <g>
           <rect x="140" y="34" width="34" height="15" rx="4" fill={v.secondary} />
           <path d="M126 50H188C202 50 212 62 212 78V172C212 178 207 182 201 182H119C113 182 108 178 108 172V72C108 60 116 50 126 50Z" fill={`url(#${gradId})`} />
-          <rect x="180" y="72" width="18" height="42" rx="9" fill={v.bg} />
+          <rect x="180" y="72" width="18" height="42" rx="9" fill={frameBg} />
           <rect x="118" y="104" width="54" height="52" rx="8" fill="#fcfbf9" opacity="0.96" />
           <circle cx="145" cy="130" r="14" fill={v.secondary} />
         </g>
